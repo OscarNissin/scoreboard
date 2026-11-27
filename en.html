@@ -568,6 +568,15 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
       <label class="field check full"><input type="checkbox" id="s-autobrk"> Start the break clock when the period changes</label>
     </div>
     <details class="help"><summary aria-label="Ohje">?</summary><p class="hint">The pre-game clock sounds 3 minutes before tip-off and at tip-off. The break and timeout clocks sound when they reach 0. To make all breaks the same length, give the halftime break the same value as the other breaks. Overtime is preceded by a regular break. Starting the game clock ends a running break or timeout.</p></details>
+    <h3>Stream</h3>
+    <div class="fields">
+      <label class="field check full"><input type="checkbox" id="s-str-on"> Send the game to the stream score bar (overlay)</label>
+      <label class="field full">Firebase database URL<input id="s-str-db" placeholder="https://…firebasedatabase.app" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Channel<input id="s-str-ch" autocomplete="off" spellcheck="false"></label>
+      <div class="field btnfield"><button class="btn small" type="button" id="s-str-gen">New channel</button></div>
+      <div class="field full"><span id="s-str-stat"></span></div>
+    </div>
+    <details class="help"><summary aria-label="Help">?</summary><p class="hint">The scoreboard sends the score, period, game clock, team fouls, timeouts and events to Firebase, where the stream overlay reads them. Use the same channel as in the overlay and the eSCO script. The channel works like a password: anyone who knows it can write to the score bar. These settings are kept only in this browser and are not included in templates or codes.</p></details>
     <h3>Templates</h3>
     <details class="help" style="margin:0 0 10px"><summary aria-label="Ohje">?</summary><p class="hint">Save the settings in this form as a template, or move them to another device as a code. A template or code fills in the form; press Save to apply it. Logos are saved in templates but aren’t included in codes.</p></details>
     <div class="fields">
@@ -688,6 +697,8 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
     <h3>Offline use</h3>
     <p>Once the page has been opened with a network connection, the browser saves the app. After that it opens and reloads without a network too. Everything used during a game, such as the clocks, buzzer, points, fouls, stats, log and display window, works offline. When the network is missing, an "Offline" badge appears next to the title.</p>
     <p>The logo library and the update check don’t work offline. Before a game, open the page once with the network on, on the device used at the venue. The app can also be installed as its own app: in Chrome and Edge from the install icon in the address bar, in Safari with Share → Add to Home Screen. Offline support works on the GitHub page.</p>
+    <h3>Stream</h3>
+    <p>In Settings → Stream you can connect the scoreboard to the stream score bar. When sending is on, the score, period, game clock, team fouls and timeouts update on the stream right away. The scorer is shown when the scorer’s number is asked, and fouls and timeouts appear as text above the bar. Sending needs a network connection; the rest of the scoreboard works without it.</p>
     <h3>Log</h3>
     <p>The log saves every event with its time in this browser. If the device shuts down, the page continues from the latest situation, and the log shows what happened right before the break.</p>
   </div>
@@ -731,8 +742,10 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.12.1';
+const APP_VERSION='1.14.0';
 const CHANGELOG=[
+ {v:'1.14.0',d:'2026-11-27',i:['Stream: team logos on the stream score bar']},
+ {v:'1.13.0',d:'2026-11-27',i:['Stream: score, game clock and events to the stream score bar via Firebase']},
  {v:'1.12.1',d:'2026-11-04',i:['Help now explains offline use']},
  {v:'1.12.0',d:'2026-11-04',i:['Version history and version number at the bottom of Settings','Update check: tells you if a newer version is available on GitHub']},
  {v:'1.11.0',d:'2026-11-04',i:['Offline support: the app opens and reloads without a network','The app can be installed on a computer or tablet','Notice when the network connection is missing']},
@@ -797,7 +810,7 @@ if(!CFG)CFG=defCfg();
 if(!S||!S.clock)S=defState(CFG);
 if(!Array.isArray(S.ev))S.ev=[];if(!S.pend)S.pend={home:null,away:null};if(!S.special)S.special={home:{},away:{}};if(!S.coachT)S.coachT={home:0,away:0};if(!S.benchT)S.benchT={home:0,away:0};
 
-function save(){if(SCREEN)return;try{localStorage.setItem(KEY,JSON.stringify({CFG,S,H:H.slice(-20)}))}catch(e){}}
+function save(){if(SCREEN)return;try{localStorage.setItem(KEY,JSON.stringify({CFG,S,H:H.slice(-20)}))}catch(e){}try{strSync();}catch(e){}}
 function commit(){save();renderAll();}
 
 /* ---------- Log ---------- */
@@ -1852,7 +1865,68 @@ window.addEventListener('online',updOnline);window.addEventListener('offline',up
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});
 }
+/* ---------- Stream overlay (Firebase) ---------- */
+var strLogoSig='';
+function strHash(u){u=u||'';var h=0;for(var i=0;i<u.length;i+=5)h=(h*31+u.charCodeAt(i))|0;return u?u.length+'-'+(h>>>0).toString(36):'';}
+var STRKEY='bb-stream-v1',STR={on:false,db:'',ch:''},strSeen=new Set(),strInit=false,strLast=null,strSig='',strAt=0,strBusy=false,strDirty=false,strFails=0;
+try{var so=JSON.parse(localStorage.getItem(STRKEY)||'null');if(so&&typeof so==='object')STR=Object.assign(STR,so);}catch(e){}
+function strUrl(){var db=String(STR.db||'').trim().replace(/\/+$/,''),ch=String(STR.ch||'').trim();return db&&ch&&/^https:\/\//.test(db)?db+'/live/'+encodeURIComponent(ch)+'.json':'';}
+var STR_ROMAN=['','I','II','III','IV'];
+function strPer(){return S.period>CFG.periods?'OT'+(S.period-CFG.periods>1?(S.period-CFG.periods):''):(STR_ROMAN[S.period]||String(S.period));}
+function strTeam(t){var mx=allowance(segOf(S.period));return{nimi:nm(t),vari:CFG[t].color,pisteet:S.score[t],virheet:Math.min(S.teamFouls[t],4),taynna:S.teamFouls[t]>=CFG.bonus-1,aikalisat:{max:mx,kaytetty:Math.max(0,mx-toLeft(t))}};}
+function strEvent(){
+  var i,e=null;
+  if(!strInit){S.ev.forEach(function(x){strSeen.add(x.t+'|'+x.k+'|'+(x.p||''));});strInit=true;return;}
+  for(i=S.ev.length-1;i>=0;i--){var k=S.ev[i].k;if(k==='pts'||k==='foul'||k==='to'||k==='cfoul'){e=S.ev[i];break;}}
+  if(!e)return;
+  if(e.k==='pts'&&(!(e.n>0)||S.pend[e.tm]===i))return;
+  var key=e.t+'|'+e.k+'|'+(e.p||'');
+  if(strSeen.has(key))return;
+  strSeen.add(key);
+  var jo=e.tm==='away'?'vieras':'koti',ts=Date.now();
+  if(e.k==='pts'){if(e.p)strLast={tyyppi:'kori',joukkue:jo,nro:String(e.p),nimi:'',pisteet:e.n,aikaleima:ts};}
+  else if(e.k==='foul')strLast={tyyppi:'virhe',joukkue:jo,nro:e.p?String(e.p):'',nimi:e.p?'':nm(e.tm),virheet:e.p?(e.c||0):0,aikaleima:ts};
+  else if(e.k==='cfoul')strLast={tyyppi:'virhe',joukkue:jo,nro:'',nimi:e.cf==='C'?'Head coach':'Bench',virheet:0,aikaleima:ts};
+  else strLast={tyyppi:'aikalisa',joukkue:jo,joukkueNimi:nm(e.tm),aikaleima:ts};
+}
+function strState(){
+  var d={koti:strTeam('home'),vieras:strTeam('away'),era:strPer(),paattynyt:!!S.over};
+  if(S.phase==='game')d.kello={jaljella:Math.round(gameLeft()),kaynnissa:!!S.clock.running,aikaleima:Date.now()};
+  d.logot={koti:strHash(CFG.home.logo),vieras:strHash(CFG.away.logo)};
+  if(strLast)d.viimeisin=strLast;
+  return d;
+}
+function strStat(t){var el=$('s-str-stat');if(el)el.textContent=t;}
+function strSync(force){
+  if(SCREEN||!STR.on)return;
+  var url=strUrl();if(!url)return;
+  try{strEvent();}catch(e){}
+  var d=strState(),k=d.kello,sigObj=Object.assign({},d,{kello:k?{b:S.clock.base,r:k.kaynnissa,s:S.clock.startedAt}:null});
+  var sig=JSON.stringify(sigObj);
+  if(!force&&sig===strSig&&Date.now()-strAt<30000)return;
+  if(strBusy){strDirty=true;return;}
+  strBusy=true;strSig=sig;strAt=Date.now();
+  d.paivitetty=Date.now();
+  var lsig=d.logot.koti+'|'+d.logot.vieras,pre=Promise.resolve(true);
+  if(lsig!==strLogoSig){pre=fetch(url.replace('/live/','/logot/'),{method:'PUT',body:JSON.stringify({koti:CFG.home.logo||'',vieras:CFG.away.logo||''})}).then(function(r){if(r.ok)strLogoSig=lsig;return r.ok;}).catch(function(){return false;});}
+  pre.then(function(){return fetch(url,{method:'PUT',body:JSON.stringify(d)});}).then(function(r){return r.ok;}).catch(function(){return false;}).then(function(ok){
+    strBusy=false;
+    var hm=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    if(ok){strFails=0;strStat('Sent at '+hm);}else{strSig='';strFails++;strStat('Sending failed at '+hm);if(strFails===1)toast('Stream update failed');}
+    if(strDirty){strDirty=false;strSync();}
+  });
+}
+setInterval(function(){strSync();},5000);
+function strFill(){$('s-str-on').checked=!!STR.on;$('s-str-db').value=STR.db||'';$('s-str-ch').value=STR.ch||'';strStat(!STR.on?'Off':(strUrl()?(strAt?'':'Waiting for the first update…'):'Enter the database URL and channel'));}
+$('settingsBtn').addEventListener('click',strFill);
+$('s-str-gen').addEventListener('click',function(){var a='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(24),o='';crypto.getRandomValues(r);r.forEach(function(x){o+=a[x%a.length];});$('s-str-ch').value=o;});
+$('saveSet').addEventListener('click',function(){
+  STR={on:$('s-str-on').checked,db:$('s-str-db').value.trim(),ch:$('s-str-ch').value.trim()};
+  try{localStorage.setItem(STRKEY,JSON.stringify(STR));}catch(e){}
+  strSig='';strLogoSig='';strSync(true);
+});
 buildTeamPanels();renderAll();
+strSync(true);
 if(!SCREEN)logE('Control page opened (continuing from saved state)',true);
 requestAnimationFrame(frame);
 })();

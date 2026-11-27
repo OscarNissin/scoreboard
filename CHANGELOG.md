@@ -2,6 +2,12 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.14.0 – 2026-11-27
+- Striimi: joukkueiden logot striimin tulospalkkiin
+
+## 1.13.0 – 2026-11-27
+- Striimi: tilanne, pelikello ja tapahtumat striimin tulospalkkiin Firebasen kautta
+
 ## 1.12.1 – 2026-11-04
 - Ohjeeseen selitys offline-käytöstä
 

@@ -568,6 +568,15 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
       <label class="field check full"><input type="checkbox" id="s-autobrk"> Käynnistä taukokello jakson vaihtuessa</label>
     </div>
     <details class="help"><summary aria-label="Ohje">?</summary><p class="hint">Ottelua edeltävä kello soi 3 minuuttia ennen alkua ja alussa. Taukokello ja aikalisäkello soivat, kun aikaa on 0 jäljellä. Jos haluat kaikki tauot yhtä pitkiksi, anna puoliaikatauolle sama arvo kuin muille tauoille. Jatkoaikaa edeltää tavallinen tauko. Pelikellon käynnistäminen lopettaa käynnissä olevan tauon tai aikalisän.</p></details>
+    <h3>Striimi</h3>
+    <div class="fields">
+      <label class="field check full"><input type="checkbox" id="s-str-on"> Lähetä tilanne striimin tulospalkkiin (overlay)</label>
+      <label class="field full">Firebase-tietokannan osoite<input id="s-str-db" placeholder="https://…firebasedatabase.app" autocomplete="off" spellcheck="false"></label>
+      <label class="field">Kanava<input id="s-str-ch" autocomplete="off" spellcheck="false"></label>
+      <div class="field btnfield"><button class="btn small" type="button" id="s-str-gen">Luo uusi kanava</button></div>
+      <div class="field full"><span id="s-str-stat"></span></div>
+    </div>
+    <details class="help"><summary aria-label="Ohje">?</summary><p class="hint">Tulostaulu lähettää pisteet, jakson, pelikellon, joukkuevirheet, aikalisät ja tapahtumat Firebaseen, josta striimin overlay lukee ne. Käytä samaa kanavaa kuin overlayssa ja eSCO-skriptissä. Kanava on kuin salasana: kuka tahansa sen tietävä voi kirjoittaa tulospalkkiin. Nämä asetukset tallentuvat vain tähän selaimeen eivätkä siirry pohjiin tai koodeihin.</p></details>
     <h3>Pohjat</h3>
     <details class="help" style="margin:0 0 10px"><summary aria-label="Ohje">?</summary><p class="hint">Tallenna lomakkeen asetukset pohjaksi tai siirrä ne toiselle laitteelle koodina. Pohja tai koodi täyttää lomakkeen; ota se käyttöön painamalla Tallenna. Logot tallentuvat pohjiin, mutta eivät siirry koodissa.</p></details>
     <div class="fields">
@@ -688,6 +697,8 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
     <h3>Offline-käyttö</h3>
     <p>Kun sivu on kerran avattu verkkoyhteyden ollessa päällä, selain tallentaa sovelluksen. Sen jälkeen sovellus aukeaa ja latautuu uudelleen myös ilman verkkoa. Kaikki pelin aikainen toiminta, kuten kellot, summeri, pisteet, virheet, tilastot, loki ja näyttöikkuna, toimii ilman verkkoa. Kun verkko puuttuu, otsikon viereen tulee merkki "Ei verkkoyhteyttä".</p>
     <p>Ilman verkkoa eivät toimi logokirjaston päivitys ja päivitysten tarkistus. Avaa sivu ennen ottelua kerran netin ollessa päällä sillä laitteella, jota hallissa käytetään. Sovelluksen voi myös asentaa omaksi sovellukseksi: Chromessa ja Edgessä osoiterivin asennuskuvakkeesta, Safarissa valinnalla Jaa → Lisää Koti-valikkoon. Offline-tuki toimii GitHub-sivulla.</p>
+    <h3>Striimi</h3>
+    <p>Asetusten Striimi-kohdassa tulostaulun voi kytkeä striimin tulospalkkiin. Kun lähetys on päällä, pisteet, jakso, pelikello, joukkuevirheet ja aikalisät päivittyvät striimiin heti. Pisteentekijä näkyy, kun pisteentekijän pelinumero kysytään, ja virheet ja aikalisät näkyvät tekstinä palkin yläpuolella. Lähetys tarvitsee verkkoyhteyden; muu tulostaulu toimii ilman sitä.</p>
     <h3>Loki</h3>
     <p>Loki tallentaa kaikki tapahtumat kellonaikoineen tähän selaimeen. Jos laite sammuu, sivu jatkaa viimeisimmästä tilanteesta, ja lokista näkee, mitä tapahtui juuri ennen katkosta.</p>
   </div>
@@ -731,8 +742,10 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.12.1';
+const APP_VERSION='1.14.0';
 const CHANGELOG=[
+ {v:'1.14.0',d:'2026-11-27',i:['Striimi: joukkueiden logot striimin tulospalkkiin']},
+ {v:'1.13.0',d:'2026-11-27',i:['Striimi: tilanne, pelikello ja tapahtumat striimin tulospalkkiin Firebasen kautta']},
  {v:'1.12.1',d:'2026-11-04',i:['Ohjeeseen selitys offline-käytöstä']},
  {v:'1.12.0',d:'2026-11-04',i:['Versiohistoria ja versionumero asetusten alalaitaan','Päivitysten tarkistus: kertoo, jos GitHubissa on uudempi versio']},
  {v:'1.11.0',d:'2026-11-04',i:['Offline-tuki: sovellus aukeaa ja latautuu uudelleen ilman verkkoa','Sovelluksen voi asentaa koneelle tai tabletille','Ilmoitus, kun verkkoyhteys puuttuu']},
@@ -797,7 +810,7 @@ if(!CFG)CFG=defCfg();
 if(!S||!S.clock)S=defState(CFG);
 if(!Array.isArray(S.ev))S.ev=[];if(!S.pend)S.pend={home:null,away:null};if(!S.special)S.special={home:{},away:{}};if(!S.coachT)S.coachT={home:0,away:0};if(!S.benchT)S.benchT={home:0,away:0};
 
-function save(){if(SCREEN)return;try{localStorage.setItem(KEY,JSON.stringify({CFG,S,H:H.slice(-20)}))}catch(e){}}
+function save(){if(SCREEN)return;try{localStorage.setItem(KEY,JSON.stringify({CFG,S,H:H.slice(-20)}))}catch(e){}try{strSync();}catch(e){}}
 function commit(){save();renderAll();}
 
 /* ---------- Log ---------- */
@@ -1852,7 +1865,68 @@ window.addEventListener('online',updOnline);window.addEventListener('offline',up
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});
 }
+/* ---------- Stream overlay (Firebase) ---------- */
+var strLogoSig='';
+function strHash(u){u=u||'';var h=0;for(var i=0;i<u.length;i+=5)h=(h*31+u.charCodeAt(i))|0;return u?u.length+'-'+(h>>>0).toString(36):'';}
+var STRKEY='bb-stream-v1',STR={on:false,db:'',ch:''},strSeen=new Set(),strInit=false,strLast=null,strSig='',strAt=0,strBusy=false,strDirty=false,strFails=0;
+try{var so=JSON.parse(localStorage.getItem(STRKEY)||'null');if(so&&typeof so==='object')STR=Object.assign(STR,so);}catch(e){}
+function strUrl(){var db=String(STR.db||'').trim().replace(/\/+$/,''),ch=String(STR.ch||'').trim();return db&&ch&&/^https:\/\//.test(db)?db+'/live/'+encodeURIComponent(ch)+'.json':'';}
+var STR_ROMAN=['','I','II','III','IV'];
+function strPer(){return S.period>CFG.periods?'JA'+(S.period-CFG.periods>1?(S.period-CFG.periods):''):(STR_ROMAN[S.period]||String(S.period));}
+function strTeam(t){var mx=allowance(segOf(S.period));return{nimi:nm(t),vari:CFG[t].color,pisteet:S.score[t],virheet:Math.min(S.teamFouls[t],4),taynna:S.teamFouls[t]>=CFG.bonus-1,aikalisat:{max:mx,kaytetty:Math.max(0,mx-toLeft(t))}};}
+function strEvent(){
+  var i,e=null;
+  if(!strInit){S.ev.forEach(function(x){strSeen.add(x.t+'|'+x.k+'|'+(x.p||''));});strInit=true;return;}
+  for(i=S.ev.length-1;i>=0;i--){var k=S.ev[i].k;if(k==='pts'||k==='foul'||k==='to'||k==='cfoul'){e=S.ev[i];break;}}
+  if(!e)return;
+  if(e.k==='pts'&&(!(e.n>0)||S.pend[e.tm]===i))return;
+  var key=e.t+'|'+e.k+'|'+(e.p||'');
+  if(strSeen.has(key))return;
+  strSeen.add(key);
+  var jo=e.tm==='away'?'vieras':'koti',ts=Date.now();
+  if(e.k==='pts'){if(e.p)strLast={tyyppi:'kori',joukkue:jo,nro:String(e.p),nimi:'',pisteet:e.n,aikaleima:ts};}
+  else if(e.k==='foul')strLast={tyyppi:'virhe',joukkue:jo,nro:e.p?String(e.p):'',nimi:e.p?'':nm(e.tm),virheet:e.p?(e.c||0):0,aikaleima:ts};
+  else if(e.k==='cfoul')strLast={tyyppi:'virhe',joukkue:jo,nro:'',nimi:e.cf==='C'?'Päävalmentaja':'Joukkuepenkki',virheet:0,aikaleima:ts};
+  else strLast={tyyppi:'aikalisa',joukkue:jo,joukkueNimi:nm(e.tm),aikaleima:ts};
+}
+function strState(){
+  var d={koti:strTeam('home'),vieras:strTeam('away'),era:strPer(),paattynyt:!!S.over};
+  if(S.phase==='game')d.kello={jaljella:Math.round(gameLeft()),kaynnissa:!!S.clock.running,aikaleima:Date.now()};
+  d.logot={koti:strHash(CFG.home.logo),vieras:strHash(CFG.away.logo)};
+  if(strLast)d.viimeisin=strLast;
+  return d;
+}
+function strStat(t){var el=$('s-str-stat');if(el)el.textContent=t;}
+function strSync(force){
+  if(SCREEN||!STR.on)return;
+  var url=strUrl();if(!url)return;
+  try{strEvent();}catch(e){}
+  var d=strState(),k=d.kello,sigObj=Object.assign({},d,{kello:k?{b:S.clock.base,r:k.kaynnissa,s:S.clock.startedAt}:null});
+  var sig=JSON.stringify(sigObj);
+  if(!force&&sig===strSig&&Date.now()-strAt<30000)return;
+  if(strBusy){strDirty=true;return;}
+  strBusy=true;strSig=sig;strAt=Date.now();
+  d.paivitetty=Date.now();
+  var lsig=d.logot.koti+'|'+d.logot.vieras,pre=Promise.resolve(true);
+  if(lsig!==strLogoSig){pre=fetch(url.replace('/live/','/logot/'),{method:'PUT',body:JSON.stringify({koti:CFG.home.logo||'',vieras:CFG.away.logo||''})}).then(function(r){if(r.ok)strLogoSig=lsig;return r.ok;}).catch(function(){return false;});}
+  pre.then(function(){return fetch(url,{method:'PUT',body:JSON.stringify(d)});}).then(function(r){return r.ok;}).catch(function(){return false;}).then(function(ok){
+    strBusy=false;
+    var hm=new Date().toLocaleTimeString('fi-FI',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    if(ok){strFails=0;strStat('Lähetetty klo '+hm);}else{strSig='';strFails++;strStat('Lähetys epäonnistui klo '+hm);if(strFails===1)toast('Striimin päivitys epäonnistui');}
+    if(strDirty){strDirty=false;strSync();}
+  });
+}
+setInterval(function(){strSync();},5000);
+function strFill(){$('s-str-on').checked=!!STR.on;$('s-str-db').value=STR.db||'';$('s-str-ch').value=STR.ch||'';strStat(!STR.on?'Pois päältä':(strUrl()?(strAt?'':'Odottaa ensimmäistä lähetystä…'):'Anna tietokannan osoite ja kanava'));}
+$('settingsBtn').addEventListener('click',strFill);
+$('s-str-gen').addEventListener('click',function(){var a='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint8Array(24),o='';crypto.getRandomValues(r);r.forEach(function(x){o+=a[x%a.length];});$('s-str-ch').value=o;});
+$('saveSet').addEventListener('click',function(){
+  STR={on:$('s-str-on').checked,db:$('s-str-db').value.trim(),ch:$('s-str-ch').value.trim()};
+  try{localStorage.setItem(STRKEY,JSON.stringify(STR));}catch(e){}
+  strSig='';strLogoSig='';strSync(true);
+});
 buildTeamPanels();renderAll();
+strSync(true);
 if(!SCREEN)logE('Ohjaussivu avattu (tilanne jatkuu tallennetusta)',true);
 requestAnimationFrame(frame);
 })();

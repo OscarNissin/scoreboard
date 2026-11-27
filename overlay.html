@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Tulospalkki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --koti: #0099DB;
+    --vieras: #FF7500;
+    --pohja: #15244A;
+    --vaalea: #F2F5FA;
+    --himmea: rgba(242, 245, 250, 0.22);
+  }
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+
+  .kehys {
+    position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%); width: max-content;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    color: var(--vaalea);
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+    opacity: 0; transition: opacity 0.5s;
+  }
+  .kehys.valmis { opacity: 1; }
+  body.yla .kehys { bottom: auto; top: 40px; }
+
+  .palkki {
+    display: grid;
+    grid-template-columns: 8px 290px 104px 84px auto 84px 104px 290px 8px;
+    height: 58px; background: var(--pohja);
+  }
+  .raita { background: var(--vari); }
+  .nimi {
+    display: flex; align-items: center; gap: 12px; min-width: 0;
+    padding: 0 14px; font-size: 29px; line-height: 1;
+  }
+  .nimi span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vieras.nimi { flex-direction: row-reverse; }
+  .logo { height: 42px; width: 42px; object-fit: contain; flex: none; }
+  .logo[hidden] { display: none; }
+  .merkit {
+    display: flex; flex-direction: column; justify-content: center; gap: 7px;
+    padding: 0 14px;
+  }
+  .mrivi { display: flex; align-items: center; gap: 6px; height: 14px; }
+  .merkit.vieras .mrivi { flex-direction: row-reverse; }
+  .tunnus { width: 10px; font-size: 15px; line-height: 1; opacity: 0.7; text-align: center; }
+  .virheet, .aikalisat { display: flex; gap: 4px; }
+  .merkit.vieras .virheet, .merkit.vieras .aikalisat { flex-direction: row-reverse; }
+  .virheet i { width: 12px; height: 12px; background: var(--himmea); }
+  .virheet i.on { background: var(--vaalea); }
+  .aikalisat i { width: 16px; height: 6px; background: var(--himmea); }
+  .aikalisat i.on { background: var(--vari); }
+  .taynna {
+    display: none; padding: 1px 6px; background: #E0242F; color: #fff;
+    font-size: 14px; line-height: 13px; letter-spacing: 0.04em;
+  }
+  .merkit.bonus .virheet { display: none; }
+  .merkit.bonus .taynna { display: inline-block; }
+
+  .pisteet {
+    display: grid; place-items: center;
+    background: var(--vari); color: #fff;
+    font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 800;
+    font-size: 46px; font-variant-numeric: tabular-nums;
+  }
+  .pisteet.vilahdus { animation: vilahdus 0.7s ease-out; }
+  @keyframes vilahdus {
+    0% { background: #fff; color: var(--vari); }
+    100% { background: var(--vari); color: #fff; }
+  }
+
+  .era {
+    display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 14px; min-width: 66px; box-sizing: border-box;
+    background: var(--vaalea); color: var(--pohja);
+    font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 800;
+    font-size: 32px; white-space: nowrap;
+  }
+  .era.loppu #eraNro { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 20px; }
+  #kello { font-variant-numeric: tabular-nums; min-width: 2.6em; text-align: center; }
+  #kello[hidden] { display: none; }
+  #kello.seis { opacity: 0.55; }
+
+  .koti { --vari: var(--koti); }
+  .vieras { --vari: var(--vieras); }
+
+  /* Pisteentekijä: nousee palkin yläpuolelle tekijän joukkueen puolelle */
+  .tekija {
+    position: absolute; bottom: 100%; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 12px;
+    height: 40px; padding: 0 16px;
+    background: var(--vari); color: #fff; font-size: 25px; white-space: nowrap;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .tekija.koti { left: 0; }
+  .tekija.vieras { right: 0; }
+  .tekija.nakyy { opacity: 1; transform: none; }
+  .tekija b {
+    font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 800; font-size: 28px;
+  }
+  .tekija b:empty { display: none; }
+  .tekija.neutraali { background: var(--pohja); box-shadow: inset 6px 0 0 var(--vari); }
+  .tekija.vieras.neutraali { box-shadow: inset -6px 0 0 var(--vari); }
+
+  .ohje {
+    display: none; position: absolute; top: 40px; left: 48px; max-width: 640px;
+    padding: 16px 20px; background: #fff; color: #222;
+    font: 18px/1.4 sans-serif;
+  }
+  .ohje code { background: #eee; padding: 1px 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pisteet.vilahdus { animation: none; }
+    .kehys, .tekija { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="kehys" id="kehys">
+    <div class="tekija" id="tekija"><span id="tekijaNimi"></span><b id="tekijaPisteet"></b></div>
+    <div class="palkki">
+      <div class="raita koti"></div>
+      <div class="nimi koti"><img class="logo" id="kotiLogo" alt="" hidden><span id="kotiNimi"></span></div>
+      <div class="merkit koti" id="kotiMerkit">
+        <div class="mrivi"><span class="tunnus">V</span><div class="virheet" id="kotiVirheet"><i></i><i></i><i></i><i></i></div><b class="taynna">Täynnä</b></div>
+        <div class="mrivi"><span class="tunnus">A</span><div class="aikalisat" id="kotiAikalisat"></div></div>
+      </div>
+      <div class="pisteet koti" id="kotiPisteet">0</div>
+      <div class="era" id="era"><span id="eraNro"></span><span id="kello" hidden></span></div>
+      <div class="pisteet vieras" id="vierasPisteet">0</div>
+      <div class="merkit vieras" id="vierasMerkit">
+        <div class="mrivi"><span class="tunnus">V</span><div class="virheet" id="vierasVirheet"><i></i><i></i><i></i><i></i></div><b class="taynna">Täynnä</b></div>
+        <div class="mrivi"><span class="tunnus">A</span><div class="aikalisat" id="vierasAikalisat"></div></div>
+      </div>
+      <div class="nimi vieras"><img class="logo" id="vierasLogo" alt="" hidden><span id="vierasNimi"></span></div>
+      <div class="raita vieras"></div>
+    </div>
+  </div>
+
+  <div class="ohje" id="ohje">
+    Lisää osoitteen perään Firebasen osoite ja ottelun tunnus, esimerkiksi:<br>
+    <code>overlay.html?db=https://projekti-default-rtdb.europe-west1.firebasedatabase.app&amp;id=oma-tunnus</code><br><br>
+    Valinnaiset: <code>&amp;k=0099DB</code> (kotiväri), <code>&amp;v=FF7500</code> (vierasväri), <code>&amp;paikka=yla</code>, <code>&amp;tekija=pois</code>.
+  </div>
+
+<script>
+  // ---- ASETUKSET (osoitteen ?db= ja ?id= ohittavat nämä tarvittaessa) ----
+  const OLETUS_DB = 'https://basketball-scoreboard-test-default-rtdb.europe-west1.firebasedatabase.app';
+  const OLETUS_ID = 'zzPyzYTBnnNgJsbbOHs3bSmk';
+  // Logokirjasto: eSCO-peleissä (ja jos tulostaulussa ei ole logoa) logo haetaan joukkueen nimellä täältä
+  const LOGOKIRJASTO = 'https://oscarnissin.github.io/scoreboard/logos/';
+  const LOGOKIRJASTO_API = 'https://api.github.com/repos/oscarnissin/scoreboard/contents/logos';
+
+  const q = new URLSearchParams(location.search);
+  const DB = (q.get('db') || OLETUS_DB).replace(/\/+$/, '');
+  const ID = q.get('id') || OLETUS_ID;
+  const NAYTA_TEKIJA = q.get('tekija') !== 'pois';
+  const TEKIJA_MS = 6000;
+  const el = (id) => document.getElementById(id);
+
+  if (q.get('k')) document.documentElement.style.setProperty('--koti', '#' + q.get('k'));
+  if (q.get('v')) document.documentElement.style.setProperty('--vieras', '#' + q.get('v'));
+  if (q.get('paikka') === 'yla') document.body.classList.add('yla');
+
+  let ensimmainen = true;
+  let edellinenTekija = null;
+  let tekijaAjastin = null;
+
+  function joukkue(p, j) {
+    el(p + 'Nimi').textContent = j.nimi || '';
+    // Joukkueen väri tulostaulusta, ellei osoitteessa ole annettu omaa (k= / v=)
+    if (!q.get(p === 'koti' ? 'k' : 'v')) {
+      if (j.vari && /^#[0-9a-f]{6}$/i.test(j.vari)) document.documentElement.style.setProperty('--' + p, j.vari);
+      else document.documentElement.style.removeProperty('--' + p);
+    }
+
+    const s = el(p + 'Pisteet');
+    const uusi = String(j.pisteet ?? 0);
+    if (s.textContent !== uusi) {
+      s.textContent = uusi;
+      if (!ensimmainen) {
+        s.classList.remove('vilahdus');
+        void s.offsetWidth;
+        s.classList.add('vilahdus');
+      }
+    }
+
+    [...el(p + 'Virheet').children].forEach((c, i) => c.classList.toggle('on', i < (j.virheet || 0)));
+    el(p + 'Merkit').classList.toggle('bonus', !!j.taynna || (j.virheet || 0) >= 4);
+
+    const a = el(p + 'Aikalisat');
+    const max = j.aikalisat?.max ?? 0;
+    const jaljella = max - (j.aikalisat?.kaytetty ?? 0);
+    a.replaceChildren(...Array.from({ length: max }, (_, i) => {
+      const b = document.createElement('i');
+      if (i < jaljella) b.className = 'on';
+      return b;
+    }));
+  }
+
+  // d.viimeisin = { tyyppi: 'kori'|'virhe'|'aikalisa', joukkue: 'koti'|'vieras', nro, nimi,
+  //                 pisteet, virheet, joukkueNimi, aikaleima }
+  function tekija(v) {
+    if (!NAYTA_TEKIJA || !v || !v.aikaleima) return;
+    if (v.aikaleima === edellinenTekija) return;
+    const uusi = edellinenTekija !== null;   // ei näytetä vanhaa tapahtumaa sivun avautuessa
+    edellinenTekija = v.aikaleima;
+    if (!uusi) return;
+
+    const t = el('tekija');
+    const pelaaja = (v.nro ? '#' + v.nro + ' ' : '') + (v.nimi || '');
+    let teksti, korostus;
+    if (v.tyyppi === 'virhe') {
+      teksti = 'Virhe: ' + pelaaja;
+      korostus = v.virheet ? v.virheet + '. hlökoht.' : '';
+    } else if (v.tyyppi === 'aikalisa') {
+      teksti = 'Aikalisä: ' + (v.joukkueNimi || '');
+      korostus = '';
+    } else {
+      teksti = pelaaja;
+      korostus = '+' + v.pisteet;
+    }
+    t.classList.remove('koti', 'vieras', 'neutraali');
+    t.classList.add(v.joukkue === 'vieras' ? 'vieras' : 'koti');
+    if (v.tyyppi === 'virhe' || v.tyyppi === 'aikalisa') t.classList.add('neutraali');
+    el('tekijaNimi').textContent = teksti;
+    el('tekijaPisteet').textContent = korostus;
+    t.classList.add('nakyy');
+    clearTimeout(tekijaAjastin);
+    tekijaAjastin = setTimeout(() => t.classList.remove('nakyy'), TEKIJA_MS);
+  }
+
+  function piirra(d) {
+    if (!d || !d.koti || !d.vieras) return;
+    joukkue('koti', d.koti);
+    joukkue('vieras', d.vieras);
+    logot(d);
+    const era = el('era');
+    el('eraNro').textContent = d.paattynyt ? 'Loppu' : (d.era || '');
+    era.classList.toggle('loppu', !!d.paattynyt);
+    kelloTila = (d.kello && !d.paattynyt) ? Object.assign({ saapui: performance.now() }, d.kello) : null;
+    paivitaKello();
+    if (edellinenTekija === null) edellinenTekija = d.viimeisin?.aikaleima ?? 0;
+    else tekija(d.viimeisin);
+    el('kehys').classList.add('valmis');
+    ensimmainen = false;
+  }
+
+  // ---- Logot ----
+  // Tulostaulu lähettää logot erikseen (/logot/kanava) ja päälle vain niiden tunnisteen (d.logot).
+  // Jos joukkueelle ei tule logoa, sitä haetaan logokirjastosta nimen perusteella.
+  let logoTunniste = null, tauluLogot = { koti: '', vieras: '' }, kirjasto = null, kirjastoLataus = null;
+  const normNimi = (v) => String(v || '').toLowerCase().replace(/\.[a-z0-9]+$/, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  function lataaKirjasto() {
+    if (kirjasto) return Promise.resolve(kirjasto);
+    if (kirjastoLataus) return kirjastoLataus;
+    kirjastoLataus = (async () => {
+      const kuva = /\.(png|jpe?g|webp|svg|gif)$/i;
+      let tiedostot = [];
+      try { const r = await fetch(LOGOKIRJASTO + 'logos.json'); if (r.ok) tiedostot = (await r.json()).filter((f) => kuva.test(f)); } catch (e) {}
+      if (!tiedostot.length) {
+        try { const r = await fetch(LOGOKIRJASTO_API); if (r.ok) tiedostot = (await r.json()).filter((x) => x.type === 'file' && kuva.test(x.name)).map((x) => x.name); } catch (e) {}
+      }
+      kirjasto = tiedostot.map((f) => ({ url: LOGOKIRJASTO + encodeURIComponent(f), avain: normNimi(f) }));
+      return kirjasto;
+    })();
+    return kirjastoLataus;
+  }
+  function etsiLogo(nimi) {
+    const k = normNimi(nimi);
+    if (!k || !kirjasto) return '';
+    const m = kirjasto.find((x) => x.avain === k) ||
+      kirjasto.find((x) => x.avain.length >= 3 && (x.avain.startsWith(k) || k.startsWith(x.avain)));
+    return m ? m.url : '';
+  }
+  function asetaLogot(d) {
+    ['koti', 'vieras'].forEach((p) => {
+      const src = tauluLogot[p] || etsiLogo(d[p] && d[p].nimi);
+      const im = el(p + 'Logo');
+      if (src) { if (im.getAttribute('src') !== src) im.src = src; im.hidden = false; }
+      else { im.removeAttribute('src'); im.hidden = true; }
+    });
+  }
+  let viimeData = null;
+  async function logot(d) {
+    viimeData = d;
+    const tunniste = d.logot ? d.logot.koti + '|' + d.logot.vieras : '';
+    if (tunniste !== logoTunniste) {
+      logoTunniste = tunniste;
+      tauluLogot = { koti: '', vieras: '' };
+      if (d.logot && (d.logot.koti || d.logot.vieras)) {
+        try {
+          const r = await fetch(`${DB}/logot/${encodeURIComponent(ID)}.json`);
+          const j = r.ok ? await r.json() : null;
+          if (j) tauluLogot = { koti: j.koti || '', vieras: j.vieras || '' };
+        } catch (e) {}
+      }
+    }
+    if (!tauluLogot.koti || !tauluLogot.vieras) await lataaKirjasto();
+    asetaLogot(viimeData);
+  }
+
+  // Pelikello (vain oma tulostaulu lähettää sen; eSCOssa ei ole kelloa)
+  let kelloTila = null;
+  function kelloNyt() {
+    const k = kelloTila;
+    if (!k.kaynnissa) return k.jaljella;
+    let kulunut = Date.now() - k.aikaleima;
+    if (kulunut < -2000 || kulunut > 3600000) kulunut = performance.now() - k.saapui; // laitteiden kellot eri ajassa
+    return Math.max(0, k.jaljella - Math.max(0, kulunut));
+  }
+  function muotoileKello(ms) {
+    if (ms >= 60000) { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    const t = Math.floor(ms / 100); return Math.floor(t / 10) + '.' + (t % 10);
+  }
+  function paivitaKello() {
+    const k = el('kello');
+    if (!kelloTila) { k.hidden = true; return; }
+    k.hidden = false;
+    const teksti = muotoileKello(kelloNyt());
+    if (k.textContent !== teksti) k.textContent = teksti;
+    k.classList.toggle('seis', !kelloTila.kaynnissa);
+  }
+  setInterval(paivitaKello, 100);
+
+  const url = () => `${DB}/live/${encodeURIComponent(ID)}.json`;
+
+  async function haeKaikki() {
+    try { piirra(await (await fetch(url())).json()); } catch (e) {}
+  }
+
+  function yhdista() {
+    const es = new EventSource(url());
+    es.addEventListener('put', (e) => {
+      const m = JSON.parse(e.data);
+      if (m.path === '/') piirra(m.data); else haeKaikki();
+    });
+    es.addEventListener('patch', haeKaikki);
+    es.addEventListener('cancel', () => { es.close(); setTimeout(yhdista, 5000); });
+  }
+
+  if (!DB || !ID) {
+    el('ohje').style.display = 'block';
+  } else {
+    haeKaikki();
+    yhdista();
+  }
+</script>
+</body>
+</html>
