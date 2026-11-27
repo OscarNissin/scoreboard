@@ -2,6 +2,9 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.15.0 – 2026-11-27
+- Pelaajien nimet: näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä
+
 ## 1.14.0 – 2026-11-27
 - Striimi: joukkueiden logot striimin tulospalkkiin
 

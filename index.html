@@ -526,10 +526,12 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
       <label class="field">Kotijoukkueen väri<input type="color" id="s-home-color"></label>
       <div class="field full"><span>Kotijoukkueen logo</span><div class="logo-row"><img class="logo-prev" id="s-home-logo-prev" alt="" hidden><button class="btn small" type="button" id="s-home-logo-lib">Logokirjasto</button><label class="btn small filebtn">Valitse kuva<input type="file" accept="image/*" id="s-home-logo" hidden></label><button class="btn small" type="button" id="s-home-logo-del">Poista logo</button></div><div class="logo-sugg" id="s-home-logo-sugg" hidden></div></div>
       <label class="field full">Kotijoukkueen pelinumerot<input id="s-home-roster" placeholder="4, 5, 6, 7"></label>
+      <label class="field full">Kotijoukkueen pelaajien nimet<textarea id="s-home-names" rows="4" placeholder="4 Paananen Elsa&#10;12 Turunen Liisa" spellcheck="false"></textarea><span class="hint">Yksi pelaaja per rivi: numero ja nimi. Numerot lisätään pelinumeroihin automaattisesti. Nimet näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä, eivät tulostaululla.</span></label>
       <label class="field">Vierasjoukkueen nimi<input id="s-away-name" maxlength="24"></label>
       <label class="field">Vierasjoukkueen väri<input type="color" id="s-away-color"></label>
       <div class="field full"><span>Vierasjoukkueen logo</span><div class="logo-row"><img class="logo-prev" id="s-away-logo-prev" alt="" hidden><button class="btn small" type="button" id="s-away-logo-lib">Logokirjasto</button><label class="btn small filebtn">Valitse kuva<input type="file" accept="image/*" id="s-away-logo" hidden></label><button class="btn small" type="button" id="s-away-logo-del">Poista logo</button></div><div class="logo-sugg" id="s-away-logo-sugg" hidden></div></div>
       <label class="field full">Vierasjoukkueen pelinumerot<input id="s-away-roster" placeholder="4, 5, 6, 7"></label>
+      <label class="field full">Vierasjoukkueen pelaajien nimet<textarea id="s-away-names" rows="4" placeholder="4 Paananen Elsa&#10;12 Turunen Liisa" spellcheck="false"></textarea><span class="hint">Yksi pelaaja per rivi: numero ja nimi. Numerot lisätään pelinumeroihin automaattisesti. Nimet näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä, eivät tulostaululla.</span></label>
     </div>
     <h3>Peli</h3>
     <div class="fields">
@@ -742,8 +744,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.14.0';
+const APP_VERSION='1.15.0';
 const CHANGELOG=[
+ {v:'1.15.0',d:'2026-11-27',i:['Pelaajien nimet: näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä']},
  {v:'1.14.0',d:'2026-11-27',i:['Striimi: joukkueiden logot striimin tulospalkkiin']},
  {v:'1.13.0',d:'2026-11-27',i:['Striimi: tilanne, pelikello ja tapahtumat striimin tulospalkkiin Firebasen kautta']},
  {v:'1.12.1',d:'2026-11-04',i:['Ohjeeseen selitys offline-käytöstä']},
@@ -778,8 +781,8 @@ const $=id=>document.getElementById(id);
 const DEF_ROSTER='4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15';
 
 function defCfg(){return{
-  home:{name:'Koti',color:'#2B6DE8',roster:DEF_ROSTER,logo:''},
-  away:{name:'Vieras',color:'#E2462F',roster:DEF_ROSTER,logo:''},
+  home:{name:'Koti',color:'#2B6DE8',roster:DEF_ROSTER,logo:'',names:{}},
+  away:{name:'Vieras',color:'#E2462F',roster:DEF_ROSTER,logo:'',names:{}},
   periodMin:10,periods:4,otMin:5,shotClock:true,toMode:'fiba',toPerGame:5,bonus:5,foulOut:5,sound:true,playerFouls:true,trackScorers:false,stats:false,showKeys:true,preMin:20,toSec:60,breakMin:2,halfMin:15,autoBreak:true
 };}
 function periodLen(p,c){c=c||CFG;return Math.round((p<=c.periods?c.periodMin:c.otMin)*60000);}
@@ -797,7 +800,7 @@ function loadFrom(raw){
     const d=JSON.parse(raw||'null');
     if(d&&d.CFG&&d.S&&d.S.clock){
       const dc=defCfg();
-      CFG=Object.assign(dc,d.CFG,{home:Object.assign(dc.home,d.CFG.home),away:Object.assign(dc.away,d.CFG.away)});
+      CFG=Object.assign(dc,d.CFG,{home:Object.assign(dc.home,d.CFG.home),away:Object.assign(dc.away,d.CFG.away)});TEAMS.forEach(t=>{if(!CFG[t].names||typeof CFG[t].names!=='object')CFG[t].names={};});
       S=d.S; H=Array.isArray(d.H)?d.H:[];
       if(!Array.isArray(S.ev))S.ev=[];if(!S.pend)S.pend={home:null,away:null};if(!S.special)S.special={home:{},away:{}};if(!S.coachT)S.coachT={home:0,away:0};if(!S.benchT)S.benchT={home:0,away:0};
       return true;
@@ -1132,7 +1135,7 @@ function renderAll(){
     if(pe&&CFG.trackScorers){
       pk.hidden=false;
       panel.querySelector('.picker-t').textContent='Kuka teki +'+pe.n+'?';
-      panel.querySelector('.pnums').innerHTML=roster(t).map(p=>'<button class="btn small" data-act="scorer" data-team="'+t+'" data-p="'+p+'">#'+p+'</button>').join('');
+      panel.querySelector('.pnums').innerHTML=roster(t).map(p=>'<button class="btn small" data-act="scorer" data-team="'+t+'" data-p="'+p+'">'+esc(pnum(t,p))+'</button>').join('');
     }else pk.hidden=true;
     panel.querySelector('.foul-lbl').textContent=CFG.playerFouls?'Virhe, ei pelaajaa':'Joukkuevirhe';
     if(!rmMode[t])panel.querySelector('.rm-btn').textContent=CFG.playerFouls?'Poista virhe':'Poista joukkuevirhe';
@@ -1142,7 +1145,7 @@ function renderAll(){
       const f=S.players[t][p]||0,fc=foulClass(f,t,p);
       const cls=fc==='out'||fc==='warn'?' '+fc:'';
       let dots='';for(let i=0;i<CFG.foulOut;i++)dots+='<i'+(i<f?(i>=CFG.foulOut-1?' class="f r"':' class="f"'):'')+'></i>';
-      return '<button class="chip'+cls+'" data-act="foul" data-team="'+t+'" data-p="'+p+'" aria-label="Virhe numerolle '+p+', virheitä '+f+'"><span class="num">#'+p+'</span><span class="pf">'+dots+'</span>'+(spList(t,p).length?'<span class="fls">'+spList(t,p).join(' ')+'</span>':'')+'</button>';
+      return '<button class="chip'+cls+'" data-act="foul" data-team="'+t+'" data-p="'+p+'" title="'+esc(pname(t,p))+'" aria-label="Virhe numerolle '+p+', virheitä '+f+'"><span class="num">#'+p+'</span><span class="pf">'+dots+'</span>'+(spList(t,p).length?'<span class="fls">'+spList(t,p).join(' ')+'</span>':'')+'</button>';
     }).join(''):'<span class="empty-roster">Lisää pelinumerot kohdasta Muokkaa pelaajia.</span>';
   });
   $('arrowSub').textContent=S.arrow==='home'?'← '+nm('home'):(S.arrow==='away'?nm('away')+' →':(S.started?'Aseta nuoli!':'Ei asetettu'));
@@ -1474,6 +1477,11 @@ const ALLNUMS=['00','0'].concat(Array.from({length:99},(_,i)=>String(i+1)));
 const numKey=v=>v==='00'?-2:(/^\d+$/.test(v)?parseInt(v,10):1000);
 const sortNums=a=>a.slice().sort((x,y)=>numKey(x)-numKey(y));
 const parseNums=s=>s.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i);
+function parseNames(txt){const o={};String(txt||'').split(/\r?\n/).forEach(l=>{const m=/^\s*#?(\d{1,2})[\s.:,;-]+(.+?)\s*$/.exec(l);if(m)o[m[1]]=m[2].slice(0,40);});return o;}
+function cleanNames(o){const r={};if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(/^\d{1,2}$/.test(k)&&typeof o[k]==='string'&&o[k].trim())r[k]=o[k].trim().slice(0,40);});return r;}
+function namesToText(c){const n=c.names||{};return sortNums(Object.keys(n)).map(k=>k+' '+n[k]).join('\n');}
+function pname(t,p){const n=CFG[t]&&CFG[t].names;return p&&n&&n[p]?n[p]:'';}
+function pnum(t,p){const n=pname(t,p);return '#'+p+(n?' '+n:'');}
 function inkFor(hex){
   const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';
   const n=parseInt(m[1],16),L=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);};
@@ -1545,7 +1553,7 @@ TEAMS.forEach(t=>{
   $('s-'+t+'-logo-del').addEventListener('click',()=>{formLogos[t]='';setLogoPrev(t);});
 });
 function fillForm(c){
-  TEAMS.forEach(t=>{$('s-'+t+'-name').value=c[t].name;$('s-'+t+'-color').value=c[t].color;$('s-'+t+'-roster').value=c[t].roster;formLogos[t]=c[t].logo||'';setLogoPrev(t);});
+  TEAMS.forEach(t=>{$('s-'+t+'-name').value=c[t].name;$('s-'+t+'-color').value=c[t].color;$('s-'+t+'-roster').value=c[t].roster;$('s-'+t+'-names').value=namesToText(c[t]);formLogos[t]=c[t].logo||'';setLogoPrev(t);});
   const pl=String(c.periodMin);
   $('s-plen').value=PRESETS.includes(pl)?pl:'custom';$('s-plen-custom').value=c.periodMin;
   $('s-periods').value=String(c.periods);$('s-ot').value=c.otMin;
@@ -1558,7 +1566,7 @@ function fillForm(c){
 function num(id,def,min,max){const v=parseFloat($(id).value);return isFinite(v)?Math.min(max,Math.max(min,v)):def;}
 function readForm(){
   const c=JSON.parse(JSON.stringify(CFG));
-  TEAMS.forEach(t=>{c[t].name=$('s-'+t+'-name').value.trim()||(t==='home'?'Koti':'Vieras');c[t].color=$('s-'+t+'-color').value;c[t].roster=sortNums(parseNums($('s-'+t+'-roster').value)).join(', ');c[t].logo=formLogos[t]||'';});
+  TEAMS.forEach(t=>{c[t].name=$('s-'+t+'-name').value.trim()||(t==='home'?'Koti':'Vieras');c[t].color=$('s-'+t+'-color').value;c[t].names=parseNames($('s-'+t+'-names').value);c[t].roster=sortNums(parseNums($('s-'+t+'-roster').value+' '+Object.keys(c[t].names).join(' '))).join(', ');c[t].logo=formLogos[t]||'';});
   const pv=$('s-plen').value;c.periodMin=pv==='custom'?num('s-plen-custom',CFG.periodMin,1,60):+pv;
   c.periods=+$('s-periods').value===2?2:4;c.otMin=num('s-ot',CFG.otMin,1,20);
   c.toMode=$('s-tomode').value==='game'?'game':'fiba';c.toPerGame=Math.round(num('s-topg',CFG.toPerGame,0,10));
@@ -1570,7 +1578,7 @@ function readForm(){
 function cleanCfg(o){
   if(!o||typeof o!=='object')return null;
   const dc=defCfg(),c=Object.assign(dc,o);
-  TEAMS.forEach(t=>{c[t]=Object.assign(defCfg()[t],o[t]||{});c[t].name=String(c[t].name).slice(0,24);c[t].roster=String(c[t].roster);if(!/^#[0-9a-f]{6}$/i.test(c[t].color))c[t].color=defCfg()[t].color;if(!(typeof c[t].logo==='string'&&c[t].logo.startsWith('data:image/')))c[t].logo='';});
+  TEAMS.forEach(t=>{c[t]=Object.assign(defCfg()[t],o[t]||{});c[t].name=String(c[t].name).slice(0,24);c[t].roster=String(c[t].roster);if(!/^#[0-9a-f]{6}$/i.test(c[t].color))c[t].color=defCfg()[t].color;if(!(typeof c[t].logo==='string'&&c[t].logo.startsWith('data:image/')))c[t].logo='';c[t].names=cleanNames(c[t].names);});
   ['periodMin','otMin','toPerGame','bonus','foulOut','periods','preMin','toSec','breakMin','halfMin'].forEach(k=>{c[k]=+c[k];if(!isFinite(c[k]))c[k]=dc[k];});
   c.periods=c.periods===2?2:4;c.toMode=c.toMode==='game'?'game':'fiba';
   c.shotClock=!!c.shotClock;c.sound=!!c.sound;c.playerFouls=c.playerFouls!==false;c.trackScorers=!!c.trackScorers;c.stats=!!c.stats;c.autoBreak=c.autoBreak!==false;c.showKeys=c.showKeys!==false;
@@ -1773,7 +1781,7 @@ function renderStats(){
     let rows='',tf=0;
     teamPlayers(t).forEach(p=>{
       const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0},f=S.players[t][p]||0;tf+=f;
-      rows+='<tr><td>#'+esc(p)+'</td><td>'+o.pts+'</td><td>'+o[1]+'</td><td>'+o[2]+'</td><td>'+o[3]+'</td><td>'+f+'</td><td>'+esc(spList(t,p).join(' '))+(isOut(t,p)?' ✕':'')+'</td></tr>';
+      rows+='<tr><td>'+esc(pnum(t,p))+'</td><td>'+o.pts+'</td><td>'+o[1]+'</td><td>'+o[2]+'</td><td>'+o[3]+'</td><td>'+f+'</td><td>'+esc(spList(t,p).join(' '))+(isOut(t,p)?' ✕':'')+'</td></tr>';
     });
     if(d.other[t])rows+='<tr><td>Ei merkitty</td><td>'+d.other[t]+'</td><td></td><td></td><td></td><td></td><td></td></tr>';
     if(S.coachT[t]||S.benchT[t])rows+='<tr><td>Päävalmentaja</td><td></td><td></td><td></td><td></td><td></td><td>'+('C '.repeat(S.coachT[t]||0)+'B '.repeat(S.benchT[t]||0)).trim()+(coachOut(t)?' ✕':'')+'</td></tr>';
@@ -1782,15 +1790,15 @@ function renderStats(){
   });
   h+='</div>';
   $('statsPane').innerHTML=h;
-  const rows=S.ev.map(e=>'<tr><td>'+esc(periodName(e.per))+'</td><td>'+esc(fmtGame(e.g))+'</td><td>'+(e.tm?esc(nm(e.tm)):'')+'</td><td>'+(e.p?'#'+esc(e.p):'')+'</td><td class="ev">'+esc(evText(e))+'</td><td>'+e.h+'–'+e.a+'</td></tr>').join('');
+  const rows=S.ev.map(e=>'<tr><td>'+esc(periodName(e.per))+'</td><td>'+esc(fmtGame(e.g))+'</td><td>'+(e.tm?esc(nm(e.tm)):'')+'</td><td>'+(e.p?esc(pnum(e.tm,e.p)):'')+'</td><td class="ev">'+esc(evText(e))+'</td><td>'+e.h+'–'+e.a+'</td></tr>').join('');
   $('sheetPane').innerHTML='<div class="st-wrap"><table class="st-table sheet"><thead><tr><th>Jakso</th><th>Aika</th><th>Joukkue</th><th>Nro</th><th class="ev">Tapahtuma</th><th>Tilanne</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Ei vielä tapahtumia.</td></tr>')+'</tbody></table></div>';
 }
-function sheetRows(){return S.ev.map(e=>[periodName(e.per),fmtGame(e.g),e.tm?nm(e.tm):'',e.p?'#'+e.p:'',evText(e),e.h+'–'+e.a]);}
+function sheetRows(){return S.ev.map(e=>[periodName(e.per),fmtGame(e.g),e.tm?nm(e.tm):'',e.p?pnum(e.tm,e.p):'',evText(e),e.h+'–'+e.a]);}
 function statsText(){
   const d=statsData();let out=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+'\n';
   TEAMS.forEach(t=>{
     out+='\n'+nm(t)+'\nNro\tPisteet\t1p\t2p\t3p\tVirheet\n';
-    teamPlayers(t).forEach(p=>{const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0};out+='#'+p+'\t'+o.pts+'\t'+o[1]+'\t'+o[2]+'\t'+o[3]+'\t'+(S.players[t][p]||0)+(spList(t,p).length?'\t'+spList(t,p).join(' '):'')+(isOut(t,p)?' (erotettu)':'')+'\n';});
+    teamPlayers(t).forEach(p=>{const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0};out+=pnum(t,p)+'\t'+o.pts+'\t'+o[1]+'\t'+o[2]+'\t'+o[3]+'\t'+(S.players[t][p]||0)+(spList(t,p).length?'\t'+spList(t,p).join(' '):'')+(isOut(t,p)?' (erotettu)':'')+'\n';});
     if(S.coachT[t]||S.benchT[t])out+='Päävalmentaja\tC '+(S.coachT[t]||0)+', B '+(S.benchT[t]||0)+(coachOut(t)?' (erotettu)':'')+'\n';
     if(d.other[t])out+='Ei merkitty\t'+d.other[t]+'\n';
   });
@@ -1884,8 +1892,8 @@ function strEvent(){
   if(strSeen.has(key))return;
   strSeen.add(key);
   var jo=e.tm==='away'?'vieras':'koti',ts=Date.now();
-  if(e.k==='pts'){if(e.p)strLast={tyyppi:'kori',joukkue:jo,nro:String(e.p),nimi:'',pisteet:e.n,aikaleima:ts};}
-  else if(e.k==='foul')strLast={tyyppi:'virhe',joukkue:jo,nro:e.p?String(e.p):'',nimi:e.p?'':nm(e.tm),virheet:e.p?(e.c||0):0,aikaleima:ts};
+  if(e.k==='pts'){if(e.p)strLast={tyyppi:'kori',joukkue:jo,nro:String(e.p),nimi:pname(e.tm,e.p),pisteet:e.n,aikaleima:ts};}
+  else if(e.k==='foul')strLast={tyyppi:'virhe',joukkue:jo,nro:e.p?String(e.p):'',nimi:e.p?pname(e.tm,e.p):nm(e.tm),virheet:e.p?(e.c||0):0,aikaleima:ts};
   else if(e.k==='cfoul')strLast={tyyppi:'virhe',joukkue:jo,nro:'',nimi:e.cf==='C'?'Päävalmentaja':'Joukkuepenkki',virheet:0,aikaleima:ts};
   else strLast={tyyppi:'aikalisa',joukkue:jo,joukkueNimi:nm(e.tm),aikaleima:ts};
 }
