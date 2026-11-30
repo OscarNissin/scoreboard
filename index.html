@@ -745,8 +745,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.16.0';
+const APP_VERSION='1.17.0';
 const CHANGELOG=[
+ {v:'1.17.0',d:'2026-11-30',i:['Turnauskori: myös puoliajan tauko, heittokello, aikalisät ja niiden pituus sekä virherajat ottelun säännöistä']},
  {v:'1.16.0',d:'2026-11-30',i:['Turnauskori: ottelun joukkueet, pelaajat ja peliajat Turnauskorin linkistä','Turnauskori: tuloksen lähetys takaisin Turnauskoriin pelin päätyttyä']},
  {v:'1.15.0',d:'2026-11-27',i:['Pelaajien nimet: näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä']},
  {v:'1.14.0',d:'2026-11-27',i:['Striimi: joukkueiden logot striimin tulospalkkiin']},
@@ -1893,6 +1894,10 @@ function tkApply(d){
   if(r.periods!=null)c.periods=+r.periods===2?2:4;
   const pm=num(r.periodMin,1,60),om=num(r.otMin,1,20),bm=r.breakMin==null?null:num(r.breakMin,0,30);
   if(pm!=null)c.periodMin=pm;if(om!=null)c.otMin=om;if(bm!=null)c.breakMin=bm;
+  const hm=r.halfMin==null?null:num(r.halfMin,0,30),tp=r.toPerGame==null?null:num(r.toPerGame,0,10),ts=num(r.toSec,10,300),bo=num(r.bonus,1,15),fo=num(r.foulOut,1,10);
+  if(hm!=null)c.halfMin=hm;if(typeof r.shotClock==='boolean')c.shotClock=r.shotClock;
+  if(r.toMode==='fiba'||r.toMode==='game')c.toMode=r.toMode;if(tp!=null)c.toPerGame=Math.round(tp);
+  if(ts!=null)c.toSec=Math.round(ts);if(bo!=null)c.bonus=Math.round(bo);if(fo!=null)c.foulOut=Math.round(fo);
   c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):''};
   CFG=c;newGame(true);
   toast("Turnauskorin ottelu ladattu: "+nm('home')+' – '+nm('away'));
@@ -1904,7 +1909,7 @@ function tkStart(){
   let d=null;try{d=tkDecode(m[1]);}catch(e){}
   if(!d||d.v!==1){toast("Turnauskorin ottelun tietoja ei voitu lukea");return;}
   const teams=(d.home&&d.home.name||'?')+' – '+(d.away&&d.away.name||'?');
-  ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat ja peliajat asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]);
+  ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat, peliajat ja säännöt (aikalisät, virherajat, heittokello) asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]);
 }
 $('endTk').addEventListener('click',()=>{
   if(!(CFG.tk&&CFG.tk.back))return;

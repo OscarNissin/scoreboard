@@ -4,7 +4,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
-- Nykyinen versio: **1.16.0** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.17.0** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -106,12 +106,13 @@ JSON (versio 1):
   "game": { "id": "…", "label": "Kevätturnaus · Tytöt U13 · Lohko A", "court": "Kenttä A", "start": "2027-04-10T09:00:00Z" },
   "home": { "name": "Kouvot", "color": "#F5C518", "players": [{ "no": "4", "name": "Aino Virtanen" }] },
   "away": { "name": "Tapiolan Honka", "color": null, "players": [] },
-  "rules": { "periods": 4, "periodMin": 8, "otMin": 3, "breakMin": 1 },
+  "rules": { "periods": 4, "periodMin": 8, "otMin": 3, "breakMin": 1, "halfMin": 5, "shotClock": true,
+             "toMode": "fiba", "toPerGame": null, "toSec": 60, "bonus": 5, "foulOut": 5 },
   "back": "https://…/#/admin/t/<turnaus>?tab=results&game=<ottelu>"
 }
 ```
 
 - Tulostaulu kysyy ennen kuin aloittaa uuden pelin (käynnissä oleva peli nollataan) ja poistaa tiedot osoitteesta.
-- Asetetaan joukkueiden nimet, värit (jos annettu), pelaajanumerot ja nimet sekä jaksot, jakson pituus, jatkoaika ja tauko. Muut asetukset (aikalisät, virherajat, äänet, striimi) säilyvät.
+- Asetetaan joukkueiden nimet, värit (jos annettu), pelaajanumerot ja nimet sekä säännöt: jaksot, jakson pituus, jatkoaika, tauot (jaksojen välinen ja puoliaika), heittokello päällä/pois, aikalisät (`fiba` = 2 + 3 tai `game` = `toPerGame` per peli) ja niiden pituus, joukkuevirheraja (`bonus`) ja henkilökohtainen virheraja (`foulOut`). Puuttuva arvo jättää asetuksen ennalleen. Muut asetukset (äänet, tilastot, striimi) säilyvät.
 - Pelin päätyttyä **Peli päättyi** -ikkunassa on **Lähetä tulos Turnauskoriin**, joka avaa `back`-osoitteen lisäten `&home=<pisteet>&away=<pisteet>`. Turnauskorissa järjestäjä tarkistaa ja vahvistaa tuloksen.
 - Käsin aloitettu uusi peli irrottaa tulostaulun Turnauskorin ottelusta.

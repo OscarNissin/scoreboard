@@ -745,8 +745,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.16.0';
+const APP_VERSION='1.17.0';
 const CHANGELOG=[
+ {v:'1.17.0',d:'2026-11-30',i:['Turnauskori: also half-time break, shot clock, timeouts and their length, and foul limits from the game rules']},
  {v:'1.16.0',d:'2026-11-30',i:['Turnauskori: game teams, players and times from a Turnauskori link','Turnauskori: send the result back to Turnauskori after the game']},
  {v:'1.15.0',d:'2026-11-27',i:['Player names: shown in the scorer picker, stats, score sheet and stream']},
  {v:'1.14.0',d:'2026-11-27',i:['Stream: team logos on the stream score bar']},
@@ -1893,6 +1894,10 @@ function tkApply(d){
   if(r.periods!=null)c.periods=+r.periods===2?2:4;
   const pm=num(r.periodMin,1,60),om=num(r.otMin,1,20),bm=r.breakMin==null?null:num(r.breakMin,0,30);
   if(pm!=null)c.periodMin=pm;if(om!=null)c.otMin=om;if(bm!=null)c.breakMin=bm;
+  const hm=r.halfMin==null?null:num(r.halfMin,0,30),tp=r.toPerGame==null?null:num(r.toPerGame,0,10),ts=num(r.toSec,10,300),bo=num(r.bonus,1,15),fo=num(r.foulOut,1,10);
+  if(hm!=null)c.halfMin=hm;if(typeof r.shotClock==='boolean')c.shotClock=r.shotClock;
+  if(r.toMode==='fiba'||r.toMode==='game')c.toMode=r.toMode;if(tp!=null)c.toPerGame=Math.round(tp);
+  if(ts!=null)c.toSec=Math.round(ts);if(bo!=null)c.bonus=Math.round(bo);if(fo!=null)c.foulOut=Math.round(fo);
   c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):''};
   CFG=c;newGame(true);
   toast("Turnauskori game loaded: "+nm('home')+' – '+nm('away'));
@@ -1904,7 +1909,7 @@ function tkStart(){
   let d=null;try{d=tkDecode(m[1]);}catch(e){}
   if(!d||d.v!==1){toast("Could not read the Turnauskori game details");return;}
   const teams=(d.home&&d.home.name||'?')+' – '+(d.away&&d.away.name||'?');
-  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"The game in progress will be reset. ":'')+"Teams, players and game times are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
+  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"The game in progress will be reset. ":'')+"Teams, players, game times and rules (timeouts, foul limits, shot clock) are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
 }
 $('endTk').addEventListener('click',()=>{
   if(!(CFG.tk&&CFG.tk.back))return;
