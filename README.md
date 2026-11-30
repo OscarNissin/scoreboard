@@ -4,7 +4,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
-- Nykyinen versio: **1.12.1** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.16.0** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -89,3 +89,29 @@ Lisää repositorioon kansio `logos` ja sinne logot (PNG, JPG, WebP tai SVG). Ni
 ## Sääntöpohja
 
 Erikoisvirheet noudattavat FIBA:n vuoden 2026 sääntömuutoksia, jotka ovat voimassa Koripalloliiton sarjoissa 1.9.2026 alkaen. Lyhenteet (T1, T2, PV, RV, D, C, B) ovat sovelluksen omia, eivät virallisia pöytäkirjamerkintöjä. Tarkista sarjakohtaiset poikkeukset sarjamääräyksistä.
+
+## Turnauskori-yhteys
+
+[Turnauskori](https://github.com/OscarNissin/basketball-tournament-app) (turnausten hallinta) avaa ottelun tulostaulussa linkillä:
+
+```
+https://oscarnissin.github.io/scoreboard/#tk=<base64url(JSON)>
+```
+
+JSON (versio 1):
+
+```json
+{
+  "v": 1,
+  "game": { "id": "…", "label": "Kevätturnaus · Tytöt U13 · Lohko A", "court": "Kenttä A", "start": "2027-04-10T09:00:00Z" },
+  "home": { "name": "Kouvot", "color": "#F5C518", "players": [{ "no": "4", "name": "Aino Virtanen" }] },
+  "away": { "name": "Tapiolan Honka", "color": null, "players": [] },
+  "rules": { "periods": 4, "periodMin": 8, "otMin": 3, "breakMin": 1 },
+  "back": "https://…/#/admin/t/<turnaus>?tab=results&game=<ottelu>"
+}
+```
+
+- Tulostaulu kysyy ennen kuin aloittaa uuden pelin (käynnissä oleva peli nollataan) ja poistaa tiedot osoitteesta.
+- Asetetaan joukkueiden nimet, värit (jos annettu), pelaajanumerot ja nimet sekä jaksot, jakson pituus, jatkoaika ja tauko. Muut asetukset (aikalisät, virherajat, äänet, striimi) säilyvät.
+- Pelin päätyttyä **Peli päättyi** -ikkunassa on **Lähetä tulos Turnauskoriin**, joka avaa `back`-osoitteen lisäten `&home=<pisteet>&away=<pisteet>`. Turnauskorissa järjestäjä tarkistaa ja vahvistaa tuloksen.
+- Käsin aloitettu uusi peli irrottaa tulostaulun Turnauskorin ottelusta.

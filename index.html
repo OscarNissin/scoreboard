@@ -627,6 +627,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
       <button class="btn" id="endStatsTxt">Lataa tilastot ja pöytäkirja (.txt)</button>
       <button class="btn" id="endCsv">Lataa pöytäkirja (CSV)</button>
       <button class="btn" id="endLog">Tallenna loki (.txt)</button>
+      <button class="btn primary" id="endTk" hidden>Lähetä tulos Turnauskoriin</button>
       <button class="btn ghost" id="endCopy">Kopioi tilastot leikepöydälle</button>
     </div>
     <p class="hint">Uusi peli nollaa tämän pelin pisteet, virheet ja tilastot. Loki säilyy.</p>
@@ -744,8 +745,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.15.0';
+const APP_VERSION='1.16.0';
 const CHANGELOG=[
+ {v:'1.16.0',d:'2026-11-30',i:['Turnauskori: ottelun joukkueet, pelaajat ja peliajat Turnauskorin linkistä','Turnauskori: tuloksen lähetys takaisin Turnauskoriin pelin päätyttyä']},
  {v:'1.15.0',d:'2026-11-27',i:['Pelaajien nimet: näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä']},
  {v:'1.14.0',d:'2026-11-27',i:['Striimi: joukkueiden logot striimin tulospalkkiin']},
  {v:'1.13.0',d:'2026-11-27',i:['Striimi: tilanne, pelikello ja tapahtumat striimin tulospalkkiin Firebasen kautta']},
@@ -1009,7 +1011,7 @@ function startGame(force){
   evPush('per',null);
   logE('Ottelu aloitettu: '+periodName(),true);toast(periodName()+'. Käynnistä kello, kun peli alkaa.');commit();
 }
-function newGame(){H=[];S=defState(CFG);ensurePre();logE('Uusi peli: '+nm('home')+' – '+nm('away'),true);commit();toast('Uusi peli');}
+function newGame(keepTk){if(!keepTk)delete CFG.tk;H=[];S=defState(CFG);ensurePre();logE('Uusi peli: '+nm('home')+' – '+nm('away'),true);commit();toast('Uusi peli');}
 
 /* ---------- Buzzer ---------- */
 let actx=null;
@@ -1371,6 +1373,7 @@ function downloadText(name,txt,type){
 }
 function openEnd(){
   const d=$('endDlg');if(d.open)return;
+  $('endTk').hidden=!(CFG.tk&&CFG.tk.back);$('endTk').title="Avaa Turnauskorin tulossyötön valmiiksi täytettynä; tulos tallentuu, kun järjestäjä vahvistaa sen.";
   $('endScore').textContent=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away');
   d.showModal();
 }
@@ -1873,6 +1876,45 @@ window.addEventListener('online',updOnline);window.addEventListener('offline',up
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});
 }
+/* ---------- Turnauskori ---------- */
+/* Ottelu Turnauskorista: osoitteen #tk=<base64url(JSON)> (ks. README). Kysyy ennen uutta peliä;
+   pelin päätyttyä tulos lähetetään takaisin linkillä CFG.tk.back (+ &home=&away=). */
+function tkDecode(x){x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(new TextDecoder().decode(u));}
+function tkTeam(c,t){
+  if(!t||typeof t!=='object')return c;
+  const names={};(Array.isArray(t.players)?t.players:[]).forEach(p=>{const n=String(p&&p.no!=null?p.no:'').trim();if(/^\d{1,2}$/.test(n))names[n]=String(p.name||'').trim();});
+  const nums=Object.keys(names);
+  return Object.assign({},c,{name:String(t.name||c.name).trim().slice(0,40)||c.name,color:/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:c.color,
+    names:cleanNames(names),roster:nums.length?sortNums(nums).join(', '):c.roster,logo:''});
+}
+function tkApply(d){
+  const c=JSON.parse(JSON.stringify(CFG)),r=d.rules||{},g=d.game||{},num=(v,lo,hi)=>{v=Number(v);return v!==null&&isFinite(v)&&v>=lo?Math.min(hi,v):null;};
+  c.home=tkTeam(c.home,d.home);c.away=tkTeam(c.away,d.away);
+  if(r.periods!=null)c.periods=+r.periods===2?2:4;
+  const pm=num(r.periodMin,1,60),om=num(r.otMin,1,20),bm=r.breakMin==null?null:num(r.breakMin,0,30);
+  if(pm!=null)c.periodMin=pm;if(om!=null)c.otMin=om;if(bm!=null)c.breakMin=bm;
+  c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):''};
+  CFG=c;newGame(true);
+  toast("Turnauskorin ottelu ladattu: "+nm('home')+' – '+nm('away'));
+}
+function tkStart(){
+  const m=/^#tk=([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if(!m||SCREEN)return;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  let d=null;try{d=tkDecode(m[1]);}catch(e){}
+  if(!d||d.v!==1){toast("Turnauskorin ottelun tietoja ei voitu lukea");return;}
+  const teams=(d.home&&d.home.name||'?')+' – '+(d.away&&d.away.name||'?');
+  ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat ja peliajat asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]);
+}
+$('endTk').addEventListener('click',()=>{
+  if(!(CFG.tk&&CFG.tk.back))return;
+  const b=CFG.tk.back;
+  window.open(b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away,'_blank','noopener');
+  logE("Tulos lähetetty Turnauskoriin: "+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away'),true);
+});
+window.addEventListener('hashchange',tkStart);
+setTimeout(tkStart,0);
+
 /* ---------- Stream overlay (Firebase) ---------- */
 var strLogoSig='';
 function strHash(u){u=u||'';var h=0;for(var i=0;i<u.length;i+=5)h=(h*31+u.charCodeAt(i))|0;return u?u.length+'-'+(h>>>0).toString(36):'';}

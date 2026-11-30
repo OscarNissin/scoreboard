@@ -2,6 +2,10 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.16.0 – 2026-11-30
+- Turnauskori: ottelun joukkueet, pelaajat ja peliajat Turnauskorin linkistä
+- Turnauskori: tuloksen lähetys takaisin Turnauskoriin pelin päätyttyä
+
 ## 1.15.0 – 2026-11-27
 - Pelaajien nimet: näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä
 
