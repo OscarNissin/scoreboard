@@ -2,6 +2,12 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.19.0 – 2026-12-02
+- Ottelun valmistelu ottelua edeltävän kellon aikana: valmistelu-painike ennen ottelua, Turnauskorin ottelussa valmistelu aukeaa heti ja ottelua edeltävän kellon voi käynnistää siitä
+- Kokoonpanojen muokkaus valmistelussa: pelinumerot, nimet, kapteeni ja varakapteeni sekä valinnaiset aloittajat
+- Säännöt muokattavissa valmistelussa; keskeneräisen valmistelun voi tallentaa, ja 3 minuutin varoitus kertoo, jos se on kesken
+- Turnauskori: kapteeni ja varakapteeni ottelun tiedoista
+
 ## 1.18.0 – 2026-12-02
 - Ottelun valmistelu: kokoonpanot, tuomarit, toimitsijat ja säännöt tarkistetaan ennen ottelun aloitusta
 - Tuomarien ja toimitsijoiden nimet pöytäkirjaan; Turnauskorin ottelussa nimet tulevat linkistä
