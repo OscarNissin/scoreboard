@@ -771,8 +771,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.20.0';
+const APP_VERSION='1.21.0';
 const CHANGELOG=[
+ {v:'1.21.0',d:'2026-12-02',i:['Several games in the same browser: each Turnauskori game has its own storage, so different tabs can have different games open (with their own display windows)', 'Reopening the same game link: an unfinished saved game can be continued instead of reset', 'At most 8 Turnauskori games are kept; the oldest are removed']},
  {v:'1.20.0',d:'2026-12-02',i:['Live score sheet: in a Turnauskori game the events (points, fouls, timeouts, periods, undos) are saved to Turnauskori immediately and the game can be followed live', 'Outages: events are queued on the device and sent when the connection returns; a badge in the header shows the status', 'When the game ends the result is final at once; refereeing is recorded in Turnauskori without the return link']},
  {v:'1.19.0',d:'2026-12-02',i:['Game preparation during the pre-game clock: a preparation button before the game; in a Turnauskori game the preparation opens at once and the pre-game clock can be started from it', 'Editing rosters in the preparation: jersey numbers, names, captain and vice-captain, and optional starters', 'Rules editable in the preparation; an unfinished preparation can be saved, and the 3-minute warning tells if it is unfinished', 'Turnauskori: captain and vice-captain from the game data']},
  {v:'1.18.0',d:'2026-12-02',i:['Game preparation: rosters, referees, table officials and rules are checked before the game starts','Names of the referees and table officials on the score sheet; in a Turnauskori game they come from the link','Turnauskori: the result includes whether each referee officiated the whole game']},
@@ -807,7 +808,11 @@ const CHANGELOG=[
  {v:'0.1.0',d:'2026-11-04',i:['First version: points, fouls, timeouts, periods, game clock, shot clock, undo and display mode']}
 ];
 /*CHANGELOG_END*/
-const KEY='bb-scoreboard-en-v1';
+/* Tallennuspaikka: Turnauskorin ottelulla oma (KEY-<ottelu>), jotta saman selaimen välilehdet voivat pitää eri otteluita auki;
+   välilehti muistaa ottelunsa (sessionStorage, periytyy näyttöikkunalle). Ilman ottelua yhteinen paikka kuten ennen. */
+const BASEKEY='bb-scoreboard-en-v1',LOGBASE='bb-scoreboard-en-log-v1';
+let SLOT='';try{SLOT=(sessionStorage.getItem('bb-slot')||'').replace(/[^0-9a-f-]/g,'').slice(0,36);}catch(e){}
+let KEY=BASEKEY+(SLOT?'-'+SLOT:'');
 const TEAMS=['home','away'];
 const $=id=>document.getElementById(id);
 const DEF_ROSTER='4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15';
@@ -850,7 +855,7 @@ function save(){if(SCREEN)return;try{localStorage.setItem(KEY,JSON.stringify({CF
 function commit(){save();renderAll();try{liveSync();}catch(e){}}
 
 /* ---------- Log ---------- */
-const LOGKEY='bb-scoreboard-en-log-v1';
+let LOGKEY=LOGBASE+(SLOT?'-'+SLOT:'');
 let LOG=[];
 try{const l=JSON.parse(localStorage.getItem(LOGKEY)||'[]');if(Array.isArray(l))LOG=l;}catch(e){}
 function logE(msg,sys){
@@ -1237,7 +1242,7 @@ function frame(){
 /* ---------- Display window ---------- */
 function openPop(){
   let w=null;
-  try{w=window.open('','bb-display','popup,width=1280,height=760');}catch(e){w=null;}
+  try{w=window.open('','bb-display'+(SLOT?'-'+SLOT:''),'popup,width=1280,height=760');}catch(e){w=null;}
   if(!w){toast('The browser blocked the window. See the note under the controls.');return;}
   try{
     const head=Array.from(document.querySelectorAll('link[rel="stylesheet"],link[rel="preconnect"]')).map(l=>l.outerHTML).join('')+'<style>'+$('mainCss').textContent+'</style>';
@@ -2065,6 +2070,7 @@ function tkTeam(c,t){
     names:cleanNames(names),caps:cleanCaps(caps),roster:nums.length?sortNums(nums).join(', '):c.roster,logo:''});
 }
 function tkApply(d){
+  useSlot(String(d.game&&d.game.id||''));
   const c=JSON.parse(JSON.stringify(CFG)),r=d.rules||{},g=d.game||{},num=(v,lo,hi)=>{v=Number(v);return v!==null&&isFinite(v)&&v>=lo?Math.min(hi,v):null;};
   c.home=tkTeam(c.home,d.home);c.away=tkTeam(c.away,d.away);
   if(r.periods!=null)c.periods=+r.periods===2?2:4;
@@ -2078,6 +2084,23 @@ function tkApply(d){
   CFG=c;newGame(true);liveReset();tkOfficials(d.officials);openPre();
   toast("Turnauskori game loaded: "+nm('home')+' – '+nm('away'));
 }
+// Vaihtaa välilehden tallennuspaikan otteluun id (nykyinen tila talteen ensin) ja lataa sen tallennetun tilan, lokin ja
+// lähetysjonon, jos niitä on. Muistissa enintään 8 ottelua; vanhimmat poistetaan.
+function useSlot(id){
+  if(!/^[0-9a-f-]{36}$/.test(id)||id===SLOT)return;
+  save();
+  SLOT=id;try{sessionStorage.setItem('bb-slot',id);}catch(e){}
+  KEY=BASEKEY+'-'+id;LOGKEY=LOGBASE+'-'+id;LIVEKEY=KEY+'-live';
+  let list=[];try{list=JSON.parse(localStorage.getItem(BASEKEY+'-slots')||'[]');}catch(e){}
+  list=(Array.isArray(list)?list:[]).filter(x=>x!==id).concat(id);
+  while(list.length>8){const old=list.shift();try{localStorage.removeItem(BASEKEY+'-'+old);localStorage.removeItem(BASEKEY+'-'+old+'-live');localStorage.removeItem(LOGBASE+'-'+old);}catch(e){}}
+  try{localStorage.setItem(BASEKEY+'-slots',JSON.stringify(list));}catch(e){}
+  try{loadFrom(localStorage.getItem(KEY));}catch(e){}
+  try{const l=JSON.parse(localStorage.getItem(LOGKEY)||'[]');LOG=Array.isArray(l)?l:[];}catch(e){LOG=[];}
+  LIVE={game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false};
+  try{const o=JSON.parse(localStorage.getItem(LIVEKEY)||'null');if(o&&typeof o==='object')LIVE=Object.assign(LIVE,o,{busy:false});}catch(e){}
+}
+function savedGame(id){try{const d=JSON.parse(localStorage.getItem(BASEKEY+'-'+id)||'null');return d&&d.S&&(d.S.started||d.S.phase==='game')&&!d.S.over?d:null;}catch(e){return null;}}
 function tkStart(){
   const m=/^#tk=([A-Za-z0-9_-]+)$/.exec(location.hash);
   if(!m||SCREEN)return;
@@ -2085,7 +2108,13 @@ function tkStart(){
   let d=null;try{d=tkDecode(m[1]);}catch(e){}
   if(!d||d.v!==1){toast("Could not read the Turnauskori game details");return;}
   const teams=(d.home&&d.home.name||'?')+' – '+(d.away&&d.away.name||'?');
-  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"The game in progress will be reset. ":'')+"Teams, players, game times, rules (timeouts, foul limits, shot clock), referees and table officials are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
+  const gid=String(d.game&&d.game.id||''),prev=savedGame(gid);
+  if(prev){
+    ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+'This device has an unfinished saved game for this match. Continue it?',
+      [{label:'Start over',fn:()=>tkApply(d)},{label:'Continue saved game',primary:true,fn:()=>{useSlot(gid);renderAll();liveSync();toast('Saved game continues');}}]);
+    return;
+  }
+  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over&&SLOT===gid?"The game in progress will be reset. ":'')+"Teams, players, game times, rules (timeouts, foul limits, shot clock), referees and table officials are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
 }
 function tkSend(refs){
   const b=CFG.tk.back;let u=b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away;
@@ -2110,7 +2139,7 @@ setTimeout(tkStart,0);
    omaa tapahtumalistaansa (S.ev, jokaisella tunniste) palvelimen kuittaamaan: uudet lisätään, kumotut poistetaan ja muuttuneet
    (esim. myöhemmin valittu pisteentekijä) korvataan. Lähettämättömät jäävät laitteelle (LIVEKEY) ja lähetetään 5 s välein,
    kunnes yhteys toimii; pyynnön aikakatkaisu 10 s. Väärä tai vanhentunut avain pysäyttää lähetyksen (merkki kertoo). */
-const LIVEKEY=KEY+'-live';
+let LIVEKEY=KEY+'-live';
 let LIVE={game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false};
 try{const o=JSON.parse(localStorage.getItem(LIVEKEY)||'null');if(o&&typeof o==='object')LIVE=Object.assign(LIVE,o,{busy:false});}catch(e){}
 function liveCfg(x){
