@@ -399,6 +399,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 .check-l input{width:20px;height:20px}
 .field.check .btn{margin-left:auto}
 /* ---------- v13: offline ---------- */
+.live-badge{display:inline-block;vertical-align:middle;margin-left:8px;font:600 .72rem/1 "IBM Plex Sans","Segoe UI",sans-serif;padding:4px 8px;border-radius:999px;background:#2f9e44;color:#fff}.live-badge.wait{background:#5c6b80}.live-badge.err,.live-badge.denied{background:#D2600E}
 .offline-badge{display:inline-block;vertical-align:middle;margin-left:8px;font:600 .72rem/1 "IBM Plex Sans","Segoe UI",sans-serif;padding:4px 8px;border-radius:999px;background:#D2600E;color:#fff}
 .offline-badge[hidden]{display:none}
 /* ---------- v14: version history ---------- */
@@ -416,7 +417,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>Scoreboard <span class="offline-badge" id="offBadge" hidden>Offline</span></h1>
+    <h1>Scoreboard <span class="offline-badge" id="offBadge" hidden>Offline</span><span class="live-badge" id="liveBadge" hidden></span></h1>
     <div class="top-actions">
       <button class="btn small" id="popBtn">Open display window</button>
       <button class="btn small ghost" id="displayBtn">Fullscreen here</button>
@@ -651,6 +652,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
       <button class="btn" id="endStatsTxt">Download stats and score sheet (.txt)</button>
       <button class="btn" id="endCsv">Download score sheet (CSV)</button>
       <button class="btn" id="endLog">Save log (.txt)</button>
+      <p class="hint" id="endLive" hidden></p>
       <button class="btn primary" id="endTk" hidden>Send result to Turnauskori</button>
       <button class="btn ghost" id="endCopy">Copy stats to clipboard</button>
     </div>
@@ -769,8 +771,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.19.0';
+const APP_VERSION='1.20.0';
 const CHANGELOG=[
+ {v:'1.20.0',d:'2026-12-02',i:['Live score sheet: in a Turnauskori game the events (points, fouls, timeouts, periods, undos) are saved to Turnauskori immediately and the game can be followed live', 'Outages: events are queued on the device and sent when the connection returns; a badge in the header shows the status', 'When the game ends the result is final at once; refereeing is recorded in Turnauskori without the return link']},
  {v:'1.19.0',d:'2026-12-02',i:['Game preparation during the pre-game clock: a preparation button before the game; in a Turnauskori game the preparation opens at once and the pre-game clock can be started from it', 'Editing rosters in the preparation: jersey numbers, names, captain and vice-captain, and optional starters', 'Rules editable in the preparation; an unfinished preparation can be saved, and the 3-minute warning tells if it is unfinished', 'Turnauskori: captain and vice-captain from the game data']},
  {v:'1.18.0',d:'2026-12-02',i:['Game preparation: rosters, referees, table officials and rules are checked before the game starts','Names of the referees and table officials on the score sheet; in a Turnauskori game they come from the link','Turnauskori: the result includes whether each referee officiated the whole game']},
  {v:'1.17.0',d:'2026-11-30',i:['Turnauskori: also half-time break, shot clock, timeouts and their length, and foul limits from the game rules']},
@@ -844,7 +847,7 @@ if(!S||!S.clock)S=defState(CFG);
 if(!Array.isArray(S.ev))S.ev=[];if(!S.pend)S.pend={home:null,away:null};if(!S.special)S.special={home:{},away:{}};if(!S.coachT)S.coachT={home:0,away:0};if(!S.benchT)S.benchT={home:0,away:0};
 
 function save(){if(SCREEN)return;try{localStorage.setItem(KEY,JSON.stringify({CFG,S,H:H.slice(-20)}))}catch(e){}try{strSync();}catch(e){}}
-function commit(){save();renderAll();}
+function commit(){save();renderAll();try{liveSync();}catch(e){}}
 
 /* ---------- Log ---------- */
 const LOGKEY='bb-scoreboard-en-log-v1';
@@ -924,7 +927,8 @@ function undo(){
 }
 
 /* ---------- Game events (stats & score sheet) ---------- */
-function evPush(k,tm,x){const e=Object.assign({k,tm,per:S.period,g:gameLeft(),h:S.score.home,a:S.score.away,t:now()},x||{});S.ev.push(e);return S.ev.length-1;}
+function evPush(k,tm,x){const e=Object.assign({id:rid(),k,tm,per:S.period,g:gameLeft(),h:S.score.home,a:S.score.away,t:now()},x||{});S.ev.push(e);return S.ev.length-1;}
+function rid(){const r=new Uint8Array(9);crypto.getRandomValues(r);return Array.from(r,b=>(b%36).toString(36)).join('');}
 function evRemoveLast(test){for(let i=S.ev.length-1;i>=0;i--){if(test(S.ev[i])){const rm=S.ev.splice(i,1)[0];TEAMS.forEach(t=>{const p=S.pend[t];if(p!==null){if(p===i)S.pend[t]=null;else if(p>i)S.pend[t]=p-1;}});return rm;}}return null;}
 
 /* ---------- Downtime clocks (pre-game, breaks, timeouts) ---------- */
@@ -1405,7 +1409,9 @@ function downloadText(name,txt,type){
 }
 function openEnd(){
   const d=$('endDlg');if(d.open)return;
-  $('endTk').hidden=!(CFG.tk&&CFG.tk.back);$('endTk').title="Opens the Turnauskori result entry pre-filled; the result is saved when the organiser confirms it.";
+  const lv=liveOn();$('endLive').hidden=!lv;if(lv)$('endLive').textContent=liveText();
+  $('endTk').textContent=lv?'Record refereeing':'Send result to Turnauskori';
+  $('endTk').hidden=lv?!tkRefs().length:!(CFG.tk&&CFG.tk.back);$('endTk').title="Opens the Turnauskori result entry pre-filled; the result is saved when the organiser confirms it.";
   $('endScore').textContent=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away');
   d.showModal();
 }
@@ -2068,8 +2074,8 @@ function tkApply(d){
   if(hm!=null)c.halfMin=hm;if(typeof r.shotClock==='boolean')c.shotClock=r.shotClock;
   if(r.toMode==='fiba'||r.toMode==='game')c.toMode=r.toMode;if(tp!=null)c.toPerGame=Math.round(tp);
   if(ts!=null)c.toSec=Math.round(ts);if(bo!=null)c.bonus=Math.round(bo);if(fo!=null)c.foulOut=Math.round(fo);
-  c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):''};
-  CFG=c;newGame(true);tkOfficials(d.officials);openPre();
+  c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):'',live:liveCfg(d.live)};
+  CFG=c;newGame(true);liveReset();tkOfficials(d.officials);openPre();
   toast("Turnauskori game loaded: "+nm('home')+' – '+nm('away'));
 }
 function tkStart(){
@@ -2089,15 +2095,92 @@ function tkSend(refs){
 }
 const tkRefs=()=>preState().refs.filter(r=>r.id);
 $('endTk').addEventListener('click',()=>{
-  if(!(CFG.tk&&CFG.tk.back))return;
-  if(!tkRefs().length){tkSend([]);return;}
+  if(!liveOn()&&!(CFG.tk&&CFG.tk.back))return;
+  if(!tkRefs().length){if(!liveOn())tkSend([]);return;}
   $('refList').innerHTML=tkRefs().map((r,i)=>'<label class="field check"><input type="checkbox" id="refFull'+i+'" checked> '+esc(r.name)+'</label>').join('');
   $('refDlg').showModal();
 });
-$('refSend').addEventListener('click',()=>{$('refDlg').close();tkSend(tkRefs().map((r,i)=>({id:r.id,name:r.name,full:$('refFull'+i).checked})));});
+$('refSend').addEventListener('click',()=>{$('refDlg').close();const refs=tkRefs().map((r,i)=>({id:r.id,name:r.name,full:$('refFull'+i).checked}));if(liveOn())liveRefs(refs);else tkSend(refs);});
 $('refCancel').addEventListener('click',()=>$('refDlg').close());
 window.addEventListener('hashchange',tkStart);
 setTimeout(tkStart,0);
+
+/* ---------- Reaaliaikainen pöytäkirja (Turnauskori, ADR-0008) ---------- */
+/* Turnauskorin linkin live-osa {url, key, game, token}: tapahtumat lähetetään funktiolle record_game_events. Tulostaulu vertaa
+   omaa tapahtumalistaansa (S.ev, jokaisella tunniste) palvelimen kuittaamaan: uudet lisätään, kumotut poistetaan ja muuttuneet
+   (esim. myöhemmin valittu pisteentekijä) korvataan. Lähettämättömät jäävät laitteelle (LIVEKEY) ja lähetetään 5 s välein,
+   kunnes yhteys toimii; pyynnön aikakatkaisu 10 s. Väärä tai vanhentunut avain pysäyttää lähetyksen (merkki kertoo). */
+const LIVEKEY=KEY+'-live';
+let LIVE={game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false};
+try{const o=JSON.parse(localStorage.getItem(LIVEKEY)||'null');if(o&&typeof o==='object')LIVE=Object.assign(LIVE,o,{busy:false});}catch(e){}
+function liveCfg(x){
+  if(!x||typeof x!=='object')return null;
+  const url=String(x.url||''),key=String(x.key||''),game=String(x.game||''),token=String(x.token||'');
+  return /^https:\/\/[A-Za-z0-9.-]+$/.test(url)&&/^[A-Za-z0-9_.-]{10,200}$/.test(key)&&/^[0-9a-f-]{36}$/.test(game)&&/^[0-9a-f]{64}$/.test(token)?{url,key,game,token}:null;
+}
+const liveOn=()=>!SCREEN&&!!(CFG.tk&&CFG.tk.live);
+function liveSave(){try{localStorage.setItem(LIVEKEY,JSON.stringify(Object.assign({},LIVE,{busy:false})));}catch(e){}}
+function liveReset(){LIVE={game:liveOn()?CFG.tk.live.game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false};liveSave();liveBadge();}
+const EVT={pts:'points',foul:'foul',cfoul:'foul',to:'timeout',per:'period_start',end:'period_end',final:'game_end'};
+function liveOp(e){
+  const type=e.k==='pts'&&e.n<0?'correction':EVT[e.k];if(!type)return null;
+  const o={op:'add',id:e.id,type,period:e.per||null,clock:Math.max(0,Math.round((e.g||0)/1000))};
+  if(e.tm)o.side=e.tm;
+  if(e.k==='pts')o.points=e.n;
+  if(e.p&&/^(00|\d{1,2})$/.test(String(e.p)))o.jersey=String(e.p);
+  if(e.k==='foul')o.detail={kind:e.ft||'P'};
+  if(e.k==='cfoul')o.detail={kind:e.cf==='C'?'C':'B'};
+  return o;
+}
+function liveStateSig(){return [S.phase,S.over,S.period,S.clock.running,S.clock.base,S.clock.startedAt].join('|');}
+// Lähetettävät toiminnot: {ops, sent (uusi kuitattu tila), state}
+function liveDiff(){
+  const ops=[],cur={};
+  S.ev.forEach(e=>{if(!e.id)return;const o=liveOp(e);if(!o)return;const sig=JSON.stringify(o);cur[e.id]=sig;
+    if(LIVE.sent[e.id]!==sig){if(LIVE.sent[e.id])ops.push({op:'del',id:e.id});ops.push(o);}});
+  Object.keys(LIVE.sent).forEach(id=>{if(!cur[id])ops.push({op:'del',id});});
+  const st=liveStateSig();
+  if(st!==LIVE.state&&S.phase==='game')ops.push({op:'state',status:S.over?'finished':'live',live:{period:S.period,left_ms:Math.round(gameLeft()),running:!!S.clock.running,at:now()}});
+  if(LIVE.refs)ops.push({op:'refs',refs:LIVE.refs});
+  return {ops,sent:cur,state:st};
+}
+function livePending(){return liveOn()?liveDiff().ops.length:0;}
+function liveText(){
+  if(LIVE.denied)return 'Turnauskori: the score sheet key is not valid. Open the game again from Turnauskori.';
+  const n=livePending();
+  return n?(LIVE.err?'Turnauskori: no connection, ':'Turnauskori: ')+n+' queued':'Turnauskori: score sheet saved';
+}
+function liveBadge(){
+  const b=$('liveBadge');if(!b)return;
+  b.hidden=!liveOn();if(b.hidden)return;
+  const n=livePending();
+  b.className='live-badge'+(LIVE.denied?' denied':n?(LIVE.err?' err':' wait'):'');
+  b.textContent=LIVE.denied?'Turnauskori: key not valid':n?'Turnauskori '+n+(LIVE.err?' !':' …'):'Turnauskori ✓';
+  b.title=liveText();
+}
+function liveRefs(refs){LIVE.refs=Object.fromEntries(refs.map(r=>[r.id,!!r.full]));liveSave();logE('Referees, whole game: '+refs.map(r=>r.name+' '+(r.full?'yes':'no')).join(', '),true);liveSync();toast('Refereeing is saved to Turnauskori');}
+function liveSync(){
+  if(!liveOn()||LIVE.busy||LIVE.denied)return liveBadge();
+  if(LIVE.game!==CFG.tk.live.game)liveReset();
+  const d=liveDiff();
+  if(!d.ops.length){LIVE.state=d.state;return liveBadge();}
+  const ops=d.ops.slice(0,300),c=CFG.tk.live,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);
+  LIVE.busy=true;
+  fetch(c.url+'/rest/v1/rpc/record_game_events',{method:'POST',signal:ctl.signal,headers:{apikey:c.key,'Content-Type':'application/json'},
+    body:JSON.stringify({p_game:c.game,p_token:c.token,p_ops:ops})})
+  .then(r=>r.ok?r.json():r.text().then(t=>{throw new Error(/err_permission/.test(t)?'denied':'http '+r.status);}))
+  .then(()=>{
+    // Kuitattu: lähetetyt lisäykset ja poistot sekä tila (osittainen erä: loput seuraavalla kierroksella)
+    ops.forEach(o=>{if(o.op==='add')LIVE.sent[o.id]=JSON.stringify(o);else if(o.op==='del'&&!ops.some(x=>x.op==='add'&&x.id===o.id))delete LIVE.sent[o.id];});
+    if(ops.some(o=>o.op==='state'))LIVE.state=d.state;
+    if(ops.some(o=>o.op==='refs'))LIVE.refs=null;
+    LIVE.err=false;
+  })
+  .catch(e=>{if(e.message==='denied'){LIVE.denied=true;toast(liveText());logE(liveText(),true);}else LIVE.err=true;})
+  .finally(()=>{clearTimeout(timer);LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&liveDiff().ops.length)setTimeout(liveSync,200);});
+}
+setInterval(liveSync,5000);
+window.addEventListener('online',liveSync);
 
 /* ---------- Stream overlay (Firebase) ---------- */
 var strLogoSig='';

@@ -2,6 +2,11 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.20.0 – 2026-12-02
+- Reaaliaikainen pöytäkirja: Turnauskorin ottelussa tapahtumat (pisteet, virheet, aikalisät, jaksot, kumoamiset) tallentuvat Turnauskoriin heti, ja ottelua voi seurata livenä
+- Katkokset: tapahtumat jonotetaan laitteelle ja lähetetään, kun yhteys palaa; otsikkopalkin merkki kertoo tilan
+- Ottelun päättyessä tulos on voimassa heti; tuomaroinnit merkitään Turnauskoriin ilman paluulinkkiä
+
 ## 1.19.0 – 2026-12-02
 - Ottelun valmistelu ottelua edeltävän kellon aikana: valmistelu-painike ennen ottelua, Turnauskorin ottelussa valmistelu aukeaa heti ja ottelua edeltävän kellon voi käynnistää siitä
 - Kokoonpanojen muokkaus valmistelussa: pelinumerot, nimet, kapteeni ja varakapteeni sekä valinnaiset aloittajat
