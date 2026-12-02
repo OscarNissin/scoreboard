@@ -305,6 +305,7 @@ details.help .hint{margin-top:6px}
 .st-table.sheet th:last-child,.st-table.sheet td:last-child{text-align:right}
 #statsDlg{width:min(920px,96vw)}
 #confirmDlg{width:min(480px,94vw)}
+.pre-team{margin:0 0 10px}.pre-team .hint{font-size:.85rem;color:var(--muted)}#preDlg .fields{margin-bottom:10px}#preRules{margin:0 0 10px;padding-left:20px;line-height:1.5}
 #endDlg{width:min(500px,94vw)}
 .end-score{font:700 1.7rem/1.2 "Saira Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
 #endDlg h3{font-size:.95rem;margin:14px 0 8px}
@@ -618,6 +619,25 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
   <div class="dlg-foot"><button class="btn" id="cfCancel">Cancel</button><div class="right" id="cfBtns"></div></div>
 </dialog>
 
+<dialog id="preDlg" aria-labelledby="preTitle">
+  <div class="dlg-body"><h2 id="preTitle">Game preparation</h2>
+    <p class="hint" style="margin:0 0 6px">Check these before starting the game. The names of the referees and table officials go on the score sheet.</p>
+    <h3>Rosters</h3><div id="preRosters"></div><p class="hint" style="margin:0 0 8px">Change rosters in the settings.</p>
+    <label class="field check"><input type="checkbox" class="pre-chk"> Rosters checked</label>
+    <h3>Referees</h3><div class="fields" id="preRefs"></div>
+    <h3>Table officials</h3><div class="fields" id="preTable"></div>
+    <label class="field check"><input type="checkbox" class="pre-chk"> Referees and table officials recorded</label>
+    <h3>Rules</h3><ul id="preRules"></ul>
+    <label class="field check"><input type="checkbox" class="pre-chk"> Rules checked</label>
+  </div>
+  <div class="dlg-foot"><button class="btn" id="preCancel">Cancel</button><div class="right"><button class="btn primary" id="preOk" disabled>Start game</button></div></div>
+</dialog>
+
+<dialog id="refDlg" aria-labelledby="refTitle">
+  <div class="dlg-body"><h2 id="refTitle">Send result to Turnauskori</h2><p class="hint" style="margin:0 0 10px">Mark whether each referee officiated the whole game. This affects the referee fee.</p><div id="refList"></div></div>
+  <div class="dlg-foot"><button class="btn" id="refCancel">Cancel</button><div class="right"><button class="btn primary" id="refSend">Send result</button></div></div>
+</dialog>
+
 <dialog id="endDlg" aria-labelledby="endTitle">
   <div class="dlg-body">
     <h2 id="endTitle">Game over</h2>
@@ -694,7 +714,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
     <h3>Scorers and stats</h3>
     <p>When scorers are turned on in Settings, player numbers appear after each score. Pick the scorer or skip. Stats and the score sheet are under the Stats button once they’re turned on.</p>
     <h3>Break and timeout clocks</h3>
-    <p>A new game starts in the pre-game phase: the pre-game clock can be set to end in a number of minutes or at a given time of day, and it sounds 3 minutes before tip-off and at tip-off. Start game moves to period 1, and the game clock is started separately when play begins. The possession arrow is available only once the game has started. A break clock starts when the period changes, and a timeout starts the timeout clock. They show on the board in place of the game clock, with the game clock shown smaller below. The buzzer sounds when time runs out. Starting the game clock ends a break or timeout. The break clock can be paused and adjusted, and the pre-game clock can be set to end at a given time of day (Starts at). While a break clock is running, Space pauses or resumes it and doesn’t start the game clock. Lengths are set in Settings.</p>
+    <p>A new game starts in the pre-game phase: the pre-game clock can be set to end in a number of minutes or at a given time of day, and it sounds 3 minutes before tip-off and at tip-off. Start game first opens the game preparation (rosters, referees, table officials and rules are confirmed) and then moves to period 1, and the game clock is started separately when play begins. The possession arrow is available only once the game has started. A break clock starts when the period changes, and a timeout starts the timeout clock. They show on the board in place of the game clock, with the game clock shown smaller below. The buzzer sounds when time runs out. Starting the game clock ends a break or timeout. The break clock can be paused and adjusted, and the pre-game clock can be set to end at a given time of day (Starts at). While a break clock is running, Space pauses or resumes it and doesn’t start the game clock. Lengths are set in Settings.</p>
     <h3>Possession arrow</h3>
     <p>If the game clock is started for the first time and the arrow hasn’t been set, the arrow blinks until it’s set.</p>
     <h3>Offline use</h3>
@@ -745,8 +765,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.17.0';
+const APP_VERSION='1.18.0';
 const CHANGELOG=[
+ {v:'1.18.0',d:'2026-12-02',i:['Game preparation: rosters, referees, table officials and rules are checked before the game starts','Names of the referees and table officials on the score sheet; in a Turnauskori game they come from the link','Turnauskori: the result includes whether each referee officiated the whole game']},
  {v:'1.17.0',d:'2026-11-30',i:['Turnauskori: also half-time break, shot clock, timeouts and their length, and foul limits from the game rules']},
  {v:'1.16.0',d:'2026-11-30',i:['Turnauskori: game teams, players and times from a Turnauskori link','Turnauskori: send the result back to Turnauskori after the game']},
  {v:'1.15.0',d:'2026-11-27',i:['Player names: shown in the scorer picker, stats, score sheet and stream']},
@@ -792,7 +813,8 @@ function periodLen(p,c){c=c||CFG;return Math.round((p<=c.periods?c.periodMin:c.o
 function defState(c){return{
   period:1,clock:{running:false,base:periodLen(1,c),startedAt:0},shot:{base:24000,startedAt:0},
   score:{home:0,away:0},teamFouls:{home:0,away:0},players:{home:{},away:{}},
-  to:{home:{used:0,last2:0},away:{used:0,last2:0}},arrow:null,ev:[],pend:{home:null,away:null},over:false,aux:null,started:false,special:{home:{},away:{}},coachT:{home:0,away:0},benchT:{home:0,away:0},phase:'pre',preEnded:false
+  to:{home:{used:0,last2:0},away:{used:0,last2:0}},arrow:null,ev:[],pend:{home:null,away:null},over:false,aux:null,started:false,special:{home:{},away:{}},coachT:{home:0,away:0},benchT:{home:0,away:0},phase:'pre',preEnded:false,
+  pre:{ok:false,refs:[],table:{}}
 };}
 
 const SCREEN=location.hash==='#display';
@@ -1002,6 +1024,7 @@ function setArrow(side){if(S.arrow===side)return;pushHist('Arrow');S.arrow=side;
 function flipArrow(){pushHist('Arrow');S.arrow=S.arrow==='home'?'away':'home';logE('Possession arrow: '+nm(S.arrow));commit();}
 function startGame(force){
   if(!isPre())return;
+  if(!preState().ok){openPre(force);return;}
   if(force!==true&&S.aux&&S.aux.k==='pre'&&S.aux.running!==false&&auxLeft()>0){
     ask('Start the game?','Pre-game time left: '+fmtAux(auxLeft())+'. Are you sure you want to start the game now?',[{label:'Start game',primary:true,fn:()=>startGame(true)}]);
     return;
@@ -1795,11 +1818,11 @@ function renderStats(){
   h+='</div>';
   $('statsPane').innerHTML=h;
   const rows=S.ev.map(e=>'<tr><td>'+esc(periodName(e.per))+'</td><td>'+esc(fmtGame(e.g))+'</td><td>'+(e.tm?esc(nm(e.tm)):'')+'</td><td>'+(e.p?esc(pnum(e.tm,e.p)):'')+'</td><td class="ev">'+esc(evText(e))+'</td><td>'+e.h+'–'+e.a+'</td></tr>').join('');
-  $('sheetPane').innerHTML='<div class="st-wrap"><table class="st-table sheet"><thead><tr><th>Period</th><th>Time</th><th>Team</th><th>No.</th><th class="ev">Event</th><th>Score</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">No events yet.</td></tr>')+'</tbody></table></div>';
+  $('sheetPane').innerHTML=(offText().length?'<p class="hint" style="margin:0 0 10px">'+esc(offText().join(' · '))+'</p>':'')+'<div class="st-wrap"><table class="st-table sheet"><thead><tr><th>Period</th><th>Time</th><th>Team</th><th>No.</th><th class="ev">Event</th><th>Score</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">No events yet.</td></tr>')+'</tbody></table></div>';
 }
 function sheetRows(){return S.ev.map(e=>[periodName(e.per),fmtGame(e.g),e.tm?nm(e.tm):'',e.p?pnum(e.tm,e.p):'',evText(e),e.h+'–'+e.a]);}
 function statsText(){
-  const d=statsData();let out=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+'\n';
+  const d=statsData();let out=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+'\n'+offText().map(x=>x+'\n').join('');
   TEAMS.forEach(t=>{
     out+='\n'+nm(t)+'\nNo.\tPoints\t1p\t2p\t3p\tFouls\n';
     teamPlayers(t).forEach(p=>{const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0};out+=pnum(t,p)+'\t'+o.pts+'\t'+o[1]+'\t'+o[2]+'\t'+o[3]+'\t'+(S.players[t][p]||0)+(spList(t,p).length?'\t'+spList(t,p).join(' '):'')+(isOut(t,p)?' (disqualified)':'')+'\n';});
@@ -1821,7 +1844,7 @@ $('statsCopy').addEventListener('click',()=>{
 $('statsCsv').addEventListener('click',()=>{
   try{
     const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-    const csv='\ufeff'+[['Period','Time','Team','No.','Event','Score']].concat(sheetRows()).map(r=>r.map(q).join(';')).join('\r\n');
+    const csv='\ufeff'+offText().map(x=>[x]).concat(offText().length?[[]]:[],[['Period','Time','Team','No.','Event','Score']],sheetRows()).map(r=>r.map(q).join(';')).join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.download='score-sheet-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
   }catch(e){toast('Download didn’t work. Use Copy as text.');}
@@ -1877,6 +1900,46 @@ window.addEventListener('online',updOnline);window.addEventListener('offline',up
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});
 }
+/* ---------- Ottelun valmistelu ---------- */
+/* Ennen ottelun aloitusta tarkistetaan kokoonpanot, tuomarit ja toimitsijat sekä säännöt (S.pre). Nimet kirjataan
+   pöytäkirjaan. Turnauskorin ottelussa tuomarit (id + nimi) ja toimitsijat tulevat linkistä; tuomarin id säilyy vain,
+   jos nimeä ei muuteta, ja id:llisten tuomarien koko ottelu -tieto palautetaan tuloksen mukana (&refs=id:1|0,...). */
+const PRE_ROLES=[['scorer','Score sheet'],['timer','Timer'],['shot_clock','Shot clock'],['stats','Statistics']];
+function preState(){if(!S.pre)S.pre={ok:false,refs:[],table:{}};return S.pre;}
+function offText(){
+  const p=preState(),r=p.refs.map(x=>x.name).filter(Boolean),out=[];
+  if(r.length)out.push('Referees: '+r.join(', '));
+  PRE_ROLES.forEach(([k,l])=>{if(p.table[k])out.push(l+': '+p.table[k]);});
+  return out;
+}
+function tkOfficials(o){
+  const p=preState(),clean=v=>String(v==null?'':v).trim().slice(0,60);o=o&&typeof o==='object'?o:{};
+  p.refs=(Array.isArray(o.referees)?o.referees:[]).slice(0,3).map(x=>({id:String(x&&x.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64),name:clean(x&&x.name)})).filter(x=>x.name);
+  p.table={};(Array.isArray(o.table)?o.table:[]).forEach(x=>{if(x&&PRE_ROLES.some(r=>r[0]===x.role)&&!p.table[x.role])p.table[x.role]=clean(x.name);});
+  save();
+}
+function openPre(force){
+  if($('preDlg').open)return;
+  const p=preState(),inp=(id,v)=>'<input id="'+id+'" maxlength="60" autocomplete="off" value="'+esc(v||'')+'">';
+  $('preRosters').innerHTML=TEAMS.map(t=>{const ps=roster(t);return '<div class="pre-team"><strong>'+esc(nm(t))+'</strong> <span class="hint">'+(ps.length?ps.length+' players':'No players')+'</span><div class="hint">'+esc(ps.map(n=>pnum(t,n)).join(', '))+'</div></div>';}).join('');
+  $('preRefs').innerHTML=[0,1,2].map(i=>'<label class="field">Referee '+(i+1)+inp('preRef'+i,p.refs[i]&&p.refs[i].name)+'</label>').join('');
+  $('preTable').innerHTML=PRE_ROLES.filter(([k])=>k!=='shot_clock'||CFG.shotClock).map(([k,l])=>'<label class="field">'+esc(l)+inp('preT_'+k,p.table[k])+'</label>').join('');
+  $('preRules').innerHTML=[CFG.periods+' × '+CFG.periodMin+' min'+(CFG.otMin?', overtime '+CFG.otMin+' min':''),'Breaks: between periods '+CFG.breakMin+' min, half-time '+CFG.halfMin+' min','Shot clock: '+(CFG.shotClock?'on':'off'),'Timeouts: '+(CFG.toMode==='game'?CFG.toPerGame+' per game':'2 + 3 (FIBA)')+', '+CFG.toSec+' s','Team fouls: free throws from foul '+CFG.bonus+' · player out at foul '+CFG.foulOut].map(r=>'<li>'+esc(r)+'</li>').join('');
+  document.querySelectorAll('#preDlg .pre-chk').forEach(c=>{c.checked=false;});
+  $('preOk').disabled=true;$('preOk').onclick=()=>preConfirm(force);
+  $('preDlg').showModal();
+}
+function preConfirm(force){
+  const p=preState(),val=id=>{const e=$(id);return e?e.value.trim().slice(0,60):'';};
+  p.refs=[0,1,2].map(i=>{const name=val('preRef'+i),old=p.refs[i];return {id:old&&old.name===name?old.id:'',name};}).filter(x=>x.name);
+  const table={};PRE_ROLES.forEach(([k])=>{const v=val('preT_'+k);if(v)table[k]=v;});p.table=table;
+  p.ok=true;$('preDlg').close();
+  if(offText().length)logE('Referees and table officials: '+offText().join(' · '),true);
+  save();startGame(force);
+}
+document.querySelectorAll('#preDlg .pre-chk').forEach(c=>c.addEventListener('change',()=>{$('preOk').disabled=![...document.querySelectorAll('#preDlg .pre-chk')].every(x=>x.checked);}));
+$('preCancel').addEventListener('click',()=>$('preDlg').close());
+
 /* ---------- Turnauskori ---------- */
 /* Ottelu Turnauskorista: osoitteen #tk=<base64url(JSON)> (ks. README). Kysyy ennen uutta peliä;
    pelin päätyttyä tulos lähetetään takaisin linkillä CFG.tk.back (+ &home=&away=). */
@@ -1899,7 +1962,7 @@ function tkApply(d){
   if(r.toMode==='fiba'||r.toMode==='game')c.toMode=r.toMode;if(tp!=null)c.toPerGame=Math.round(tp);
   if(ts!=null)c.toSec=Math.round(ts);if(bo!=null)c.bonus=Math.round(bo);if(fo!=null)c.foulOut=Math.round(fo);
   c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):''};
-  CFG=c;newGame(true);
+  CFG=c;newGame(true);tkOfficials(d.officials);
   toast("Turnauskori game loaded: "+nm('home')+' – '+nm('away'));
 }
 function tkStart(){
@@ -1909,14 +1972,23 @@ function tkStart(){
   let d=null;try{d=tkDecode(m[1]);}catch(e){}
   if(!d||d.v!==1){toast("Could not read the Turnauskori game details");return;}
   const teams=(d.home&&d.home.name||'?')+' – '+(d.away&&d.away.name||'?');
-  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"The game in progress will be reset. ":'')+"Teams, players, game times and rules (timeouts, foul limits, shot clock) are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
+  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"The game in progress will be reset. ":'')+"Teams, players, game times, rules (timeouts, foul limits, shot clock), referees and table officials are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
 }
+function tkSend(refs){
+  const b=CFG.tk.back;let u=b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away;
+  if(refs.length){u+='&refs='+refs.map(r=>r.id+':'+(r.full?1:0)).join(',');logE('Referees, whole game: '+refs.map(r=>r.name+' '+(r.full?'yes':'no')).join(', '),true);}
+  window.open(u,'_blank','noopener');
+  logE("Result sent to Turnauskori: "+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away'),true);
+}
+const tkRefs=()=>preState().refs.filter(r=>r.id);
 $('endTk').addEventListener('click',()=>{
   if(!(CFG.tk&&CFG.tk.back))return;
-  const b=CFG.tk.back;
-  window.open(b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away,'_blank','noopener');
-  logE("Result sent to Turnauskori: "+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away'),true);
+  if(!tkRefs().length){tkSend([]);return;}
+  $('refList').innerHTML=tkRefs().map((r,i)=>'<label class="field check"><input type="checkbox" id="refFull'+i+'" checked> '+esc(r.name)+'</label>').join('');
+  $('refDlg').showModal();
 });
+$('refSend').addEventListener('click',()=>{$('refDlg').close();tkSend(tkRefs().map((r,i)=>({id:r.id,name:r.name,full:$('refFull'+i).checked})));});
+$('refCancel').addEventListener('click',()=>$('refDlg').close());
 window.addEventListener('hashchange',tkStart);
 setTimeout(tkStart,0);
 

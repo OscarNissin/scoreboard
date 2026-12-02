@@ -4,7 +4,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
-- Nykyinen versio: **1.17.0** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.18.0** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -108,11 +108,15 @@ JSON (versio 1):
   "away": { "name": "Tapiolan Honka", "color": null, "players": [] },
   "rules": { "periods": 4, "periodMin": 8, "otMin": 3, "breakMin": 1, "halfMin": 5, "shotClock": true,
              "toMode": "fiba", "toPerGame": null, "toSec": 60, "bonus": 5, "foulOut": 5 },
+  "officials": { "referees": [{ "id": "…", "name": "Tuomas Tuomari" }],
+                 "table": [{ "id": "…", "name": "Kaisa Kirjuri", "role": "scorer" }] },
   "back": "https://…/#/admin/t/<turnaus>?tab=results&game=<ottelu>"
 }
 ```
 
 - Tulostaulu kysyy ennen kuin aloittaa uuden pelin (käynnissä oleva peli nollataan) ja poistaa tiedot osoitteesta.
 - Asetetaan joukkueiden nimet, värit (jos annettu), pelaajanumerot ja nimet sekä säännöt: jaksot, jakson pituus, jatkoaika, tauot (jaksojen välinen ja puoliaika), heittokello päällä/pois, aikalisät (`fiba` = 2 + 3 tai `game` = `toPerGame` per peli) ja niiden pituus, joukkuevirheraja (`bonus`) ja henkilökohtainen virheraja (`foulOut`). Puuttuva arvo jättää asetuksen ennalleen. Muut asetukset (äänet, tilastot, striimi) säilyvät.
-- Pelin päätyttyä **Peli päättyi** -ikkunassa on **Lähetä tulos Turnauskoriin**, joka avaa `back`-osoitteen lisäten `&home=<pisteet>&away=<pisteet>`. Turnauskorissa järjestäjä tarkistaa ja vahvistaa tuloksen.
+- `officials` (valinnainen): ottelun tuomarit ja toimitsijat (`role`: `scorer` pöytäkirja, `timer` ajanotto, `shot_clock` heittokello, `stats` tilastointi). Nimet esitäytetään ottelun valmisteluun.
+- **Ottelun valmistelu** (kaikissa peleissä): Aloita ottelu avaa ensin tarkistuksen, jossa näkyvät kokoonpanot, tuomarien ja toimitsijoiden nimet (muokattavissa) ja säännöt. Ottelu alkaa, kun kaikki kolme kohtaa on kuitattu. Nimet kirjataan lokiin, pöytäkirjaan ja tilastoihin.
+- Pelin päätyttyä **Peli päättyi** -ikkunassa on **Lähetä tulos Turnauskoriin**, joka avaa `back`-osoitteen lisäten `&home=<pisteet>&away=<pisteet>`. Jos Turnauskorista tuli tuomareita, ensin kysytään, tuomitsiko kukin koko ottelun, ja linkkiin lisätään `&refs=<id>:<1|0>,…` (palkkioita varten). Tuomarin id säilyy vain, jos nimeä ei muutettu valmistelussa. Turnauskorissa järjestäjä tarkistaa ja vahvistaa tuloksen.
 - Käsin aloitettu uusi peli irrottaa tulostaulun Turnauskorin ottelusta.

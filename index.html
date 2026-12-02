@@ -305,6 +305,7 @@ details.help .hint{margin-top:6px}
 .st-table.sheet th:last-child,.st-table.sheet td:last-child{text-align:right}
 #statsDlg{width:min(920px,96vw)}
 #confirmDlg{width:min(480px,94vw)}
+.pre-team{margin:0 0 10px}.pre-team .hint{font-size:.85rem;color:var(--muted)}#preDlg .fields{margin-bottom:10px}#preRules{margin:0 0 10px;padding-left:20px;line-height:1.5}
 #endDlg{width:min(500px,94vw)}
 .end-score{font:700 1.7rem/1.2 "Saira Condensed","Arial Narrow",sans-serif;margin:0 0 6px}
 #endDlg h3{font-size:.95rem;margin:14px 0 8px}
@@ -618,6 +619,25 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
   <div class="dlg-foot"><button class="btn" id="cfCancel">Peruuta</button><div class="right" id="cfBtns"></div></div>
 </dialog>
 
+<dialog id="preDlg" aria-labelledby="preTitle">
+  <div class="dlg-body"><h2 id="preTitle">Ottelun valmistelu</h2>
+    <p class="hint" style="margin:0 0 6px">Tarkista nämä ennen ottelun aloitusta. Tuomarien ja toimitsijoiden nimet kirjataan pöytäkirjaan.</p>
+    <h3>Kokoonpanot</h3><div id="preRosters"></div><p class="hint" style="margin:0 0 8px">Kokoonpanoja muutetaan asetuksista.</p>
+    <label class="field check"><input type="checkbox" class="pre-chk"> Kokoonpanot tarkistettu</label>
+    <h3>Tuomarit</h3><div class="fields" id="preRefs"></div>
+    <h3>Toimitsijat</h3><div class="fields" id="preTable"></div>
+    <label class="field check"><input type="checkbox" class="pre-chk"> Tuomarit ja toimitsijat kirjattu</label>
+    <h3>Säännöt</h3><ul id="preRules"></ul>
+    <label class="field check"><input type="checkbox" class="pre-chk"> Säännöt tarkistettu</label>
+  </div>
+  <div class="dlg-foot"><button class="btn" id="preCancel">Peruuta</button><div class="right"><button class="btn primary" id="preOk" disabled>Aloita ottelu</button></div></div>
+</dialog>
+
+<dialog id="refDlg" aria-labelledby="refTitle">
+  <div class="dlg-body"><h2 id="refTitle">Lähetä tulos Turnauskoriin</h2><p class="hint" style="margin:0 0 10px">Merkitse, tuomitsiko tuomari koko ottelun. Tieto vaikuttaa tuomarin palkkioon.</p><div id="refList"></div></div>
+  <div class="dlg-foot"><button class="btn" id="refCancel">Peruuta</button><div class="right"><button class="btn primary" id="refSend">Lähetä tulos</button></div></div>
+</dialog>
+
 <dialog id="endDlg" aria-labelledby="endTitle">
   <div class="dlg-body">
     <h2 id="endTitle">Peli päättyi</h2>
@@ -694,7 +714,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
     <h3>Pisteentekijät ja tilastot</h3>
     <p>Kun pisteentekijät on otettu asetuksista käyttöön, pisteiden jälkeen näytetään pelinumerot. Valitse tekijä tai ohita. Tilastot ja pöytäkirja löytyvät Tilastot-painikkeesta, kun ne on otettu käyttöön.</p>
     <h3>Taukokellot ja aikalisät</h3>
-    <p>Uusi ottelu alkaa ottelua edeltävästä vaiheesta: ottelua edeltävän kellon voi asettaa alkamaan tietyn minuuttimäärän päästä tai tiettyyn kellonaikaan, ja se soi 3 minuuttia ennen alkua ja alussa. Aloita ottelu siirtää jaksoon 1, ja pelikello käynnistetään erikseen, kun peli alkaa. Hallintanuoli on käytössä vasta ottelun alettua. Jakson vaihtuessa käynnistyy taukokello, ja aikalisä käynnistää aikalisäkellon. Ne näkyvät taululla pelikellon paikalla, ja pelikello näkyy pienenä alla. Summeri soi, kun aika loppuu. Pelikellon käynnistys lopettaa tauon tai aikalisän. Taukokellon voi pysäyttää ja säätää, ja ottelua edeltävän kellon voi asettaa päättymään tiettyyn kellonaikaan (Alkaa klo). Kun taukokello on käynnissä, välilyönti pysäyttää tai jatkaa taukokelloa eikä käynnistä pelikelloa. Pituudet säädetään asetuksista.</p>
+    <p>Uusi ottelu alkaa ottelua edeltävästä vaiheesta: ottelua edeltävän kellon voi asettaa alkamaan tietyn minuuttimäärän päästä tai tiettyyn kellonaikaan, ja se soi 3 minuuttia ennen alkua ja alussa. Aloita ottelu avaa ensin ottelun valmistelun (kokoonpanot, tuomarit, toimitsijat ja säännöt kuitataan) ja siirtää sitten jaksoon 1, ja pelikello käynnistetään erikseen, kun peli alkaa. Hallintanuoli on käytössä vasta ottelun alettua. Jakson vaihtuessa käynnistyy taukokello, ja aikalisä käynnistää aikalisäkellon. Ne näkyvät taululla pelikellon paikalla, ja pelikello näkyy pienenä alla. Summeri soi, kun aika loppuu. Pelikellon käynnistys lopettaa tauon tai aikalisän. Taukokellon voi pysäyttää ja säätää, ja ottelua edeltävän kellon voi asettaa päättymään tiettyyn kellonaikaan (Alkaa klo). Kun taukokello on käynnissä, välilyönti pysäyttää tai jatkaa taukokelloa eikä käynnistä pelikelloa. Pituudet säädetään asetuksista.</p>
     <h3>Hallintanuoli</h3>
     <p>Jos pelikello käynnistetään ensimmäisen kerran eikä nuolta ole asetettu, nuoli vilkkuu kunnes se asetetaan.</p>
     <h3>Offline-käyttö</h3>
@@ -745,8 +765,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.17.0';
+const APP_VERSION='1.18.0';
 const CHANGELOG=[
+ {v:'1.18.0',d:'2026-12-02',i:['Ottelun valmistelu: kokoonpanot, tuomarit, toimitsijat ja säännöt tarkistetaan ennen ottelun aloitusta','Tuomarien ja toimitsijoiden nimet pöytäkirjaan; Turnauskorin ottelussa nimet tulevat linkistä','Turnauskori: tuloksen mukana tieto, tuomitsiko tuomari koko ottelun']},
  {v:'1.17.0',d:'2026-11-30',i:['Turnauskori: myös puoliajan tauko, heittokello, aikalisät ja niiden pituus sekä virherajat ottelun säännöistä']},
  {v:'1.16.0',d:'2026-11-30',i:['Turnauskori: ottelun joukkueet, pelaajat ja peliajat Turnauskorin linkistä','Turnauskori: tuloksen lähetys takaisin Turnauskoriin pelin päätyttyä']},
  {v:'1.15.0',d:'2026-11-27',i:['Pelaajien nimet: näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä']},
@@ -792,7 +813,8 @@ function periodLen(p,c){c=c||CFG;return Math.round((p<=c.periods?c.periodMin:c.o
 function defState(c){return{
   period:1,clock:{running:false,base:periodLen(1,c),startedAt:0},shot:{base:24000,startedAt:0},
   score:{home:0,away:0},teamFouls:{home:0,away:0},players:{home:{},away:{}},
-  to:{home:{used:0,last2:0},away:{used:0,last2:0}},arrow:null,ev:[],pend:{home:null,away:null},over:false,aux:null,started:false,special:{home:{},away:{}},coachT:{home:0,away:0},benchT:{home:0,away:0},phase:'pre',preEnded:false
+  to:{home:{used:0,last2:0},away:{used:0,last2:0}},arrow:null,ev:[],pend:{home:null,away:null},over:false,aux:null,started:false,special:{home:{},away:{}},coachT:{home:0,away:0},benchT:{home:0,away:0},phase:'pre',preEnded:false,
+  pre:{ok:false,refs:[],table:{}}
 };}
 
 const SCREEN=location.hash==='#display';
@@ -1002,6 +1024,7 @@ function setArrow(side){if(S.arrow===side)return;pushHist('Nuoli');S.arrow=side;
 function flipArrow(){pushHist('Nuoli');S.arrow=S.arrow==='home'?'away':'home';logE('Hallintanuoli: '+nm(S.arrow));commit();}
 function startGame(force){
   if(!isPre())return;
+  if(!preState().ok){openPre(force);return;}
   if(force!==true&&S.aux&&S.aux.k==='pre'&&S.aux.running!==false&&auxLeft()>0){
     ask('Aloitetaanko ottelu?','Ottelua edeltävää aikaa on vielä jäljellä '+fmtAux(auxLeft())+'. Haluatko varmasti aloittaa ottelun nyt?',[{label:'Aloita ottelu',primary:true,fn:()=>startGame(true)}]);
     return;
@@ -1795,11 +1818,11 @@ function renderStats(){
   h+='</div>';
   $('statsPane').innerHTML=h;
   const rows=S.ev.map(e=>'<tr><td>'+esc(periodName(e.per))+'</td><td>'+esc(fmtGame(e.g))+'</td><td>'+(e.tm?esc(nm(e.tm)):'')+'</td><td>'+(e.p?esc(pnum(e.tm,e.p)):'')+'</td><td class="ev">'+esc(evText(e))+'</td><td>'+e.h+'–'+e.a+'</td></tr>').join('');
-  $('sheetPane').innerHTML='<div class="st-wrap"><table class="st-table sheet"><thead><tr><th>Jakso</th><th>Aika</th><th>Joukkue</th><th>Nro</th><th class="ev">Tapahtuma</th><th>Tilanne</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Ei vielä tapahtumia.</td></tr>')+'</tbody></table></div>';
+  $('sheetPane').innerHTML=(offText().length?'<p class="hint" style="margin:0 0 10px">'+esc(offText().join(' · '))+'</p>':'')+'<div class="st-wrap"><table class="st-table sheet"><thead><tr><th>Jakso</th><th>Aika</th><th>Joukkue</th><th>Nro</th><th class="ev">Tapahtuma</th><th>Tilanne</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Ei vielä tapahtumia.</td></tr>')+'</tbody></table></div>';
 }
 function sheetRows(){return S.ev.map(e=>[periodName(e.per),fmtGame(e.g),e.tm?nm(e.tm):'',e.p?pnum(e.tm,e.p):'',evText(e),e.h+'–'+e.a]);}
 function statsText(){
-  const d=statsData();let out=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+'\n';
+  const d=statsData();let out=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+'\n'+offText().map(x=>x+'\n').join('');
   TEAMS.forEach(t=>{
     out+='\n'+nm(t)+'\nNro\tPisteet\t1p\t2p\t3p\tVirheet\n';
     teamPlayers(t).forEach(p=>{const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0};out+=pnum(t,p)+'\t'+o.pts+'\t'+o[1]+'\t'+o[2]+'\t'+o[3]+'\t'+(S.players[t][p]||0)+(spList(t,p).length?'\t'+spList(t,p).join(' '):'')+(isOut(t,p)?' (erotettu)':'')+'\n';});
@@ -1821,7 +1844,7 @@ $('statsCopy').addEventListener('click',()=>{
 $('statsCsv').addEventListener('click',()=>{
   try{
     const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-    const csv='\ufeff'+[['Jakso','Aika','Joukkue','Nro','Tapahtuma','Tilanne']].concat(sheetRows()).map(r=>r.map(q).join(';')).join('\r\n');
+    const csv='\ufeff'+offText().map(x=>[x]).concat(offText().length?[[]]:[],[['Jakso','Aika','Joukkue','Nro','Tapahtuma','Tilanne']],sheetRows()).map(r=>r.map(q).join(';')).join('\r\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.download='poytakirja-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
   }catch(e){toast('Lataus ei onnistunut. Käytä Kopioi tekstinä.');}
@@ -1877,6 +1900,46 @@ window.addEventListener('online',updOnline);window.addEventListener('offline',up
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});
 }
+/* ---------- Ottelun valmistelu ---------- */
+/* Ennen ottelun aloitusta tarkistetaan kokoonpanot, tuomarit ja toimitsijat sekä säännöt (S.pre). Nimet kirjataan
+   pöytäkirjaan. Turnauskorin ottelussa tuomarit (id + nimi) ja toimitsijat tulevat linkistä; tuomarin id säilyy vain,
+   jos nimeä ei muuteta, ja id:llisten tuomarien koko ottelu -tieto palautetaan tuloksen mukana (&refs=id:1|0,...). */
+const PRE_ROLES=[['scorer','Pöytäkirja'],['timer','Ajanotto'],['shot_clock','Heittokello'],['stats','Tilastointi']];
+function preState(){if(!S.pre)S.pre={ok:false,refs:[],table:{}};return S.pre;}
+function offText(){
+  const p=preState(),r=p.refs.map(x=>x.name).filter(Boolean),out=[];
+  if(r.length)out.push('Tuomarit: '+r.join(', '));
+  PRE_ROLES.forEach(([k,l])=>{if(p.table[k])out.push(l+': '+p.table[k]);});
+  return out;
+}
+function tkOfficials(o){
+  const p=preState(),clean=v=>String(v==null?'':v).trim().slice(0,60);o=o&&typeof o==='object'?o:{};
+  p.refs=(Array.isArray(o.referees)?o.referees:[]).slice(0,3).map(x=>({id:String(x&&x.id||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64),name:clean(x&&x.name)})).filter(x=>x.name);
+  p.table={};(Array.isArray(o.table)?o.table:[]).forEach(x=>{if(x&&PRE_ROLES.some(r=>r[0]===x.role)&&!p.table[x.role])p.table[x.role]=clean(x.name);});
+  save();
+}
+function openPre(force){
+  if($('preDlg').open)return;
+  const p=preState(),inp=(id,v)=>'<input id="'+id+'" maxlength="60" autocomplete="off" value="'+esc(v||'')+'">';
+  $('preRosters').innerHTML=TEAMS.map(t=>{const ps=roster(t);return '<div class="pre-team"><strong>'+esc(nm(t))+'</strong> <span class="hint">'+(ps.length?ps.length+' pelaajaa':'Ei pelaajia')+'</span><div class="hint">'+esc(ps.map(n=>pnum(t,n)).join(', '))+'</div></div>';}).join('');
+  $('preRefs').innerHTML=[0,1,2].map(i=>'<label class="field">Tuomari '+(i+1)+inp('preRef'+i,p.refs[i]&&p.refs[i].name)+'</label>').join('');
+  $('preTable').innerHTML=PRE_ROLES.filter(([k])=>k!=='shot_clock'||CFG.shotClock).map(([k,l])=>'<label class="field">'+esc(l)+inp('preT_'+k,p.table[k])+'</label>').join('');
+  $('preRules').innerHTML=[CFG.periods+' × '+CFG.periodMin+' min'+(CFG.otMin?', jatkoaika '+CFG.otMin+' min':''),'Tauot: jaksojen välissä '+CFG.breakMin+' min, puoliaika '+CFG.halfMin+' min','Heittokello: '+(CFG.shotClock?'käytössä':'ei käytössä'),'Aikalisät: '+(CFG.toMode==='game'?CFG.toPerGame+' ottelussa':'2 + 3 (FIBA)')+', '+CFG.toSec+' s','Joukkuevirheet: vapaaheitot '+CFG.bonus+'. virheestä · pelaaja ulos '+CFG.foulOut+'. virheestä'].map(r=>'<li>'+esc(r)+'</li>').join('');
+  document.querySelectorAll('#preDlg .pre-chk').forEach(c=>{c.checked=false;});
+  $('preOk').disabled=true;$('preOk').onclick=()=>preConfirm(force);
+  $('preDlg').showModal();
+}
+function preConfirm(force){
+  const p=preState(),val=id=>{const e=$(id);return e?e.value.trim().slice(0,60):'';};
+  p.refs=[0,1,2].map(i=>{const name=val('preRef'+i),old=p.refs[i];return {id:old&&old.name===name?old.id:'',name};}).filter(x=>x.name);
+  const table={};PRE_ROLES.forEach(([k])=>{const v=val('preT_'+k);if(v)table[k]=v;});p.table=table;
+  p.ok=true;$('preDlg').close();
+  if(offText().length)logE('Tuomarit ja toimitsijat: '+offText().join(' · '),true);
+  save();startGame(force);
+}
+document.querySelectorAll('#preDlg .pre-chk').forEach(c=>c.addEventListener('change',()=>{$('preOk').disabled=![...document.querySelectorAll('#preDlg .pre-chk')].every(x=>x.checked);}));
+$('preCancel').addEventListener('click',()=>$('preDlg').close());
+
 /* ---------- Turnauskori ---------- */
 /* Ottelu Turnauskorista: osoitteen #tk=<base64url(JSON)> (ks. README). Kysyy ennen uutta peliä;
    pelin päätyttyä tulos lähetetään takaisin linkillä CFG.tk.back (+ &home=&away=). */
@@ -1899,7 +1962,7 @@ function tkApply(d){
   if(r.toMode==='fiba'||r.toMode==='game')c.toMode=r.toMode;if(tp!=null)c.toPerGame=Math.round(tp);
   if(ts!=null)c.toSec=Math.round(ts);if(bo!=null)c.bonus=Math.round(bo);if(fo!=null)c.foulOut=Math.round(fo);
   c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):''};
-  CFG=c;newGame(true);
+  CFG=c;newGame(true);tkOfficials(d.officials);
   toast("Turnauskorin ottelu ladattu: "+nm('home')+' – '+nm('away'));
 }
 function tkStart(){
@@ -1909,14 +1972,23 @@ function tkStart(){
   let d=null;try{d=tkDecode(m[1]);}catch(e){}
   if(!d||d.v!==1){toast("Turnauskorin ottelun tietoja ei voitu lukea");return;}
   const teams=(d.home&&d.home.name||'?')+' – '+(d.away&&d.away.name||'?');
-  ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat, peliajat ja säännöt (aikalisät, virherajat, heittokello) asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]);
+  ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat, peliajat, säännöt (aikalisät, virherajat, heittokello) sekä tuomarit ja toimitsijat asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]);
 }
+function tkSend(refs){
+  const b=CFG.tk.back;let u=b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away;
+  if(refs.length){u+='&refs='+refs.map(r=>r.id+':'+(r.full?1:0)).join(',');logE('Tuomarit, koko ottelu: '+refs.map(r=>r.name+' '+(r.full?'kyllä':'ei')).join(', '),true);}
+  window.open(u,'_blank','noopener');
+  logE("Tulos lähetetty Turnauskoriin: "+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away'),true);
+}
+const tkRefs=()=>preState().refs.filter(r=>r.id);
 $('endTk').addEventListener('click',()=>{
   if(!(CFG.tk&&CFG.tk.back))return;
-  const b=CFG.tk.back;
-  window.open(b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away,'_blank','noopener');
-  logE("Tulos lähetetty Turnauskoriin: "+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away'),true);
+  if(!tkRefs().length){tkSend([]);return;}
+  $('refList').innerHTML=tkRefs().map((r,i)=>'<label class="field check"><input type="checkbox" id="refFull'+i+'" checked> '+esc(r.name)+'</label>').join('');
+  $('refDlg').showModal();
 });
+$('refSend').addEventListener('click',()=>{$('refDlg').close();tkSend(tkRefs().map((r,i)=>({id:r.id,name:r.name,full:$('refFull'+i).checked})));});
+$('refCancel').addEventListener('click',()=>$('refDlg').close());
 window.addEventListener('hashchange',tkStart);
 setTimeout(tkStart,0);
 
