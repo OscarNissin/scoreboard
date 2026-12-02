@@ -4,7 +4,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
-- Nykyinen versio: **1.19.0** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.20.0** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -116,6 +116,7 @@ JSON (versio 1):
 
 - Tulostaulu kysyy ennen kuin aloittaa uuden pelin (käynnissä oleva peli nollataan) ja poistaa tiedot osoitteesta.
 - Asetetaan joukkueiden nimet, värit (jos annettu), pelaajanumerot ja nimet sekä säännöt: jaksot, jakson pituus, jatkoaika, tauot (jaksojen välinen ja puoliaika), heittokello päällä/pois, aikalisät (`fiba` = 2 + 3 tai `game` = `toPerGame` per peli) ja niiden pituus, joukkuevirheraja (`bonus`) ja henkilökohtainen virheraja (`foulOut`). Puuttuva arvo jättää asetuksen ennalleen. Muut asetukset (äänet, tilastot, striimi) säilyvät.
+- `live` (valinnainen): `{url, key, game, token}` reaaliaikaiseen pöytäkirjaan (Turnauskorin ADR-0008). Tulostaulu lähettää tapahtumat Supabasen funktiolle `record_game_events` julkisella avaimella ja ottelukohtaisella pöytäkirja-avaimella. Jokaisella tapahtumalla on tunniste; Tulostaulu vertaa omaa tapahtumalistaansa kuitattuun ja lähettää lisäykset, poistot (kumoaminen) ja korvaukset sekä ottelun tilan (jakso, kello, päättyminen). Lähettämättömät jäävät laitteelle ja lähtevät 5 s välein, kun yhteys toimii. Otsikkopalkin merkki: Turnauskori ✓ (tallennettu), n … (jonossa), n ! (ei yhteyttä), avain ei kelpaa (avaa ottelu uudelleen Turnauskorista). Live-ottelussa tulos on voimassa heti, ja Peli päättyi -ikkunan Merkitse tuomaroinnit tallentaa tuomarien koko ottelu -tiedon Turnauskoriin.
 - `players[].cap` (valinnainen): `C` kapteeni tai `VC` varakapteeni.
 - `officials` (valinnainen): ottelun tuomarit ja toimitsijat (`role`: `scorer` pöytäkirja, `timer` ajanotto, `shot_clock` heittokello, `stats` tilastointi). Nimet esitäytetään ottelun valmisteluun.
 - **Ottelun valmistelu** (kaikissa peleissä) tehdään ottelua edeltävän kellon aikana, mieluiten viimeistään 3 minuuttia ennen alkua. Turnauskorin ottelussa valmistelu aukeaa heti, ja ottelua edeltävän kellon voi käynnistää siitä; muuten se avataan Ottelun valmistelu -painikkeesta. Valmistelussa muokataan kokoonpanot (pelinumero, nimi, kapteeni C ja varakapteeni VC sekä valinnaisesti viisi aloittajaa), tuomarien ja toimitsijoiden nimet ja säännöt. Keskeneräisen valmistelun voi tallentaa; 3 minuutin varoitus kertoo, jos se on kesken. Ottelu alkaa, kun kaikki kolme kohtaa on kuitattu. Nimet ja aloittajat kirjataan lokiin, kapteenimerkintä (C/VC) näkyy pöytäkirjassa ja tilastoissa.
