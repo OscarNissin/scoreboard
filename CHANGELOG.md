@@ -2,6 +2,11 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.18.0 – 2026-12-02
+- Ottelun valmistelu: kokoonpanot, tuomarit, toimitsijat ja säännöt tarkistetaan ennen ottelun aloitusta
+- Tuomarien ja toimitsijoiden nimet pöytäkirjaan; Turnauskorin ottelussa nimet tulevat linkistä
+- Turnauskori: tuloksen mukana tieto, tuomitsiko tuomari koko ottelun
+
 ## 1.17.0 – 2026-11-30
 - Turnauskori: myös puoliajan tauko, heittokello, aikalisät ja niiden pituus sekä virherajat ottelun säännöistä
 
