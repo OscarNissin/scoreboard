@@ -2,6 +2,11 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.21.0 – 2026-12-02
+- Useita otteluita samassa selaimessa: Turnauskorin ottelulla oma tallennuspaikka, joten eri välilehdillä voi olla eri ottelut auki (ja omat näyttöikkunat)
+- Saman ottelun linkki uudelleen avattuna: tallennetun keskeneräisen pelin voi jatkaa nollaamatta
+- Muistissa enintään 8 Turnauskorin ottelua; vanhimmat poistuvat
+
 ## 1.20.0 – 2026-12-02
 - Reaaliaikainen pöytäkirja: Turnauskorin ottelussa tapahtumat (pisteet, virheet, aikalisät, jaksot, kumoamiset) tallentuvat Turnauskoriin heti, ja ottelua voi seurata livenä
 - Katkokset: tapahtumat jonotetaan laitteelle ja lähetetään, kun yhteys palaa; otsikkopalkin merkki kertoo tilan
