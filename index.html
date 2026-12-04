@@ -387,6 +387,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 .startbtn.due{animation:blinkGo 1s ease-in-out infinite}
 @keyframes blinkGo{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--go) 45%,transparent)}}
 .board.prephase .parrow,.board.prephase .stopball{visibility:hidden!important}
+.board.noclock:not(.auxon) .clockwrap,.board.noclock .shotrow{display:none}
+body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
+#last2Btn.on{background:var(--focus);border-color:var(--focus);color:#fff}
 /* ---------- v11: pre-game box ---------- */
 .auxbtns{display:flex;gap:8px}
 .auxbtns .btn{flex:1}
@@ -485,6 +488,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
         <button class="bigbtn arrowbtn arrow-end" data-act="arrowset" data-side="away" id="arrowR" aria-label="Nuoli vierasjoukkueelle" title="Nuoli vierasjoukkueelle"><svg viewBox="0 0 100 50" aria-hidden="true"><polygon points="0,16 58,16 58,0 100,25 58,50 58,34 0,34"/></svg><kbd class="kh">→</kbd></button>
       </div>
       <button class="bigbtn nextbtn" data-act="next" id="nextBtn">Seuraava jakso</button>
+      <button class="btn" data-act="last2" id="last2Btn" hidden>Viimeiset 2 min</button>
       <p class="sub" id="shotSub">Heittokello</p>
       <div class="row r2" id="shotRow">
         <button class="btn" data-act="shot" data-s="24">Palauta 24<kbd class="kh">S</kbd></button>
@@ -495,13 +499,13 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
         <summary>Kellon ja jakson korjaus</summary>
         <div class="stack">
           <select class="tin" id="periodSel" aria-label="Valitse jakso"></select>
-          <div class="row r4">
+          <div class="row r4 clockonly">
             <button class="btn small" data-act="adj" data-ms="-60000">−1 min</button>
             <button class="btn small" data-act="adj" data-ms="-1000">−1 s</button>
             <button class="btn small" data-act="adj" data-ms="1000">+1 s</button>
             <button class="btn small" data-act="adj" data-ms="60000">+1 min</button>
           </div>
-          <div class="row setrow">
+          <div class="row setrow clockonly">
             <input class="tin" id="timeIn" inputmode="decimal" autocomplete="off" placeholder="esim. 7:32 tai 45.3" aria-label="Uusi peliaika">
             <button class="btn" data-act="settime">Aseta aika</button>
           </div>
@@ -557,6 +561,7 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
       <label class="field">Vapaaheitot virheestä nro<input type="number" id="s-bonus" min="1" max="15"></label>
       <label class="field">Pelaaja ulos virheillä<input type="number" id="s-foulout" min="1" max="10"></label>
       <label class="field check full"><input type="checkbox" id="s-pf"> Merkitse virheet pelaajille (pois päältä: vain joukkuevirheet)</label>
+      <label class="field">Pelikello<select id="s-gclock"><option value="board">Tulostaulu</option><option value="hall">Hallin kello</option></select></label>
       <label class="field check"><input type="checkbox" id="s-shot"> Käytä heittokelloa</label>
       <div class="field check"><label class="check-l"><input type="checkbox" id="s-sound"> Summeri</label><button type="button" class="btn small" id="buzzTest">Testaa summeri</button></div>
       <label class="field check"><input type="checkbox" id="s-keys"> Näytä pikanäppäimet painikkeissa</label>
@@ -771,8 +776,9 @@ body.prephase .team-panel .tools [data-act]:not([data-act="roster"]){opacity:.4;
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.21.0';
+const APP_VERSION='1.22.0';
 const CHANGELOG=[
+ {v:'1.22.0',d:'2026-12-04',i:['Hallin kello -tila: asetus ja ottelun valmistelu "Pelikello: Tulostaulu / Hallin kello"; hallin kellolla tulostaulu ei näytä eikä käytä peli- ja heittokelloa, ja jakso vaihdetaan Seuraava jakso -painikkeella','Hallin kellolla viimeisten 2 minuutin aikalisäsääntö kytketään käsin (Viimeiset 2 min) viimeisessä jaksossa ja jatkoajalla','Turnauskori: pelikello linkin säännöistä (rules.gameClock); hallin kellolla tapahtumilla ja live-tilassa on jakso ilman peliaikaa']},
  {v:'1.21.0',d:'2026-12-02',i:['Useita otteluita samassa selaimessa: Turnauskorin ottelulla oma tallennuspaikka, joten eri välilehdillä voi olla eri ottelut auki (ja omat näyttöikkunat)', 'Saman ottelun linkki uudelleen avattuna: tallennetun keskeneräisen pelin voi jatkaa nollaamatta', 'Muistissa enintään 8 Turnauskorin ottelua; vanhimmat poistuvat']},
  {v:'1.20.0',d:'2026-12-02',i:['Reaaliaikainen pöytäkirja: Turnauskorin ottelussa tapahtumat (pisteet, virheet, aikalisät, jaksot, kumoamiset) tallentuvat Turnauskoriin heti, ja ottelua voi seurata livenä', 'Katkokset: tapahtumat jonotetaan laitteelle ja lähetetään, kun yhteys palaa; otsikkopalkin merkki kertoo tilan', 'Ottelun päättyessä tulos on voimassa heti; tuomaroinnit merkitään Turnauskoriin ilman paluulinkkiä']},
  {v:'1.19.0',d:'2026-12-02',i:['Ottelun valmistelu ottelua edeltävän kellon aikana: valmistelu-painike ennen ottelua, Turnauskorin ottelussa valmistelu aukeaa heti ja ottelua edeltävän kellon voi käynnistää siitä', 'Kokoonpanojen muokkaus valmistelussa: pelinumerot, nimet, kapteeni ja varakapteeni sekä valinnaiset aloittajat', 'Säännöt muokattavissa valmistelussa; keskeneräisen valmistelun voi tallentaa, ja 3 minuutin varoitus kertoo, jos se on kesken', 'Turnauskori: kapteeni ja varakapteeni ottelun tiedoista']},
@@ -820,13 +826,13 @@ const DEF_ROSTER='4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15';
 function defCfg(){return{
   home:{name:'Koti',color:'#2B6DE8',roster:DEF_ROSTER,logo:'',names:{},caps:{}},
   away:{name:'Vieras',color:'#E2462F',roster:DEF_ROSTER,logo:'',names:{},caps:{}},
-  periodMin:10,periods:4,otMin:5,shotClock:true,toMode:'fiba',toPerGame:5,bonus:5,foulOut:5,sound:true,playerFouls:true,trackScorers:false,stats:false,showKeys:true,preMin:20,toSec:60,breakMin:2,halfMin:15,autoBreak:true
+  periodMin:10,periods:4,otMin:5,shotClock:true,gameClock:true,toMode:'fiba',toPerGame:5,bonus:5,foulOut:5,sound:true,playerFouls:true,trackScorers:false,stats:false,showKeys:true,preMin:20,toSec:60,breakMin:2,halfMin:15,autoBreak:true
 };}
 function periodLen(p,c){c=c||CFG;return Math.round((p<=c.periods?c.periodMin:c.otMin)*60000);}
 function defState(c){return{
   period:1,clock:{running:false,base:periodLen(1,c),startedAt:0},shot:{base:24000,startedAt:0},
   score:{home:0,away:0},teamFouls:{home:0,away:0},players:{home:{},away:{}},
-  to:{home:{used:0,last2:0},away:{used:0,last2:0}},arrow:null,ev:[],pend:{home:null,away:null},over:false,aux:null,started:false,special:{home:{},away:{}},coachT:{home:0,away:0},benchT:{home:0,away:0},phase:'pre',preEnded:false,
+  to:{home:{used:0,last2:0},away:{used:0,last2:0}},arrow:null,last2:false,ev:[],pend:{home:null,away:null},over:false,aux:null,started:false,special:{home:{},away:{}},coachT:{home:0,away:0},benchT:{home:0,away:0},phase:'pre',preEnded:false,
   pre:{ok:false,refs:[],table:{}}
 };}
 
@@ -860,7 +866,7 @@ let LOG=[];
 try{const l=JSON.parse(localStorage.getItem(LOGKEY)||'[]');if(Array.isArray(l))LOG=l;}catch(e){}
 function logE(msg,sys){
   if(SCREEN)return;
-  LOG.push({t:now(),p:periodName(),g:fmtGame(gameLeft()),s:S.score.home+'–'+S.score.away,m:msg,sys:!!sys});
+  LOG.push({t:now(),p:periodName(),g:hallClock()?'':fmtGame(gameLeft()),s:S.score.home+'–'+S.score.away,m:msg,sys:!!sys});
   if(LOG.length>3000)LOG=LOG.slice(-3000);
   try{localStorage.setItem(LOGKEY,JSON.stringify(LOG));}catch(e){}
 }
@@ -869,11 +875,14 @@ function logE(msg,sys){
 const now=()=>Date.now();
 function gameLeft(){const c=S.clock;return c.running?Math.max(0,c.base-(now()-c.startedAt)):c.base;}
 function shotLeft(){const s=S.shot;return S.clock.running?Math.max(0,s.base-(now()-s.startedAt)):s.base;}
-function shotShown(){return CFG.shotClock&&gameLeft()>=shotLeft();}
+/* Hallin kello (CFG.gameClock false): tulostaulu ei näytä eikä käytä peli- ja heittokelloa; jakso vaihdetaan painikkeella. */
+const hallClock=()=>CFG.gameClock===false,shotOn=()=>CFG.shotClock&&!hallClock();
+function shotShown(){return shotOn()&&gameLeft()>=shotLeft();}
 function stopClock(){if(!S.clock.running)return;const g=gameLeft(),s=shotLeft();S.clock.base=g;S.shot.base=s;S.clock.running=false;}
 function rebase(){const g=gameLeft(),s=shotLeft(),t=now();S.clock.base=g;S.shot.base=s;S.clock.startedAt=t;S.shot.startedAt=t;}
 const isPre=()=>S.phase==='pre';
 function toggleClock(force){
+  if(hallClock())return;
   if(isPre()){toast('Aloita ottelu ensin');return;}
   if(force!==true&&!S.clock.running&&S.aux&&S.aux.k!=='pre'&&auxLeft()>0){
     const isTo=S.aux.k==='to';
@@ -918,7 +927,7 @@ function seg(str){return String(str).replace(/./g,c=>/\d/.test(c)?'<span class="
 function periodName(p){p=p||S.period;if(p>CFG.periods)return 'Jatkoaika '+(p-CFG.periods);return (CFG.periods===2?'Puoliaika ':'Jakso ')+p;}
 function segOf(p){if(p>CFG.periods)return 'ot'+p;if(CFG.toMode==='game')return 'reg';return p<=CFG.periods/2?'h1':'h2';}
 function allowance(sg){if(sg.startsWith('ot'))return 1;if(sg==='reg')return CFG.toPerGame;return sg==='h1'?2:3;}
-function inLast2(){return CFG.toMode==='fiba'&&S.period===CFG.periods&&gameLeft()<=120000;}
+function inLast2(){return CFG.toMode==='fiba'&&(hallClock()?S.period>=CFG.periods&&!!S.last2:S.period===CFG.periods&&gameLeft()<=120000);}
 function toLeft(t){let r=allowance(segOf(S.period))-S.to[t].used;if(inLast2())r=Math.min(r,2-S.to[t].last2);return Math.max(0,r);}
 function isFinal(){return S.period>=CFG.periods&&gameLeft()<=0&&S.score.home!==S.score.away;}
 
@@ -932,7 +941,7 @@ function undo(){
 }
 
 /* ---------- Game events (stats & score sheet) ---------- */
-function evPush(k,tm,x){const e=Object.assign({id:rid(),k,tm,per:S.period,g:gameLeft(),h:S.score.home,a:S.score.away,t:now()},x||{});S.ev.push(e);return S.ev.length-1;}
+function evPush(k,tm,x){const e=Object.assign({id:rid(),k,tm,per:S.period,g:hallClock()?null:gameLeft(),h:S.score.home,a:S.score.away,t:now()},x||{});S.ev.push(e);return S.ev.length-1;}
 function rid(){const r=new Uint8Array(9);crypto.getRandomValues(r);return Array.from(r,b=>(b%36).toString(36)).join('');}
 function evRemoveLast(test){for(let i=S.ev.length-1;i>=0;i--){if(test(S.ev[i])){const rm=S.ev.splice(i,1)[0];TEAMS.forEach(t=>{const p=S.pend[t];if(p!==null){if(p===i)S.pend[t]=null;else if(p>i)S.pend[t]=p-1;}});return rm;}}return null;}
 
@@ -1007,13 +1016,14 @@ function timeout(t){
   pushHist('Aikalisä '+nm(t));
   stopClock();const l2=inLast2();S.to[t].used++;if(l2)S.to[t].last2++;
   const plen=periodLen(S.period),min=Math.max(1,Math.min(Math.ceil(plen/60000),Math.floor((plen-gameLeft())/60000)+1));
-  evPush('to',t,{min});
+  evPush('to',t,{min:hallClock()?null:min});
   startAux('to',CFG.toSec*1000,t);
-  toast('Aikalisä '+nm(t));logE('Aikalisä '+nm(t)+' (jakson '+min+'. minuutti)');commit();
+  toast('Aikalisä '+nm(t));logE('Aikalisä '+nm(t)+(hallClock()?'':' (jakson '+min+'. minuutti)'));commit();
 }
 function nextPeriod(flip){
   pushHist('Seuraava jakso',true);
-  stopClock();const old=segOf(S.period);S.period++;
+  if(hallClock())evPush('end',null);
+  stopClock();const old=segOf(S.period);S.period++;S.last2=false;
   if(S.period<=CFG.periods)S.teamFouls={home:0,away:0};
   if(segOf(S.period)!==old)S.to={home:{used:0,last2:0},away:{used:0,last2:0}};
   S.clock.base=periodLen(S.period);S.shot.base=24000;
@@ -1028,7 +1038,7 @@ function nextPeriod(flip){
 function setPeriod(p){
   if(!(p>=1)||p===S.period)return;
   pushHist('Jakso vaihdettu',true);
-  stopClock();const old=segOf(S.period);S.period=p;S.over=false;
+  stopClock();const old=segOf(S.period);S.period=p;S.over=false;S.last2=false;
   if(segOf(p)!==old)S.to={home:{used:0,last2:0},away:{used:0,last2:0}};
   S.clock.base=periodLen(p);S.shot.base=24000;
   evPush('per',null);
@@ -1045,9 +1055,9 @@ function startGame(force){
   }
   pushHist('Ottelu aloitettu',true);
   if(S.aux){logE(auxLabel()+' päättyi',true);S.aux=null;}
-  S.phase='game';S.preEnded=false;
+  S.phase='game';S.preEnded=false;if(hallClock())S.started=true;
   evPush('per',null);
-  logE('Ottelu aloitettu: '+periodName(),true);toast(periodName()+'. Käynnistä kello, kun peli alkaa.');commit();
+  logE('Ottelu aloitettu: '+periodName(),true);toast(periodName()+(hallClock()?'':'. Käynnistä kello, kun peli alkaa.'));commit();
 }
 function newGame(keepTk){if(!keepTk)delete CFG.tk;H=[];S=defState(CFG);ensurePre();logE('Uusi peli: '+nm('home')+' – '+nm('away'),true);commit();toast('Uusi peli');}
 
@@ -1093,7 +1103,7 @@ function renderBoard(doc){
   const g=id=>doc.getElementById(id);
   if(!g('b-clock'))return;
   const st=doc.documentElement.style;
-  const bd=doc.querySelector('.board');if(bd){bd.classList.toggle('nopf',!CFG.playerFouls);bd.classList.toggle('haslogo',!!(CFG.home.logo||CFG.away.logo));}
+  const bd=doc.querySelector('.board');if(bd){bd.classList.toggle('noclock',hallClock());bd.classList.toggle('nopf',!CFG.playerFouls);bd.classList.toggle('haslogo',!!(CFG.home.logo||CFG.away.logo));}
   TEAMS.forEach(t=>{
     st.setProperty('--'+t,CFG[t].color);
     g('b-'+t+'-name').textContent=CFG[t].name;
@@ -1122,12 +1132,12 @@ function drawBoard(doc){
   const ax=S.aux,gm=gameLeft(),gs=ax?fmtAux(auxLeft()):fmtGame(gm);
   if(gs!==c.g){cl.innerHTML=seg(gs);cl.classList.toggle('zero',!ax&&gm<=0);c.g=gs;}
   let shown,ss;
-  if(ax){shown=true;ss=fmtGame(gm);}else{shown=shotShown();ss=shown?fmtShot(shotLeft()):(CFG.shotClock?'--':'');}
+  if(ax){shown=true;ss=fmtGame(gm);}else{shown=shotShown();ss=shown?fmtShot(shotLeft()):(shotOn()?'--':'');}
   const key=(ax?'g':'s')+ss;
   if(key!==c.s){sh.innerHTML=seg(ss);sh.classList.toggle('off',!shown);sh.classList.toggle('gsmall',!!ax);c.s=key;}
   const sb=doc.getElementById('b-stop');
   if(sb&&c.r!==S.clock.running){sb.classList.toggle('on',!S.clock.running);c.r=S.clock.running;}
-  const eg=S.period>=CFG.periods&&gm>0&&gm<=120000;
+  const eg=!hallClock()&&S.period>=CFG.periods&&gm>0&&gm<=120000;
   if(c.eg!==eg){const bd=doc.querySelector('.board');if(bd)bd.classList.toggle('endgame',eg);c.eg=eg;}
 }
 
@@ -1193,7 +1203,9 @@ function renderAll(){
   $('arrowL').classList.toggle('on',S.arrow==='home');$('arrowR').classList.toggle('on',S.arrow==='away');
   $('nextBtn').textContent=S.over?'Aloita uusi peli':(S.period>=CFG.periods?'Päätä peli':'Seuraava jakso ('+periodName(S.period+1)+')');
   const u=H[H.length-1];$('undoBtn').querySelector('.bl').textContent=u?'Kumoa: '+u.label:'Kumoa';$('undoBtn').disabled=!u;
-  $('shotRow').style.display=CFG.shotClock?'':'none';$('shotSub').style.display=CFG.shotClock?'':'none';$('shotSetRow').style.display=CFG.shotClock?'':'none';
+  $('shotRow').style.display=shotOn()?'':'none';$('shotSub').style.display=shotOn()?'':'none';$('shotSetRow').style.display=shotOn()?'':'none';
+  document.body.classList.toggle('hallclock',hallClock());
+  {const b=$('last2Btn');b.hidden=!hallClock()||isPre()||S.over||S.period<CFG.periods;b.textContent='Viimeiset 2 min'+(S.last2?' ✓':'');b.classList.toggle('on',!!S.last2);b.setAttribute('aria-pressed',!!S.last2);}
   $('statsBtn').hidden=!CFG.stats;
   document.body.classList.toggle('nokeys',CFG.showKeys===false);
   $('auxBox').hidden=!S.aux;if(S.aux){$('auxLabel').textContent=auxLabel();$('auxTime').textContent=fmtAux(auxLeft());const isP=S.aux.k==='pre';$('auxPause').textContent=S.aux.running===false?(isP?'Käynnistä':'Jatka'):'Pysäytä';$('auxPreRow').hidden=!isP;$('auxSetRow').hidden=isP;$('auxEnd').hidden=isP;$('auxBox').classList.toggle('paused',S.aux.running===false);}
@@ -1214,6 +1226,7 @@ function tick(){
     if(l<=0&&S.aux.running!==false)endAux(true);
     const pl=$('preLeft');if(pl&&S.aux&&$('preDlg').open)pl.textContent=fmtAux(auxLeft());
   }
+  if(S.clock.running&&hallClock()){stopClock();save();}
   if(S.clock.running){
     if(gameLeft()<=0){
       const s=shotLeft();S.clock.running=false;S.clock.base=0;S.shot.base=s;buzz();
@@ -1221,7 +1234,7 @@ function tick(){
       if(S.period>=CFG.periods)setTimeout(()=>{if(!S.over&&gameLeft()<=0&&S.period>=CFG.periods)askEnd();},1400);
       evPush('end',null);
       toast(msg);logE(msg,true);commit();
-    }else if(CFG.shotClock&&S.shot.base>0&&shotLeft()<=0){
+    }else if(shotOn()&&S.shot.base>0&&shotLeft()<=0){
       stopClock();S.shot.base=0;buzz();toast('Heittokellorikkomus');logE('Heittokellorikkomus');commit();
     }
   }
@@ -1279,6 +1292,7 @@ $('controls').addEventListener('click',e=>{
     case 'adj':adjustClock(+d.ms);break;
     case 'shot':resetShot(+d.s);break;
     case 'next':askNext();break;
+    case 'last2':S.last2=!S.last2;logE(S.last2?'Viimeiset 2 min: aikalisäsääntö käytössä':'Viimeiset 2 min: aikalisäsääntö pois',true);commit();break;
     case 'arrow':flipArrow();break;
     case 'arrowset':setArrow(d.side);break;
     case 'undo':undo();break;
@@ -1358,11 +1372,11 @@ document.addEventListener('keydown',e=>{
   if(k===' '){
     e.preventDefault();
     if(S.aux){auxPause();toast(S.aux.running===false?'Taukokello pysäytetty. Pelikello käynnistyy Käynnistä kello -painikkeesta.':'Taukokello jatkuu');}
-    else toggleClock();
+    else if(!hallClock())toggleClock();
   }
   else if(map[k])addPts(map[k][0],map[k][1]);
-  else if(k==='s'&&CFG.shotClock)resetShot(24);
-  else if(k==='d'&&CFG.shotClock)resetShot(14);
+  else if(k==='s'&&shotOn())resetShot(24);
+  else if(k==='d'&&shotOn())resetShot(14);
   else if(k==='z')undo();
   else if(k==='a')flipArrow();
   else if(k==='arrowleft'){e.preventDefault();setArrow('home');}
@@ -1385,12 +1399,12 @@ function ask(title,text,buttons){
 }
 function askNext(){
   if(S.over){openEnd();return;}
-  const left=gameLeft(),warn=left>0?' Jaksossa on vielä aikaa jäljellä ('+fmtGame(left)+').':'';
+  const left=hallClock()?0:gameLeft(),warn=left>0?' Jaksossa on vielä aikaa jäljellä ('+fmtGame(left)+').':'';
   if(S.period<CFG.periods){
     const np=S.period+1;
     const half=np===CFG.periods/2+1;
     const note=half?' Joukkueet vaihtavat hyökkäyssuuntaa'+(S.arrow?', joten myös hallintanuoli kääntyy.':'.'):'';
-    ask(half?'Puoliaika: siirrytäänkö toiselle puoliajalle?':'Siirrytäänkö seuraavaan jaksoon?',periodName(np)+' alkaa ja kello asetetaan '+fmtGame(periodLen(np))+'. Joukkuevirheet nollautuvat.'+note+warn,
+    ask(half?'Puoliaika: siirrytäänkö toiselle puoliajalle?':'Siirrytäänkö seuraavaan jaksoon?',periodName(np)+' alkaa'+(hallClock()?'':' ja kello asetetaan '+fmtGame(periodLen(np)))+'. Joukkuevirheet nollautuvat.'+note+warn,
       half&&S.arrow?[{label:'Siirry kääntämättä',fn:nextPeriod},{label:'Siirry ja käännä nuoli',primary:true,fn:()=>nextPeriod(true)}]
         :[{label:'Siirry: '+periodName(np),primary:true,fn:nextPeriod}]);
   }else askEnd(warn);
@@ -1403,6 +1417,7 @@ function askEnd(warn){
 }
 function endGame(){
   pushHist('Peli päätetty',true);
+  if(hallClock())evPush('end',null);
   stopClock();S.over=true;S.aux=null;evPush('final',null);
   logE('Peli päätetty: '+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away'),true);
   toast('Peli päätetty');commit();
@@ -1607,7 +1622,7 @@ function fillForm(c){
   $('s-periods').value=String(c.periods);$('s-ot').value=c.otMin;
   $('s-tomode').value=c.toMode;$('s-topg').value=c.toPerGame;
   $('s-bonus').value=c.bonus;$('s-foulout').value=c.foulOut;
-  $('s-shot').checked=c.shotClock;$('s-sound').checked=c.sound;$('s-pf').checked=c.playerFouls!==false;$('s-scorers').checked=!!c.trackScorers;$('s-stats').checked=!!c.stats;$('s-keys').checked=c.showKeys!==false;
+  $('s-gclock').value=c.gameClock===false?'hall':'board';$('s-shot').checked=c.shotClock;$('s-sound').checked=c.sound;$('s-pf').checked=c.playerFouls!==false;$('s-scorers').checked=!!c.trackScorers;$('s-stats').checked=!!c.stats;$('s-keys').checked=c.showKeys!==false;
   $('s-pre').value=c.preMin;$('s-tosec').value=c.toSec;$('s-brk').value=c.breakMin;$('s-half').value=c.halfMin;$('s-autobrk').checked=c.autoBreak!==false;
   syncSettingVisibility();
 }
@@ -1619,7 +1634,7 @@ function readForm(){
   c.periods=+$('s-periods').value===2?2:4;c.otMin=num('s-ot',CFG.otMin,1,20);
   c.toMode=$('s-tomode').value==='game'?'game':'fiba';c.toPerGame=Math.round(num('s-topg',CFG.toPerGame,0,10));
   c.bonus=Math.round(num('s-bonus',CFG.bonus,1,15));c.foulOut=Math.round(num('s-foulout',CFG.foulOut,1,10));
-  c.shotClock=$('s-shot').checked;c.sound=$('s-sound').checked;c.playerFouls=$('s-pf').checked;c.trackScorers=$('s-scorers').checked;c.stats=$('s-stats').checked;c.showKeys=$('s-keys').checked;
+  c.gameClock=$('s-gclock').value!=='hall';c.shotClock=$('s-shot').checked;c.sound=$('s-sound').checked;c.playerFouls=$('s-pf').checked;c.trackScorers=$('s-scorers').checked;c.stats=$('s-stats').checked;c.showKeys=$('s-keys').checked;
   c.preMin=num('s-pre',CFG.preMin,1,90);c.toSec=Math.round(num('s-tosec',CFG.toSec,10,300));c.breakMin=num('s-brk',CFG.breakMin,0,30);c.halfMin=num('s-half',CFG.halfMin,0,30);c.autoBreak=$('s-autobrk').checked;
   return c;
 }
@@ -1629,7 +1644,7 @@ function cleanCfg(o){
   TEAMS.forEach(t=>{c[t]=Object.assign(defCfg()[t],o[t]||{});c[t].name=String(c[t].name).slice(0,24);c[t].roster=String(c[t].roster);if(!/^#[0-9a-f]{6}$/i.test(c[t].color))c[t].color=defCfg()[t].color;if(!(typeof c[t].logo==='string'&&c[t].logo.startsWith('data:image/')))c[t].logo='';c[t].names=cleanNames(c[t].names);c[t].caps=cleanCaps(c[t].caps);});
   ['periodMin','otMin','toPerGame','bonus','foulOut','periods','preMin','toSec','breakMin','halfMin'].forEach(k=>{c[k]=+c[k];if(!isFinite(c[k]))c[k]=dc[k];});
   c.periods=c.periods===2?2:4;c.toMode=c.toMode==='game'?'game':'fiba';
-  c.shotClock=!!c.shotClock;c.sound=!!c.sound;c.playerFouls=c.playerFouls!==false;c.trackScorers=!!c.trackScorers;c.stats=!!c.stats;c.autoBreak=c.autoBreak!==false;c.showKeys=c.showKeys!==false;
+  c.shotClock=!!c.shotClock;c.sound=!!c.sound;c.playerFouls=c.playerFouls!==false;c.trackScorers=!!c.trackScorers;c.stats=!!c.stats;c.autoBreak=c.autoBreak!==false;c.showKeys=c.showKeys!==false;c.gameClock=c.gameClock!==false;
   return c;
 }
 $('settingsBtn').addEventListener('click',()=>{fillForm(CFG);disarmNew();renderTplSel();$('tplCode').value='';dlg.showModal();TEAMS.forEach(updateSugg);});
@@ -1838,10 +1853,10 @@ function renderStats(){
   });
   h+='</div>';
   $('statsPane').innerHTML=h;
-  const rows=S.ev.map(e=>'<tr><td>'+esc(periodName(e.per))+'</td><td>'+esc(fmtGame(e.g))+'</td><td>'+(e.tm?esc(nm(e.tm)):'')+'</td><td>'+(e.p?esc(pnum(e.tm,e.p)):'')+'</td><td class="ev">'+esc(evText(e))+'</td><td>'+e.h+'–'+e.a+'</td></tr>').join('');
+  const rows=S.ev.map(e=>'<tr><td>'+esc(periodName(e.per))+'</td><td>'+esc(e.g==null?'':fmtGame(e.g))+'</td><td>'+(e.tm?esc(nm(e.tm)):'')+'</td><td>'+(e.p?esc(pnum(e.tm,e.p)):'')+'</td><td class="ev">'+esc(evText(e))+'</td><td>'+e.h+'–'+e.a+'</td></tr>').join('');
   $('sheetPane').innerHTML=(offText().length?'<p class="hint" style="margin:0 0 10px">'+esc(offText().join(' · '))+'</p>':'')+'<div class="st-wrap"><table class="st-table sheet"><thead><tr><th>Jakso</th><th>Aika</th><th>Joukkue</th><th>Nro</th><th class="ev">Tapahtuma</th><th>Tilanne</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Ei vielä tapahtumia.</td></tr>')+'</tbody></table></div>';
 }
-function sheetRows(){return S.ev.map(e=>[periodName(e.per),fmtGame(e.g),e.tm?nm(e.tm):'',e.p?pnum(e.tm,e.p):'',evText(e),e.h+'–'+e.a]);}
+function sheetRows(){return S.ev.map(e=>[periodName(e.per),e.g==null?'':fmtGame(e.g),e.tm?nm(e.tm):'',e.p?pnum(e.tm,e.p):'',evText(e),e.h+'–'+e.a]);}
 function statsText(){
   const d=statsData();let out=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+'\n'+offText().map(x=>x+'\n').join('');
   TEAMS.forEach(t=>{
@@ -1960,6 +1975,7 @@ function preRulesHtml(){
   return PRE_RULES.map(r=>f.apply(null,r)).join('')+
     '<label class="field">Aikalisät<select id="preR_toMode"><option value="fiba"'+(CFG.toMode!=='game'?' selected':'')+'>2 + 3 (FIBA)</option><option value="game"'+(CFG.toMode==='game'?' selected':'')+'>Määrä ottelussa</option></select></label>'+
     '<label class="field" id="preR_tpgW">Aikalisiä ottelussa<input id="preR_toPerGame" inputmode="numeric" autocomplete="off" value="'+esc(CFG.toPerGame)+'"></label>'+
+    '<label class="field">Pelikello<select id="preR_gameClock"><option value="board">Tulostaulu</option><option value="hall"'+(CFG.gameClock===false?' selected':'')+'>Hallin kello</option></select></label>'+
     '<label class="field check"><input type="checkbox" id="preR_shotClock"'+(CFG.shotClock?' checked':'')+'> Heittokello käytössä</label>';
 }
 function preClockHtml(){
@@ -2008,7 +2024,7 @@ function preRead(){
   const num=(id,lo,hi,d)=>{const v=Number(String($(id).value).replace(',','.'));return isFinite(v)&&$(id).value.trim()!==''?Math.min(hi,Math.max(lo,v)):d;};
   PRE_RULES.forEach(([k,,lo,hi])=>{out.rules[k]=k==='periods'?(+$('preR_periods').value===2?2:4):num('preR_'+k,lo,hi,CFG[k]);});
   ['toSec','bonus','foulOut'].forEach(k=>{out.rules[k]=Math.round(out.rules[k]);});
-  out.rules.toMode=$('preR_toMode').value==='game'?'game':'fiba';out.rules.toPerGame=Math.round(num('preR_toPerGame',0,10,CFG.toPerGame));out.rules.shotClock=$('preR_shotClock').checked;
+  out.rules.toMode=$('preR_toMode').value==='game'?'game':'fiba';out.rules.toPerGame=Math.round(num('preR_toPerGame',0,10,CFG.toPerGame));out.rules.shotClock=$('preR_shotClock').checked;out.rules.gameClock=$('preR_gameClock').value!=='hall';
   out.refs=[0,1,2].map(i=>{const name=val('preRef'+i),old=p.refs[i];return {id:old&&old.name===name?old.id:'',name};}).filter(x=>x.name);
   out.table={};PRE_ROLES.forEach(([k])=>{const v=val('preT_'+k);if(v&&(k!=='shot_clock'||out.rules.shotClock))out.table[k]=v;});
   return out;
@@ -2077,7 +2093,7 @@ function tkApply(d){
   const pm=num(r.periodMin,1,60),om=num(r.otMin,1,20),bm=r.breakMin==null?null:num(r.breakMin,0,30);
   if(pm!=null)c.periodMin=pm;if(om!=null)c.otMin=om;if(bm!=null)c.breakMin=bm;
   const hm=r.halfMin==null?null:num(r.halfMin,0,30),tp=r.toPerGame==null?null:num(r.toPerGame,0,10),ts=num(r.toSec,10,300),bo=num(r.bonus,1,15),fo=num(r.foulOut,1,10);
-  if(hm!=null)c.halfMin=hm;if(typeof r.shotClock==='boolean')c.shotClock=r.shotClock;
+  if(hm!=null)c.halfMin=hm;if(typeof r.shotClock==='boolean')c.shotClock=r.shotClock;c.gameClock=r.gameClock!==false;
   if(r.toMode==='fiba'||r.toMode==='game')c.toMode=r.toMode;if(tp!=null)c.toPerGame=Math.round(tp);
   if(ts!=null)c.toSec=Math.round(ts);if(bo!=null)c.bonus=Math.round(bo);if(fo!=null)c.foulOut=Math.round(fo);
   c.tk={id:String(g.id||''),label:String(g.label||'').slice(0,120),back:/^https?:\/\//.test(d.back||'')?String(d.back):'',live:liveCfg(d.live)};
@@ -2153,7 +2169,7 @@ function liveReset(){LIVE={game:liveOn()?CFG.tk.live.game:'',sent:{},state:'',re
 const EVT={pts:'points',foul:'foul',cfoul:'foul',to:'timeout',per:'period_start',end:'period_end',final:'game_end'};
 function liveOp(e){
   const type=e.k==='pts'&&e.n<0?'correction':EVT[e.k];if(!type)return null;
-  const o={op:'add',id:e.id,type,period:e.per||null,clock:Math.max(0,Math.round((e.g||0)/1000))};
+  const o={op:'add',id:e.id,type,period:e.per||null,clock:e.g==null?null:Math.max(0,Math.round(e.g/1000))};
   if(e.tm)o.side=e.tm;
   if(e.k==='pts')o.points=e.n;
   if(e.p&&/^(00|\d{1,2})$/.test(String(e.p)))o.jersey=String(e.p);
@@ -2169,7 +2185,7 @@ function liveDiff(){
     if(LIVE.sent[e.id]!==sig){if(LIVE.sent[e.id])ops.push({op:'del',id:e.id});ops.push(o);}});
   Object.keys(LIVE.sent).forEach(id=>{if(!cur[id])ops.push({op:'del',id});});
   const st=liveStateSig();
-  if(st!==LIVE.state&&S.phase==='game')ops.push({op:'state',status:S.over?'finished':'live',live:{period:S.period,left_ms:Math.round(gameLeft()),running:!!S.clock.running,at:now()}});
+  if(st!==LIVE.state&&S.phase==='game')ops.push({op:'state',status:S.over?'finished':'live',live:hallClock()?{period:S.period}:{period:S.period,left_ms:Math.round(gameLeft()),running:!!S.clock.running,at:now()}});
   if(LIVE.refs)ops.push({op:'refs',refs:LIVE.refs});
   return {ops,sent:cur,state:st};
 }
@@ -2237,7 +2253,7 @@ function strEvent(){
 }
 function strState(){
   var d={koti:strTeam('home'),vieras:strTeam('away'),era:strPer(),paattynyt:!!S.over};
-  if(S.phase==='game')d.kello={jaljella:Math.round(gameLeft()),kaynnissa:!!S.clock.running,aikaleima:Date.now()};
+  if(S.phase==='game'&&!hallClock())d.kello={jaljella:Math.round(gameLeft()),kaynnissa:!!S.clock.running,aikaleima:Date.now()};
   d.logot={koti:strHash(CFG.home.logo),vieras:strHash(CFG.away.logo)};
   if(strLast)d.viimeisin=strLast;
   return d;
