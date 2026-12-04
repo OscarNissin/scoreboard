@@ -4,7 +4,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
-- Nykyinen versio: **1.21.0** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.22.0** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -106,7 +106,7 @@ JSON (versio 1):
   "game": { "id": "…", "label": "Kevätturnaus · Tytöt U13 · Lohko A", "court": "Kenttä A", "start": "2027-04-10T09:00:00Z" },
   "home": { "name": "Kouvot", "color": "#F5C518", "players": [{ "no": "4", "name": "Aino Virtanen" }] },
   "away": { "name": "Tapiolan Honka", "color": null, "players": [] },
-  "rules": { "periods": 4, "periodMin": 8, "otMin": 3, "breakMin": 1, "halfMin": 5, "shotClock": true,
+  "rules": { "periods": 4, "periodMin": 8, "otMin": 3, "breakMin": 1, "halfMin": 5, "shotClock": true, "gameClock": true,
              "toMode": "fiba", "toPerGame": null, "toSec": 60, "bonus": 5, "foulOut": 5 },
   "officials": { "referees": [{ "id": "…", "name": "Tuomas Tuomari" }],
                  "table": [{ "id": "…", "name": "Kaisa Kirjuri", "role": "scorer" }] },
@@ -115,9 +115,10 @@ JSON (versio 1):
 ```
 
 - Tulostaulu kysyy ennen kuin aloittaa uuden pelin (käynnissä oleva peli nollataan) ja poistaa tiedot osoitteesta.
-- Asetetaan joukkueiden nimet, värit (jos annettu), pelaajanumerot ja nimet sekä säännöt: jaksot, jakson pituus, jatkoaika, tauot (jaksojen välinen ja puoliaika), heittokello päällä/pois, aikalisät (`fiba` = 2 + 3 tai `game` = `toPerGame` per peli) ja niiden pituus, joukkuevirheraja (`bonus`) ja henkilökohtainen virheraja (`foulOut`). Puuttuva arvo jättää asetuksen ennalleen. Muut asetukset (äänet, tilastot, striimi) säilyvät.
+- Asetetaan joukkueiden nimet, värit (jos annettu), pelaajanumerot ja nimet sekä säännöt: jaksot, jakson pituus, jatkoaika, tauot (jaksojen välinen ja puoliaika), heittokello päällä/pois, pelikello (`gameClock`: `false` = hallin kello; puuttuva = tulostaulun kello), aikalisät (`fiba` = 2 + 3 tai `game` = `toPerGame` per peli) ja niiden pituus, joukkuevirheraja (`bonus`) ja henkilökohtainen virheraja (`foulOut`). Puuttuva arvo jättää asetuksen ennalleen. Muut asetukset (äänet, tilastot, striimi) säilyvät.
 - **Useita otteluita samassa selaimessa:** Turnauskorin ottelulla on oma tallennuspaikka (`bb-scoreboard-v1-<ottelu>`), ja välilehti muistaa ottelunsa (`sessionStorage`), joten eri välilehdillä voi pitää eri otteluita auki omine näyttöikkunoineen. Saman ottelun linkki uudelleen avattuna tarjoaa keskeneräisen pelin jatkamista. Muistissa enintään 8 ottelua. Ilman Turnauskoria käytetään yhteistä paikkaa kuten ennen.
 - `live` (valinnainen): `{url, key, game, token}` reaaliaikaiseen pöytäkirjaan (Turnauskorin ADR-0008). Tulostaulu lähettää tapahtumat Supabasen funktiolle `record_game_events` julkisella avaimella ja ottelukohtaisella pöytäkirja-avaimella. Jokaisella tapahtumalla on tunniste; Tulostaulu vertaa omaa tapahtumalistaansa kuitattuun ja lähettää lisäykset, poistot (kumoaminen) ja korvaukset sekä ottelun tilan (jakso, kello, päättyminen). Lähettämättömät jäävät laitteelle ja lähtevät 5 s välein, kun yhteys toimii. Otsikkopalkin merkki: Turnauskori ✓ (tallennettu), n … (jonossa), n ! (ei yhteyttä), avain ei kelpaa (avaa ottelu uudelleen Turnauskorista). Live-ottelussa tulos on voimassa heti, ja Peli päättyi -ikkunan Merkitse tuomaroinnit tallentaa tuomarien koko ottelu -tiedon Turnauskoriin.
+- **Hallin kello** (`gameClock: false`, myös asetuksissa ja ottelun valmistelussa: *Pelikello: Tulostaulu / Hallin kello*): tulostaulu ei näytä eikä käytä pelikelloa eikä omaa heittokelloaan (heittokelloasetus säilyy). Jakso vaihdetaan ja peli päätetään Seuraava jakso -painikkeella (tauot ja jatkoaika kuten ennen), ja jakson päättyminen kirjataan samalla. Viimeisten 2 minuutin aikalisäsääntöä ei sovelleta automaattisesti: viimeisessä jaksossa ja jatkoajalla painike *Viimeiset 2 min* kytkee sen (oletuksena pois). Tapahtumilla on jakso mutta ei peliaikaa (`clock: null`), ja tilaksi lähetetään `live: {period}` ilman kelloa; striimiin ei lähetetä kelloa.
 - `players[].cap` (valinnainen): `C` kapteeni tai `VC` varakapteeni.
 - `officials` (valinnainen): ottelun tuomarit ja toimitsijat (`role`: `scorer` pöytäkirja, `timer` ajanotto, `shot_clock` heittokello, `stats` tilastointi). Nimet esitäytetään ottelun valmisteluun.
 - **Ottelun valmistelu** (kaikissa peleissä) tehdään ottelua edeltävän kellon aikana, mieluiten viimeistään 3 minuuttia ennen alkua. Turnauskorin ottelussa valmistelu aukeaa heti, ja ottelua edeltävän kellon voi käynnistää siitä; muuten se avataan Ottelun valmistelu -painikkeesta. Valmistelussa muokataan kokoonpanot (pelinumero, nimi, kapteeni C ja varakapteeni VC sekä valinnaisesti viisi aloittajaa), tuomarien ja toimitsijoiden nimet ja säännöt. Keskeneräisen valmistelun voi tallentaa; 3 minuutin varoitus kertoo, jos se on kesken. Ottelu alkaa, kun kaikki kolme kohtaa on kuitattu. Nimet ja aloittajat kirjataan lokiin, kapteenimerkintä (C/VC) näkyy pöytäkirjassa ja tilastoissa.
