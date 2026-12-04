@@ -4,7 +4,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
-- Nykyinen versio: **1.22.1** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.23.0** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -13,6 +13,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 | `index.html` | Sovellus suomeksi (kaikki koodi yhdessä tiedostossa) |
 | `en.html` | Sovellus englanniksi |
 | `sw.js` | Offline-tuki (service worker) |
+| `qrcode.js` | QR-koodien piirto kellolaitteen linkille (qrcode-generator 1.4.4, MIT, vendoroitu muuttamattomana) |
 | `manifest.webmanifest`, `manifest-en.webmanifest` | Asennettavuus omaksi sovellukseksi |
 | `icon-192.png`, `icon-512.png` | Sovelluksen kuvakkeet |
 | `logos/` | Logokirjasto (valinnainen) |
@@ -35,6 +36,10 @@ Tulostaulua voi käyttää pelkkään pelin tilastointiin ilman Turnauskori-yhte
 - jakso vaihdetaan, jatkoaikaan siirrytään ja peli päätetään Seuraava jakso -painikkeella; tauko- ja aikalisäkellot toimivat kuten ennen
 - viimeisessä jaksossa ja jatkoajalla viimeisten 2 minuutin aikalisäsääntö kytketään painikkeella *Viimeiset 2 min*
 - pöytäkirjaan, tilastoihin ja lokiin tulee jakso ja tilanne mutta ei peliaikaa
+
+## Kellolaite (toimitsijaroolit)
+
+Turnauskorin live-ottelussa peli- ja heittokellon voi antaa erilliselle laitteelle, esimerkiksi ajanottajan puhelimelle: **Kellolaite (QR)** ottelun valmistelussa tai kohdassa Kellon ja jakson korjaus, ja QR-koodi tai linkki avataan toisella laitteella. Kellolaitteessa on vain kello (Käynnistä/Pysäytä, heittokello 24 / 14 / seis, korjaus ja summeri). Kirjanpitäjän laite näyttää kellolaitteen ajan myös näyttöikkunassa, kirjaa tapahtumien peliajan siitä ja vaihtaa jaksot. **Ota kello tähän laitteeseen** palauttaa kellon kirjanpitäjälle, jos kellolaite tai verkko katkeaa. Tekninen kuvaus kohdassa Turnauskori-yhteys.
 
 ## Versionhallinta
 
@@ -129,6 +134,7 @@ JSON (versio 1):
 - **Useita otteluita samassa selaimessa:** Turnauskorin ottelulla on oma tallennuspaikka (`bb-scoreboard-v1-<ottelu>`), ja välilehti muistaa ottelunsa (`sessionStorage`), joten eri välilehdillä voi pitää eri otteluita auki omine näyttöikkunoineen. Saman ottelun linkki uudelleen avattuna tarjoaa keskeneräisen pelin jatkamista. Muistissa enintään 8 ottelua. Ilman Turnauskoria käytetään yhteistä paikkaa kuten ennen.
 - `live` (valinnainen): `{url, key, game, token}` reaaliaikaiseen pöytäkirjaan (Turnauskorin ADR-0008). Tulostaulu lähettää tapahtumat Supabasen funktiolle `record_game_events` julkisella avaimella ja ottelukohtaisella pöytäkirja-avaimella. Jokaisella tapahtumalla on tunniste; Tulostaulu vertaa omaa tapahtumalistaansa kuitattuun ja lähettää lisäykset, poistot (kumoaminen) ja korvaukset sekä ottelun tilan (jakso, kello, päättyminen). Lähettämättömät jäävät laitteelle ja lähtevät 5 s välein, kun yhteys toimii. Otsikkopalkin merkki: Turnauskori ✓ (tallennettu), n … (jonossa), n ! (ei yhteyttä), avain ei kelpaa (avaa ottelu uudelleen Turnauskorista). Live-ottelussa tulos on voimassa heti, ja Peli päättyi -ikkunan Merkitse tuomaroinnit tallentaa tuomarien koko ottelu -tiedon Turnauskoriin.
 - **Hallin kello** (`gameClock: false`, myös asetuksissa ja ottelun valmistelussa: *Pelikello: Tulostaulu / Hallin kello*): tulostaulu ei näytä eikä käytä pelikelloa eikä omaa heittokelloaan (heittokelloasetus säilyy). Jakso vaihdetaan ja peli päätetään Seuraava jakso -painikkeella (tauot ja jatkoaika kuten ennen), ja jakson päättyminen kirjataan samalla. Viimeisten 2 minuutin aikalisäsääntöä ei sovelleta automaattisesti: viimeisessä jaksossa ja jatkoajalla painike *Viimeiset 2 min* kytkee sen (oletuksena pois). Tapahtumilla on jakso mutta ei peliaikaa (`clock: null`), ja tilaksi lähetetään `live: {period}` ilman kelloa; striimiin ei lähetetä kelloa.
+- **Kellolaite (toimitsijaroolit)**: live-ottelussa (ei hallin kellolla) kirjanpitäjä voi antaa peli- ja heittokellon erilliselle laitteelle painikkeella *Kellolaite (QR)* (ottelun valmistelu tai Kellon ja jakson korjaus; kellon pitää olla pysähdyksissä). Tulostaulu pyytää kellolaitteen avaimen funktiolla `role_token(p_game, p_token, 'clock')` ja näyttää linkin `…#role=clock&c=<base64url(JSON)>` QR-koodina; JSON: `{url, key, game, token, periods, periodMin, otMin, shotClock, per, left, shot, title}` (`token` = kellolaitteen avain, `left`/`shot` = kellot antohetkellä ms). Kellonäkymä lähettää koko kellon tilan `record_game_events`-funktiolle muodossa `{op: 'clock', left_ms, running, shot_ms, shot_running}` jokaisesta muutoksesta ja käynnissä 5 s välein (vain uusin tila jonossa, uudelleenyritys 3 s välein) ja kysyy `game_live`-funktiolta 2 s välein jakson: kirjanpitäjän jakson vaihto asettaa kellon uuden jakson alkuun pysäytettynä. Kirjanpitäjän laite ei silloin aja kelloa eikä lähetä kellokenttiä (`live: {period}`), vaan kysyy `game_live`-funktiolta noin sekunnin välein `live.clock`-tilan ja laskee kellon palvelimen aikaleimasta (`at`) palvelimen ja laitteen kellon erolla (`now_ms` pyynnön puolivälissä); tapahtumien peliaika tulee tästä kellosta, ja summeri soi kellolaitteessa. *Ota kello tähän laitteeseen* kutsuu `revoke_role_token`-funktiota (uudelleen, kunnes onnistuu) ja jatkaa kelloa viimeisellä tunnetulla ajalla; kellolaite saa `err_permission`-vastauksen ja lopettaa lähetyksen. Tila säilyy uudelleenlatauksessa (kirjanpitäjä `…-live`, kellolaite `bb-clock-<avaimen alku>`). Realtimea ei käytetä. Vaatii Turnauskorin migraation `20261223000000_table_roles.sql`.
 - `players[].cap` (valinnainen): `C` kapteeni tai `VC` varakapteeni.
 - `officials` (valinnainen): ottelun tuomarit ja toimitsijat (`role`: `scorer` pöytäkirja, `timer` ajanotto, `shot_clock` heittokello, `stats` tilastointi). Nimet esitäytetään ottelun valmisteluun.
 - **Ottelun valmistelu** (kaikissa peleissä) tehdään ottelua edeltävän kellon aikana, mieluiten viimeistään 3 minuuttia ennen alkua. Turnauskorin ottelussa valmistelu aukeaa heti, ja ottelua edeltävän kellon voi käynnistää siitä; muuten se avataan Ottelun valmistelu -painikkeesta. Valmistelussa muokataan kokoonpanot (pelinumero, nimi, kapteeni C ja varakapteeni VC sekä valinnaisesti viisi aloittajaa), tuomarien ja toimitsijoiden nimet ja säännöt. Keskeneräisen valmistelun voi tallentaa; 3 minuutin varoitus kertoo, jos se on kesken. Ottelu alkaa, kun kaikki kolme kohtaa on kuitattu. Nimet ja aloittajat kirjataan lokiin, kapteenimerkintä (C/VC) näkyy pöytäkirjassa ja tilastoissa.

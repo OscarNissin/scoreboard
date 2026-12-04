@@ -2,6 +2,14 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.23.0 – 2026-12-04
+- Kellolaite (toimitsijaroolit): Turnauskorin ottelussa pelikellon ja heittokellon voi antaa erilliselle laitteelle (puhelin tai tabletti) QR-koodilla tai linkillä; painike Kellolaite (QR) ottelun valmistelussa ja kohdassa Kellon ja jakson korjaus
+- Kellonäkymä (`#role=clock`): suuri Käynnistä/Pysäytä (myös välilyönti), heittokello 24 / 14 / seis, pelikellon korjaus ja jakson alkuun; summeri ajan loppuessa; yhteyden tila näkyy, ja muutokset lähetetään uudelleen katkon jälkeen
+- Kirjanpitäjän laite näyttää kellolaitteen ajan (myös näyttöikkunassa), ja tapahtumien peliaika tulee siitä; jakson vaihto asettaa kellolaitteen uuden jakson alkuun
+- Ota kello tähän laitteeseen palauttaa kellon kirjanpitäjälle viimeisellä tunnetulla ajalla; kellolaite kertoo, että kello on otettu takaisin
+- QR-koodit: qrcode-generator 1.4.4 (MIT) vendoroituna tiedostoon `qrcode.js`, mukana offline-välimuistissa
+- Vaatii Turnauskorin migraation `20261223000000_table_roles.sql`
+
 ## 1.22.1 – 2026-12-04
 - Hallin kello: taukokellon pysäytys välilyönnillä ei enää neuvo käynnistämään pelikelloa, jakson käsin vaihto ei puhu kellosta, lokin yhteenvedossa ei ole peliaikaa ja korjauskohdan otsikko on Jakson korjaus
 - Turnauskorin ottelun avauksen vahvistus mainitsee myös pelikellon (Tulostaulu tai hallin kello)
