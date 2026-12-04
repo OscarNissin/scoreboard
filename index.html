@@ -496,7 +496,7 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
       </div>
       <button class="btn ghost" data-act="undo" id="undoBtn"><span class="bl">Kumoa</span><kbd class="kh">Z</kbd></button>
       <details class="more" id="fixBox">
-        <summary>Kellon ja jakson korjaus</summary>
+        <summary id="fixSum">Kellon ja jakson korjaus</summary>
         <div class="stack">
           <select class="tin" id="periodSel" aria-label="Valitse jakso"></select>
           <div class="row r4 clockonly">
@@ -712,7 +712,7 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
     <h2 id="helpTitle">Ohje</h2>
     <h3>Pikanäppäimet</h3>
     <ul>
-      <li><kbd>Välilyönti</kbd> kello käyntiin tai seis</li>
+      <li><kbd>Välilyönti</kbd> kello käyntiin tai seis (hallin kellolla vain tauko- ja aikalisäkello)</li>
       <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> kotijoukkueen pisteet, <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> vierasjoukkueen pisteet</li>
       <li><kbd>S</kbd> heittokello 24, <kbd>D</kbd> heittokello 14</li>
       <li><kbd>←</kbd> nuoli kotijoukkueelle, <kbd>→</kbd> nuoli vierasjoukkueelle, <kbd>A</kbd> käännä nuoli</li>
@@ -726,6 +726,8 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
     <p>Kun pisteentekijät on otettu asetuksista käyttöön, pisteiden jälkeen näytetään pelinumerot. Valitse tekijä tai ohita. Tilastot ja pöytäkirja löytyvät Tilastot-painikkeesta, kun ne on otettu käyttöön.</p>
     <h3>Taukokellot ja aikalisät</h3>
     <p>Uusi ottelu alkaa ottelua edeltävästä vaiheesta: ottelua edeltävän kellon voi asettaa alkamaan tietyn minuuttimäärän päästä tai tiettyyn kellonaikaan, ja se soi 3 minuuttia ennen alkua ja alussa. Ottelun valmistelu tehdään ottelua edeltävän kellon aikana (Ottelun valmistelu -painike; Turnauskorin ottelussa se aukeaa heti): kokoonpanot, kapteenit ja aloittajat, tuomarit, toimitsijat ja säännöt tarkistetaan ja niitä voi muokata. Aloita ottelu vaatii valmistelun kuittauksen ja siirtää sitten jaksoon 1, ja pelikello käynnistetään erikseen, kun peli alkaa. Hallintanuoli on käytössä vasta ottelun alettua. Jakson vaihtuessa käynnistyy taukokello, ja aikalisä käynnistää aikalisäkellon. Ne näkyvät taululla pelikellon paikalla, ja pelikello näkyy pienenä alla. Summeri soi, kun aika loppuu. Pelikellon käynnistys lopettaa tauon tai aikalisän. Taukokellon voi pysäyttää ja säätää, ja ottelua edeltävän kellon voi asettaa päättymään tiettyyn kellonaikaan (Alkaa klo). Kun taukokello on käynnissä, välilyönti pysäyttää tai jatkaa taukokelloa eikä käynnistä pelikelloa. Pituudet säädetään asetuksista.</p>
+    <h3>Hallin kello (tilastointi ilman pelikelloa)</h3>
+    <p>Kun asetuksissa on Pelikello: Hallin kello, peliaikaa ottaa hallin oma kello. Tulostaulu ei silloin näytä eikä käytä peli- ja heittokelloa: pisteet, virheet, aikalisät ja pisteentekijät kirjataan tavalliseen tapaan, jakso vaihdetaan Seuraava jakso -painikkeella ja viimeisessä jaksossa viimeisten 2 minuutin aikalisäsääntö kytketään painikkeella Viimeiset 2 min. Tauko- ja aikalisäkellot toimivat edelleen. Pöytäkirjaan ja lokiin ei tule peliaikaa.</p>
     <h3>Hallintanuoli</h3>
     <p>Jos pelikello käynnistetään ensimmäisen kerran eikä nuolta ole asetettu, nuoli vilkkuu kunnes se asetetaan.</p>
     <h3>Offline-käyttö</h3>
@@ -776,8 +778,9 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.22.0';
+const APP_VERSION='1.22.1';
 const CHANGELOG=[
+ {v:'1.22.1',d:'2026-12-04',i:['Hallin kello: taukokellon pysäytys välilyönnillä ei enää neuvo käynnistämään pelikelloa, jakson käsin vaihto ei puhu kellosta, lokin yhteenvedossa ei ole peliaikaa ja korjauskohdan otsikko on Jakson korjaus','Turnauskorin ottelun avauksen vahvistus mainitsee myös pelikellon (Tulostaulu tai hallin kello)','Ohjeeseen kohta Hallin kello (tilastointi ilman pelikelloa)']},
  {v:'1.22.0',d:'2026-12-04',i:['Hallin kello -tila: asetus ja ottelun valmistelu "Pelikello: Tulostaulu / Hallin kello"; hallin kellolla tulostaulu ei näytä eikä käytä peli- ja heittokelloa, ja jakso vaihdetaan Seuraava jakso -painikkeella','Hallin kellolla viimeisten 2 minuutin aikalisäsääntö kytketään käsin (Viimeiset 2 min) viimeisessä jaksossa ja jatkoajalla','Turnauskori: pelikello linkin säännöistä (rules.gameClock); hallin kellolla tapahtumilla ja live-tilassa on jakso ilman peliaikaa']},
  {v:'1.21.0',d:'2026-12-02',i:['Useita otteluita samassa selaimessa: Turnauskorin ottelulla oma tallennuspaikka, joten eri välilehdillä voi olla eri ottelut auki (ja omat näyttöikkunat)', 'Saman ottelun linkki uudelleen avattuna: tallennetun keskeneräisen pelin voi jatkaa nollaamatta', 'Muistissa enintään 8 Turnauskorin ottelua; vanhimmat poistuvat']},
  {v:'1.20.0',d:'2026-12-02',i:['Reaaliaikainen pöytäkirja: Turnauskorin ottelussa tapahtumat (pisteet, virheet, aikalisät, jaksot, kumoamiset) tallentuvat Turnauskoriin heti, ja ottelua voi seurata livenä', 'Katkokset: tapahtumat jonotetaan laitteelle ja lähetetään, kun yhteys palaa; otsikkopalkin merkki kertoo tilan', 'Ottelun päättyessä tulos on voimassa heti; tuomaroinnit merkitään Turnauskoriin ilman paluulinkkiä']},
@@ -1042,7 +1045,7 @@ function setPeriod(p){
   if(segOf(p)!==old)S.to={home:{used:0,last2:0},away:{used:0,last2:0}};
   S.clock.base=periodLen(p);S.shot.base=24000;
   evPush('per',null);
-  toast(periodName()+', kello täynnä. Tarkista virheet ja aika.');logE('Jakso vaihdettu käsin: '+periodName(),true);commit();
+  toast(periodName()+(hallClock()?'. Tarkista virheet.':', kello täynnä. Tarkista virheet ja aika.'));logE('Jakso vaihdettu käsin: '+periodName(),true);commit();
 }
 function setArrow(side){if(S.arrow===side)return;pushHist('Nuoli');S.arrow=side;logE('Hallintanuoli: '+nm(side));commit();}
 function flipArrow(){pushHist('Nuoli');S.arrow=S.arrow==='home'?'away':'home';logE('Hallintanuoli: '+nm(S.arrow));commit();}
@@ -1204,7 +1207,7 @@ function renderAll(){
   $('nextBtn').textContent=S.over?'Aloita uusi peli':(S.period>=CFG.periods?'Päätä peli':'Seuraava jakso ('+periodName(S.period+1)+')');
   const u=H[H.length-1];$('undoBtn').querySelector('.bl').textContent=u?'Kumoa: '+u.label:'Kumoa';$('undoBtn').disabled=!u;
   $('shotRow').style.display=shotOn()?'':'none';$('shotSub').style.display=shotOn()?'':'none';$('shotSetRow').style.display=shotOn()?'':'none';
-  document.body.classList.toggle('hallclock',hallClock());
+  document.body.classList.toggle('hallclock',hallClock());$('fixSum').textContent=hallClock()?'Jakson korjaus':'Kellon ja jakson korjaus';
   {const b=$('last2Btn');b.hidden=!hallClock()||isPre()||S.over||S.period<CFG.periods;b.textContent='Viimeiset 2 min'+(S.last2?' ✓':'');b.classList.toggle('on',!!S.last2);b.setAttribute('aria-pressed',!!S.last2);}
   $('statsBtn').hidden=!CFG.stats;
   document.body.classList.toggle('nokeys',CFG.showKeys===false);
@@ -1371,7 +1374,7 @@ document.addEventListener('keydown',e=>{
   const map={'1':['home',1],'2':['home',2],'3':['home',3],'8':['away',1],'9':['away',2],'0':['away',3]};
   if(k===' '){
     e.preventDefault();
-    if(S.aux){auxPause();toast(S.aux.running===false?'Taukokello pysäytetty. Pelikello käynnistyy Käynnistä kello -painikkeesta.':'Taukokello jatkuu');}
+    if(S.aux){auxPause();toast(S.aux.running===false?'Taukokello pysäytetty.'+(hallClock()?'':' Pelikello käynnistyy Käynnistä kello -painikkeesta.'):'Taukokello jatkuu');}
     else if(!hallClock())toggleClock();
   }
   else if(map[k])addPts(map[k][0],map[k][1]);
@@ -1891,7 +1894,7 @@ const fmtWall=t=>new Date(t).toLocaleString('fi-FI',{day:'numeric',month:'numeri
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function logSummary(){
   const last=LOG[LOG.length-1];
-  return 'Viimeisin tilanne: '+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+', '+periodName()+', peliaikaa jäljellä '+fmtGame(gameLeft())+
+  return 'Viimeisin tilanne: '+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+', '+periodName()+(hallClock()?'':', peliaikaa jäljellä '+fmtGame(gameLeft()))+
     ', joukkuevirheet '+S.teamFouls.home+'–'+S.teamFouls.away+(last?'. Viimeisin merkintä '+fmtWall(last.t)+'.':'.');
 }
 function logText(){
@@ -2130,7 +2133,7 @@ function tkStart(){
       [{label:'Aloita alusta',fn:()=>tkApply(d)},{label:'Jatka tallennettua',primary:true,fn:()=>{useSlot(gid);renderAll();liveSync();toast('Tallennettu peli jatkuu');}}]);
     return;
   }
-  ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over&&SLOT===gid?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat, peliajat, säännöt (aikalisät, virherajat, heittokello) sekä tuomarit ja toimitsijat asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]);
+  ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over&&SLOT===gid?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat, peliajat, säännöt (aikalisät, virherajat, heittokello, pelikello: Tulostaulu tai hallin kello) sekä tuomarit ja toimitsijat asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]);
 }
 function tkSend(refs){
   const b=CFG.tk.back;let u=b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away;

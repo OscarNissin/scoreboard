@@ -4,7 +4,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
-- Nykyinen versio: **1.22.0** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.22.1** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -25,6 +25,16 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 2. Valitse **Settings → Pages → Deploy from a branch**, haara `main` ja kansio `/ (root)`.
 3. Sovellus löytyy osoitteesta `https://käyttäjänimi.github.io/repositorio/` ja englanniksi `.../en.html`.
 4. Avaa sivu kerran netin ollessa päällä niillä laitteilla, joilla sitä käytetään. Sen jälkeen se toimii myös ilman verkkoa.
+
+## Käyttö ilman pelikelloa (tilastointi)
+
+Tulostaulua voi käyttää pelkkään pelin tilastointiin ilman Turnauskori-yhteyttä ja ilman omaa pelikelloa, kun hallissa on oma kello. Valitse asetuksista (tai ottelun valmistelun säännöistä) **Pelikello → Hallin kello** ja halutessasi **Pisteentekijät** ja **Tilastot** päälle. Silloin:
+
+- tulostaulu ja näyttöikkuna eivät näytä peli- eikä heittokelloa, eikä Käynnistä kello -painiketta ole; välilyönti pysäyttää ja jatkaa vain tauko- ja aikalisäkelloa
+- pisteet, pisteentekijät, joukkue- ja pelaajavirheet, erikoisvirheet ja aikalisät kirjataan tavalliseen tapaan
+- jakso vaihdetaan, jatkoaikaan siirrytään ja peli päätetään Seuraava jakso -painikkeella; tauko- ja aikalisäkellot toimivat kuten ennen
+- viimeisessä jaksossa ja jatkoajalla viimeisten 2 minuutin aikalisäsääntö kytketään painikkeella *Viimeiset 2 min*
+- pöytäkirjaan, tilastoihin ja lokiin tulee jakso ja tilanne mutta ei peliaikaa
 
 ## Versionhallinta
 

@@ -2,6 +2,11 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.22.1 – 2026-12-04
+- Hallin kello: taukokellon pysäytys välilyönnillä ei enää neuvo käynnistämään pelikelloa, jakson käsin vaihto ei puhu kellosta, lokin yhteenvedossa ei ole peliaikaa ja korjauskohdan otsikko on Jakson korjaus
+- Turnauskorin ottelun avauksen vahvistus mainitsee myös pelikellon (Tulostaulu tai hallin kello)
+- Ohjeeseen kohta Hallin kello (tilastointi ilman pelikelloa)
+
 ## 1.22.0 – 2026-12-04
 - Hallin kello -tila: asetus ja ottelun valmistelu "Pelikello: Tulostaulu / Hallin kello"; hallin kellolla tulostaulu ei näytä eikä käytä peli- ja heittokelloa, ja jakso vaihdetaan Seuraava jakso -painikkeella
 - Hallin kellolla viimeisten 2 minuutin aikalisäsääntö kytketään käsin (Viimeiset 2 min) viimeisessä jaksossa ja jatkoajalla

@@ -496,7 +496,7 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
       </div>
       <button class="btn ghost" data-act="undo" id="undoBtn"><span class="bl">Undo</span><kbd class="kh">Z</kbd></button>
       <details class="more" id="fixBox">
-        <summary>Clock and period corrections</summary>
+        <summary id="fixSum">Clock and period corrections</summary>
         <div class="stack">
           <select class="tin" id="periodSel" aria-label="Select period"></select>
           <div class="row r4 clockonly">
@@ -712,7 +712,7 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
     <h2 id="helpTitle">Help</h2>
     <h3>Keyboard shortcuts</h3>
     <ul>
-      <li><kbd>Space</kbd> start or stop the clock</li>
+      <li><kbd>Space</kbd> start or stop the clock (with the hall clock only the break and timeout clocks)</li>
       <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> home points, <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd> away points</li>
       <li><kbd>S</kbd> shot clock 24, <kbd>D</kbd> shot clock 14</li>
       <li><kbd>←</kbd> arrow to home team, <kbd>→</kbd> arrow to away team, <kbd>A</kbd> flip arrow</li>
@@ -726,6 +726,8 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
     <p>When scorers are turned on in Settings, player numbers appear after each score. Pick the scorer or skip. Stats and the score sheet are under the Stats button once they’re turned on.</p>
     <h3>Break and timeout clocks</h3>
     <p>A new game starts in the pre-game phase: the pre-game clock can be set to end in a number of minutes or at a given time of day, and it sounds 3 minutes before tip-off and at tip-off. The game preparation is done while the pre-game clock runs (Game preparation button; in a Turnauskori game it opens at once): rosters, captains and starters, referees, table officials and rules are checked and can be edited. Start game requires the preparation to be confirmed and then moves to period 1, and the game clock is started separately when play begins. The possession arrow is available only once the game has started. A break clock starts when the period changes, and a timeout starts the timeout clock. They show on the board in place of the game clock, with the game clock shown smaller below. The buzzer sounds when time runs out. Starting the game clock ends a break or timeout. The break clock can be paused and adjusted, and the pre-game clock can be set to end at a given time of day (Starts at). While a break clock is running, Space pauses or resumes it and doesn’t start the game clock. Lengths are set in Settings.</p>
+    <h3>Hall clock (stats without a game clock)</h3>
+    <p>When Settings has Game clock: Hall clock, the hall’s own clock keeps the game time. The scoreboard then neither shows nor runs the game and shot clocks: points, fouls, timeouts and scorers are recorded as usual, the period is advanced with the Next period button, and in the last period the last-2-minutes timeout rule is switched on with the Last 2 min button. The break and timeout clocks still work. The score sheet and the log carry no game time.</p>
     <h3>Possession arrow</h3>
     <p>If the game clock is started for the first time and the arrow hasn’t been set, the arrow blinks until it’s set.</p>
     <h3>Offline use</h3>
@@ -776,8 +778,9 @@ body.hallclock #startBtn,body.hallclock .clockonly{display:none!important}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.22.0';
+const APP_VERSION='1.22.1';
 const CHANGELOG=[
+ {v:'1.22.1',d:'2026-12-04',i:['Hall clock: pausing the break clock with Space no longer tells to start the game clock, setting the period manually doesn’t mention the clock, the log summary has no game time and the corrections section is titled Period corrections','The Turnauskori game confirmation also mentions the game clock (scoreboard or hall clock)','Help: new section Hall clock (stats without a game clock)']},
  {v:'1.22.0',d:'2026-12-04',i:['Hall clock mode: setting and game preparation "Game clock: Scoreboard / Hall clock"; with the hall clock the scoreboard neither shows nor runs the game and shot clocks, and the period is advanced with the Next period button','With the hall clock the last-2-minutes timeout rule is switched on manually (Last 2 min) in the last period and overtime','Turnauskori: game clock from the link rules (rules.gameClock); with the hall clock events and the live state carry the period without game time']},
  {v:'1.21.0',d:'2026-12-02',i:['Several games in the same browser: each Turnauskori game has its own storage, so different tabs can have different games open (with their own display windows)', 'Reopening the same game link: an unfinished saved game can be continued instead of reset', 'At most 8 Turnauskori games are kept; the oldest are removed']},
  {v:'1.20.0',d:'2026-12-02',i:['Live score sheet: in a Turnauskori game the events (points, fouls, timeouts, periods, undos) are saved to Turnauskori immediately and the game can be followed live', 'Outages: events are queued on the device and sent when the connection returns; a badge in the header shows the status', 'When the game ends the result is final at once; refereeing is recorded in Turnauskori without the return link']},
@@ -1042,7 +1045,7 @@ function setPeriod(p){
   if(segOf(p)!==old)S.to={home:{used:0,last2:0},away:{used:0,last2:0}};
   S.clock.base=periodLen(p);S.shot.base=24000;
   evPush('per',null);
-  toast(periodName()+', clock reset. Check fouls and time.');logE('Period set manually: '+periodName(),true);commit();
+  toast(periodName()+(hallClock()?'. Check fouls.':', clock reset. Check fouls and time.'));logE('Period set manually: '+periodName(),true);commit();
 }
 function setArrow(side){if(S.arrow===side)return;pushHist('Arrow');S.arrow=side;logE('Possession arrow: '+nm(side));commit();}
 function flipArrow(){pushHist('Arrow');S.arrow=S.arrow==='home'?'away':'home';logE('Possession arrow: '+nm(S.arrow));commit();}
@@ -1204,7 +1207,7 @@ function renderAll(){
   $('nextBtn').textContent=S.over?'Start new game':(S.period>=CFG.periods?'End game':'Next period ('+periodName(S.period+1)+')');
   const u=H[H.length-1];$('undoBtn').querySelector('.bl').textContent=u?'Undo: '+u.label:'Undo';$('undoBtn').disabled=!u;
   $('shotRow').style.display=shotOn()?'':'none';$('shotSub').style.display=shotOn()?'':'none';$('shotSetRow').style.display=shotOn()?'':'none';
-  document.body.classList.toggle('hallclock',hallClock());
+  document.body.classList.toggle('hallclock',hallClock());$('fixSum').textContent=hallClock()?'Period corrections':'Clock and period corrections';
   {const b=$('last2Btn');b.hidden=!hallClock()||isPre()||S.over||S.period<CFG.periods;b.textContent='Last 2 min'+(S.last2?' ✓':'');b.classList.toggle('on',!!S.last2);b.setAttribute('aria-pressed',!!S.last2);}
   $('statsBtn').hidden=!CFG.stats;
   document.body.classList.toggle('nokeys',CFG.showKeys===false);
@@ -1371,7 +1374,7 @@ document.addEventListener('keydown',e=>{
   const map={'1':['home',1],'2':['home',2],'3':['home',3],'8':['away',1],'9':['away',2],'0':['away',3]};
   if(k===' '){
     e.preventDefault();
-    if(S.aux){auxPause();toast(S.aux.running===false?'Break clock paused. Start the game clock with the Start clock button.':'Break clock resumed');}
+    if(S.aux){auxPause();toast(S.aux.running===false?'Break clock paused.'+(hallClock()?'':' Start the game clock with the Start clock button.'):'Break clock resumed');}
     else if(!hallClock())toggleClock();
   }
   else if(map[k])addPts(map[k][0],map[k][1]);
@@ -1891,7 +1894,7 @@ const fmtWall=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'numeri
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function logSummary(){
   const last=LOG[LOG.length-1];
-  return 'Latest situation: '+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+', '+periodName()+', game time left '+fmtGame(gameLeft())+
+  return 'Latest situation: '+nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+', '+periodName()+(hallClock()?'':', game time left '+fmtGame(gameLeft()))+
     ', team fouls '+S.teamFouls.home+'–'+S.teamFouls.away+(last?'. Latest entry '+fmtWall(last.t)+'.':'.');
 }
 function logText(){
@@ -2130,7 +2133,7 @@ function tkStart(){
       [{label:'Start over',fn:()=>tkApply(d)},{label:'Continue saved game',primary:true,fn:()=>{useSlot(gid);renderAll();liveSync();toast('Saved game continues');}}]);
     return;
   }
-  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over&&SLOT===gid?"The game in progress will be reset. ":'')+"Teams, players, game times, rules (timeouts, foul limits, shot clock), referees and table officials are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
+  ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+(S.started&&!S.over&&SLOT===gid?"The game in progress will be reset. ":'')+"Teams, players, game times, rules (timeouts, foul limits, shot clock, game clock: scoreboard or hall clock), referees and table officials are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]);
 }
 function tkSend(refs){
   const b=CFG.tk.back;let u=b+(b.indexOf('?')>=0?'&':'?')+'home='+S.score.home+'&away='+S.score.away;
