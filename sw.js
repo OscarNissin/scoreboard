@@ -1,6 +1,6 @@
 /* Tulostaulu – offline-tuki (service worker). Päivitä CACHE-versio, jos haluat pakottaa uuden välimuistin. */
-const CACHE='tulostaulu-1.22.1';
-const CORE=['./','./index.html','./en.html','./manifest.webmanifest','./manifest-en.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='tulostaulu-1.23.0';
+const CORE=['./','./index.html','./en.html','./manifest.webmanifest','./manifest-en.webmanifest','./icon-192.png','./icon-512.png','./qrcode.js'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
