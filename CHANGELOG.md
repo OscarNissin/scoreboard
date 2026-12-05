@@ -2,6 +2,12 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.26.0 – 2026-12-05
+- Tilastoija (toimitsijaroolit, vaihe 3): Turnauskorin ottelussa tilastoinnin voi antaa erilliselle laitteelle QR-koodilla tai linkillä; painike Tilastoija (QR) kohdassa Kellon ja jakson korjaus ja ottelun valmistelussa, Poista tilastoija lopettaa sen
+- Tilastoijan näkymä (`#role=stats`): joukkue, pelaaja ja tapahtuma (ohi 2p ja 3p valinnaisesti paikan kanssa, vapaaheitto ohi, hyökkäys- ja puolustuslevypallo, riisto, blokki, menetys); kumoa viimeisin; yhteyden tila ja jono, kirjaukset lähtevät uudelleen katkon jälkeen ja palautuvat uudelleenlatauksessa
+- Korien lisätiedot: tilastoija lisää kirjanpitäjän koreihin syöttäjän ja heiton paikan; pisteet tulevat vain kirjanpitäjältä
+- Vaatii Turnauskorin migraation `20261227000000_stats_role.sql`
+
 ## 1.25.0 – 2026-12-05
 - Ottelun palautus Turnauskorista: kun Turnauskorin ottelu avataan laitteella, jolla sitä ei ole tallennettuna (esim. laite vaihtui, akku loppui tai Uusi peli painettiin), tulostaulu tarjoaa ottelun palauttamista Turnauskoriin kirjatuista tapahtumista (`game_restore`): pisteet, virheet, aikalisät, jakso, pöytäkirja ja pelikello (pysäytettynä); kirjattuja tapahtumia ei lähetetä uudelleen. Loki, kumoamishistoria, kirjausajat, hallintanuoli ja heittokello eivät palaudu
 - Aloita alusta poistaa Turnauskoriin jo kirjatut tapahtumat, joten pisteet eivät tuplaannu
