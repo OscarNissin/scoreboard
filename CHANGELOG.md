@@ -2,6 +2,13 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.25.0 – 2026-12-05
+- Ottelun palautus Turnauskorista: kun Turnauskorin ottelu avataan laitteella, jolla sitä ei ole tallennettuna (esim. laite vaihtui, akku loppui tai Uusi peli painettiin), tulostaulu tarjoaa ottelun palauttamista Turnauskoriin kirjatuista tapahtumista (`game_restore`): pisteet, virheet, aikalisät, jakso, pöytäkirja ja pelikello (pysäytettynä); kirjattuja tapahtumia ei lähetetä uudelleen. Loki, kumoamishistoria, kirjausajat, hallintanuoli ja heittokello eivät palaudu
+- Aloita alusta poistaa Turnauskoriin jo kirjatut tapahtumat, joten pisteet eivät tuplaannu
+- Palauta ottelu Turnauskorista -painike kohdassa Kellon ja jakson korjaus
+- Uusi peli kertoo, että Turnauskorin ottelu jää kesken ja sen voi palauttaa
+- Vaatii Turnauskorin migraation `20261226000000_game_restore.sql`
+
 ## 1.24.0 – 2026-12-05
 - Pelaajien nimet tiedostosta: Tuo nimet tiedostosta -painike lukee teksti- tai CSV-tiedoston (esim. Excelistä tallennettu); pelinumero on ensimmäinen 0–99-sarake, nimi muut sarakkeet (pelkät luvut ja päivämäärät ohitetaan), otsikkorivit ohitetaan; UTF-8 tai Windows-1252
 
