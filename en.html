@@ -2292,7 +2292,7 @@ function tkRebuild(r){
   S.clock={running:false,base:Math.round(Math.max(0,Math.min(MAXT,left))),startedAt:0};
   if(S.ev.length||r.status==='live'||r.status==='finished'){S.phase='game';S.started=true;if(r.status==='finished')S.over=true;}else ensurePre();
   if(LIVE.clk)LIVE.clk.at=null;
-  LIVE.state=liveStateSig();LIVE.err=false;liveSave();
+  LIVE.state='';LIVE.err=false;liveSave();
   logE('Game restored from Turnauskori: '+r.events.length+' events, score '+S.score.home+'–'+S.score.away+'. Log, undo history, entry times, possession arrow and shot clock are not restored; the clock is stopped.',true);commit();toast('Game restored from Turnauskori. The clock is stopped; log, undo history and possession arrow are not restored.');
 }
 function tkRestoreAsk(){

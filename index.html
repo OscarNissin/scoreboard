@@ -2292,7 +2292,7 @@ function tkRebuild(r){
   S.clock={running:false,base:Math.round(Math.max(0,Math.min(MAXT,left))),startedAt:0};
   if(S.ev.length||r.status==='live'||r.status==='finished'){S.phase='game';S.started=true;if(r.status==='finished')S.over=true;}else ensurePre();
   if(LIVE.clk)LIVE.clk.at=null;
-  LIVE.state=liveStateSig();LIVE.err=false;liveSave();
+  LIVE.state='';LIVE.err=false;liveSave();
   logE('Ottelu palautettu Turnauskorista: '+r.events.length+' tapahtumaa, tilanne '+S.score.home+'–'+S.score.away+'. Loki, kumoamishistoria, kirjausajat, hallintanuoli ja heittokello eivät palaudu; kello on pysäytetty.',true);commit();toast('Ottelu palautettu Turnauskorista. Kello on pysäytetty; loki, kumoamishistoria ja hallintanuoli eivät palaudu.');
 }
 function tkRestoreAsk(){
