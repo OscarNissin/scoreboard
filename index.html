@@ -586,11 +586,13 @@ body.cdevmode .wrap{display:none}
       <div class="field full"><span>Kotijoukkueen logo</span><div class="logo-row"><img class="logo-prev" id="s-home-logo-prev" alt="" hidden><button class="btn small" type="button" id="s-home-logo-lib">Logokirjasto</button><label class="btn small filebtn">Valitse kuva<input type="file" accept="image/*" id="s-home-logo" hidden></label><button class="btn small" type="button" id="s-home-logo-del">Poista logo</button></div><div class="logo-sugg" id="s-home-logo-sugg" hidden></div></div>
       <label class="field full">Kotijoukkueen pelinumerot<input id="s-home-roster" placeholder="4, 5, 6, 7"></label>
       <label class="field full">Kotijoukkueen pelaajien nimet<textarea id="s-home-names" rows="4" placeholder="4 Paananen Elsa&#10;12 Turunen Liisa" spellcheck="false"></textarea><span class="hint">Yksi pelaaja per rivi: numero ja nimi. Numerot lisätään pelinumeroihin automaattisesti. Nimet näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä, eivät tulostaululla.</span></label>
+      <div class="field full"><label class="btn small filebtn">Tuo nimet tiedostosta (CSV, teksti)<input type="file" accept=".csv,.txt,text/csv,text/plain" id="s-home-namesfile" hidden></label></div>
       <label class="field">Vierasjoukkueen nimi<input id="s-away-name" maxlength="24"></label>
       <label class="field">Vierasjoukkueen väri<input type="color" id="s-away-color"></label>
       <div class="field full"><span>Vierasjoukkueen logo</span><div class="logo-row"><img class="logo-prev" id="s-away-logo-prev" alt="" hidden><button class="btn small" type="button" id="s-away-logo-lib">Logokirjasto</button><label class="btn small filebtn">Valitse kuva<input type="file" accept="image/*" id="s-away-logo" hidden></label><button class="btn small" type="button" id="s-away-logo-del">Poista logo</button></div><div class="logo-sugg" id="s-away-logo-sugg" hidden></div></div>
       <label class="field full">Vierasjoukkueen pelinumerot<input id="s-away-roster" placeholder="4, 5, 6, 7"></label>
       <label class="field full">Vierasjoukkueen pelaajien nimet<textarea id="s-away-names" rows="4" placeholder="4 Paananen Elsa&#10;12 Turunen Liisa" spellcheck="false"></textarea><span class="hint">Yksi pelaaja per rivi: numero ja nimi. Numerot lisätään pelinumeroihin automaattisesti. Nimet näkyvät pisteentekijän valinnassa, tilastoissa, pöytäkirjassa ja striimissä, eivät tulostaululla.</span></label>
+      <div class="field full"><label class="btn small filebtn">Tuo nimet tiedostosta (CSV, teksti)<input type="file" accept=".csv,.txt,text/csv,text/plain" id="s-away-namesfile" hidden></label></div>
     </div>
     <h3>Peli</h3>
     <div class="fields">
@@ -843,8 +845,9 @@ body.cdevmode .wrap{display:none}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.23.0';
+const APP_VERSION='1.24.0';
 const CHANGELOG=[
+  {v:'1.24.0',d:'2026-12-05',i:['Pelaajien nimet tiedostosta: Tuo nimet tiedostosta -painike lukee teksti- tai CSV-tiedoston (esim. Excelistä tallennettu); numero- ja nimisarakkeet tunnistetaan, otsikkorivit ohitetaan']},
  {v:'1.23.0',d:'2026-12-04',i:['Kellolaite (toimitsijaroolit): Turnauskorin ottelussa pelikellon ja heittokellon voi antaa erilliselle laitteelle (puhelin tai tabletti) QR-koodilla tai linkillä; painike Kellolaite (QR) ottelun valmistelussa ja kohdassa Kellon ja jakson korjaus','Kellonäkymä: suuri Käynnistä/Pysäytä (myös välilyönti), heittokello 24 / 14 / seis, pelikellon korjaus ja jakson alkuun; summeri ajan loppuessa; yhteyden tila näkyy, ja muutokset lähetetään uudelleen katkon jälkeen','Kirjanpitäjän laite näyttää kellolaitteen ajan (myös näyttöikkunassa), ja tapahtumien peliaika tulee siitä; jakson vaihto asettaa kellolaitteen uuden jakson alkuun','Ota kello tähän laitteeseen palauttaa kellon kirjanpitäjälle viimeisellä tunnetulla ajalla; kellolaite kertoo, että kello on otettu takaisin']},
  {v:'1.22.1',d:'2026-12-04',i:['Hallin kello: taukokellon pysäytys välilyönnillä ei enää neuvo käynnistämään pelikelloa, jakson käsin vaihto ei puhu kellosta, lokin yhteenvedossa ei ole peliaikaa ja korjauskohdan otsikko on Jakson korjaus','Turnauskorin ottelun avauksen vahvistus mainitsee myös pelikellon (Tulostaulu tai hallin kello)','Ohjeeseen kohta Hallin kello (tilastointi ilman pelikelloa)']},
  {v:'1.22.0',d:'2026-12-04',i:['Hallin kello -tila: asetus ja ottelun valmistelu "Pelikello: Tulostaulu / Hallin kello"; hallin kellolla tulostaulu ei näytä eikä käytä peli- ja heittokelloa, ja jakso vaihdetaan Seuraava jakso -painikkeella','Hallin kellolla viimeisten 2 minuutin aikalisäsääntö kytketään käsin (Viimeiset 2 min) viimeisessä jaksossa ja jatkoajalla','Turnauskori: pelikello linkin säännöistä (rules.gameClock); hallin kellolla tapahtumilla ja live-tilassa on jakso ilman peliaikaa']},
@@ -1688,7 +1691,29 @@ function processLogo(file){
     fr.readAsDataURL(file);
   });
 }
+/* Pelaajalista tiedostosta: rivi per pelaaja, sarakkeet ; , tai sarkaimella (Excelin CSV). Pelinumero = ensimmäinen 0–99-solu,
+   nimi = muut solut paitsi pelkät luvut ja päivämäärät (ei syntymäaikoja nimeen). Rivit ilman numeroa (otsikot) ohitetaan. */
+function rosterFromFile(txt){
+  return String(txt).replace(/^﻿/,'').split(/\r?\n/).map(line=>{
+    const cells=line.split(/[;\t,]/).map(c=>c.trim().replace(/^"(.*)"$/,'$1').trim());
+    const i=cells.findIndex(c=>/^#?\d{1,2}$/.test(c));if(i<0)return null;
+    const name=cells.filter((c,j)=>j!==i&&c&&!/^[\d\s.\/:-]+$/.test(c)).join(' ');
+    return name?cells[i].replace('#','')+' '+name:null;
+  }).filter(Boolean).slice(0,40).join('\n');
+}
+// Tiedoston teksti: UTF-8 tai, jos ei kelpaa, Windows-1252 (Excelin tavallinen CSV); enintään 200 kt
+async function readText(file){
+  if(file.size>200000)throw new Error('size');
+  const buf=await file.arrayBuffer();
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){return new TextDecoder('windows-1252').decode(buf);}
+}
 TEAMS.forEach(t=>{
+  $('s-'+t+'-namesfile').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    let txt='';try{txt=rosterFromFile(await readText(f));}catch(err){txt='';}
+    if(!txt){toast('Tiedostosta ei löytynyt pelaajia (rivillä pelinumero 0–99 ja nimi).');return;}
+    $('s-'+t+'-names').value=txt;toast('Tuotiin '+txt.split('\n').length+' pelaajaa. Ota käyttöön painamalla Tallenna.');
+  });
   $('s-'+t+'-logo').addEventListener('change',async e=>{
     const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
     try{formLogos[t]=await processLogo(f);setLogoPrev(t);toast('Logo valittu. Ota käyttöön painamalla Tallenna.');}
