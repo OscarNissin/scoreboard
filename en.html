@@ -444,6 +444,31 @@ body.cdevmode .wrap{display:none}
 .cd-msg[hidden]{display:none}
 .cdev.denied .cd-ctl{opacity:.4;pointer-events:none}
 .cdev .sub{margin:0}
+/* ---------- v16: tilastoija ---------- */
+#stDlg{width:min(480px,96vw)}
+#stLink{width:100%;font-size:.8rem}
+.sd-now{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--board);color:var(--led-white);font:600 1.15rem/1.2 "Saira Condensed","Arial Narrow",sans-serif}
+.sd-now span{color:var(--led)}
+.sd-ctl .sub{margin:12px 0 6px}
+#sdTeams .btn{border-left:6px solid var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.cdev .sd-grid .btn{min-height:50px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:1.1rem;min-width:0}
+.sd-grid .btn span{font-size:.68rem;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdev #sdActs .btn{min-height:48px;font-size:1rem}
+.cdev .sd-grid .btn.wide{grid-column:span 2;font-size:1rem}
+#sdDlg .dlg-foot .right{margin-left:auto}
+.sd-list{display:flex;flex-direction:column;gap:6px}
+.sd-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:8px 10px;font:inherit}
+button.sd-row{cursor:pointer}
+.sd-dot{flex:none;width:10px;height:10px;border-radius:50%}
+.sd-main{flex:1 1 auto;min-width:0;font-weight:600}
+.sd-main small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.sd-tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.sd-row i{font-style:normal;font-size:.72rem;font-weight:600;padding:2px 7px;border-radius:999px;background:#2f9e44;color:#fff}
+.sd-row i.wait{background:#5c6b80}
+.sd-court{display:block;width:100%;max-width:340px;margin:6px auto;background:#EBD5AA;border-radius:6px;cursor:crosshair;touch-action:manipulation}
+.cdev.denied .sd-ctl{opacity:.4;pointer-events:none}
+#sdDlg h3{margin:14px 0 6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -545,6 +570,7 @@ body.cdevmode .wrap{display:none}
             <button class="btn" data-act="setshot">Set shot clock</button>
           </div>
           <button class="btn" data-act="clkqr" id="clkBtn" hidden>Clock device (QR)</button>
+          <button class="btn" data-act="stqr" id="stBtn" hidden>Statistician (QR)</button>
           <button class="btn" data-act="tkrestore" id="tkRestBtn" hidden>Restore game from Turnauskori</button>
         </div>
       </details>
@@ -573,6 +599,31 @@ body.cdevmode .wrap{display:none}
     <button class="btn" data-cd="full" id="cdFull" style="width:100%;margin-top:8px">Reset to period start</button>
   </div>
   <p class="hint">The scorer changes the period; the clock is then reset to the start of the new period, stopped. Space starts and stops the clock.</p>
+</main>
+
+<main class="cdev" id="sdev" hidden>
+  <div class="cd-top"><span class="cd-title" id="sdTitle">Statistician</span><span class="clk-st" id="sdNet">Connecting…</span></div>
+  <p class="cd-msg" id="sdMsg" role="alert" hidden></p>
+  <div class="sd-now" id="sdNow" aria-live="off"></div>
+  <div class="sd-ctl">
+    <div class="row r2" id="sdTeams"></div>
+    <p class="sub">Player</p>
+    <div class="sd-grid" id="sdPlayers"></div>
+    <p class="sub">Event</p>
+    <div class="row r2" id="sdActs">
+      <button class="btn" data-sd="act" data-k="miss2">Missed 2pt</button><button class="btn" data-sd="act" data-k="miss3">Missed 3pt</button>
+      <button class="btn" data-sd="act" data-k="ft_miss">Missed free throw</button><button class="btn" data-sd="act" data-k="tov">Turnover</button>
+      <button class="btn" data-sd="act" data-k="oreb">Offensive rebound</button><button class="btn" data-sd="act" data-k="dreb">Defensive rebound</button>
+      <button class="btn" data-sd="act" data-k="stl">Steal</button><button class="btn" data-sd="act" data-k="blk">Block</button>
+    </div>
+    <button class="btn ghost" data-sd="undo" id="sdUndo" style="width:100%;margin-top:8px">Undo last</button>
+    <p class="sub">Baskets (scorer) – add assist and shot location</p>
+    <div class="sd-list" id="sdBaskets"></div>
+    <p class="sub">My entries</p>
+    <div class="sd-list" id="sdLog"></div>
+  </div>
+  <p class="hint">Points are recorded by the scorer. Choose the team, the player and the event; a missed shot can be marked on the court diagram. Entries are stored on this device and sent to Turnauskori when the connection works.</p>
+  <dialog id="sdDlg"><div class="dlg-body" id="sdDlgBody"></div><div class="dlg-foot"><button class="btn" data-sd="close" id="sdCancel">Cancel</button><div class="right"><button class="btn" data-sd="skip" id="sdSkip">Skip location</button><button class="btn primary" data-sd="close" id="sdDone">Done</button></div></div></dialog>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -686,6 +737,7 @@ body.cdevmode .wrap{display:none}
     <p class="hint" style="margin:0 0 8px">Go through these while the pre-game clock runs, preferably at least 3 minutes before tip-off. You can save halfway; the game starts once everything is checked. The names of the referees and table officials go on the score sheet.</p>
     <div class="pre-clock" id="preClock"></div>
     <p class="hint" id="preClk" hidden style="margin:0 0 6px"><button type="button" class="btn small" data-act="clkqr">Clock device (QR)</button> Run the game and shot clocks on a separate device (phone or tablet).</p>
+    <p class="hint" id="preSt" hidden style="margin:0 0 6px"><button type="button" class="btn small" data-act="stqr">Statistician (QR)</button> Statistics (missed shots, rebounds, assists etc.) on a separate device.</p>
     <h3>Rosters</h3><div id="preRosters"></div>
     <p class="hint" style="margin:0 0 8px">You can pick the five starters, but it is optional.</p>
     <label class="field check"><input type="checkbox" class="pre-chk" data-k="rosters"> Rosters checked</label>
@@ -711,6 +763,15 @@ body.cdevmode .wrap{display:none}
     <input class="tin" id="clkLink" readonly aria-label="Clock device link">
   </div>
   <div class="dlg-foot"><button class="btn danger" id="clkTake">Take the clock back to this device</button><div class="right"><button class="btn" id="clkCopy">Copy link</button><button class="btn primary" id="clkClose">Close</button></div></div>
+</dialog>
+
+<dialog id="stDlg" aria-labelledby="stTitle">
+  <div class="dlg-body"><h2 id="stTitle">Statistician</h2>
+    <p class="hint" style="margin:0">Open the code on the statistician's phone or tablet. The statistician records missed shots, rebounds, steals, blocks and turnovers, and the assists and shot locations of baskets. You still record the points. The code is like a password: show it only to the statistician.</p>
+    <div class="clk-qr" id="stQr"></div>
+    <input class="tin" id="stLink" readonly aria-label="Statistician link">
+  </div>
+  <div class="dlg-foot"><button class="btn danger" id="stDrop">Remove statistician</button><div class="right"><button class="btn" id="stCopy">Copy link</button><button class="btn primary" id="stClose">Close</button></div></div>
 </dialog>
 
 <dialog id="endDlg" aria-labelledby="endTitle">
@@ -795,6 +856,8 @@ body.cdevmode .wrap{display:none}
     <p>When Settings has Game clock: Hall clock, the hall’s own clock keeps the game time. The scoreboard then neither shows nor runs the game and shot clocks: points, fouls, timeouts and scorers are recorded as usual, the period is advanced with the Next period button, and in the last period the last-2-minutes timeout rule is switched on with the Last 2 min button. The break and timeout clocks still work. The score sheet and the log carry no game time.</p>
     <h3>Clock device (Turnauskori game)</h3>
     <p>In a Turnauskori game the game and shot clocks can be handed to a separate device, for example the timekeeper's phone. Press <b>Clock device (QR)</b> in game preparation or under Clock and period corrections (the clock must be stopped) and open the QR code or link on the other device. The clock device has a large Start/Stop button (also Space), shot clock 24 / 14 / hold and clock adjustment; the buzzer sounds on the clock device. This device shows the clock device time, also in the display window, and records event game times from it. You change periods on this device, and the clock device resets to the start of the new period. If the clock device or the network fails, press <b>Take the clock back to this device</b>: the clock continues on this device at the last known time, and the clock device stops controlling the clock. The clock device needs a network connection.</p>
+    <h3>Statistician (Turnauskori game)</h3>
+    <p>Statistics can be recorded on a separate device: press <b>Statistician (QR)</b> under Clock and period corrections or in game preparation and open the QR code or link on the statistician's device. The statistician records missed shots (optionally with the location on a court diagram), missed free throws, rebounds, steals, blocks and turnovers, and adds the assist and the shot location to the baskets you record. Points and the score sheet stay yours, and the statistician cannot change them. <b>Remove statistician</b> stops the statistician device from recording; statistics already recorded are kept.</p>
     <h3>Possession arrow</h3>
     <p>If the game clock is started for the first time and the arrow hasn’t been set, the arrow blinks until it’s set.</p>
     <h3>Offline use</h3>
@@ -846,8 +909,9 @@ body.cdevmode .wrap{display:none}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.25.1';
+const APP_VERSION='1.26.0';
 const CHANGELOG=[
+  {v:'1.26.0',d:'2026-12-05',i:['Statistician (table official roles): in a Turnauskori game, statistics can be handed to a separate device with a QR code or link; Statistician (QR) button under Clock and period corrections and in game preparation, Remove statistician stops it','Statistician view (#role=stats): team, player and event (missed 2pt and 3pt optionally with location, missed free throw, offensive and defensive rebound, steal, block, turnover); undo last; connection status and queue, entries are resent after an outage and restored on reload','Basket details: the statistician adds the assist and the shot location to the scorer\'s baskets; points come only from the scorer']},
   {v:'1.25.1',d:'2026-12-05',i:['Continuing a saved Turnauskori game: the new score sheet key from the link is used (previously the stored key stayed in use and the header said "key not valid")']},
   {v:'1.25.0',d:'2026-12-05',i:['Game restore from Turnauskori: when a Turnauskori game is opened on a device that has no saved copy of it (e.g. device changed, battery died or New game was pressed), the scoreboard offers to restore the game from the events recorded in Turnauskori: score, fouls, timeouts, period, score sheet and game clock (stopped); recorded events are not sent again','Start over deletes the events already recorded in Turnauskori, so points are not doubled','Restore game from Turnauskori button under clock and period correction','New game explains that the Turnauskori game stays in progress and can be restored']},
  {v:'1.24.0',d:'2026-12-05',i:['Player names from a file: Import names from file reads a text or CSV file (e.g. saved from Excel); number and name columns are detected, header rows skipped']},
@@ -1165,6 +1229,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 }
 /* Clock device link avaa pelkän kellonäkymän (clockRole); muu sovellus ei käynnisty. */
 {const m=/^#role=clock&c=([A-Za-z0-9_-]+)$/.exec(location.hash);if(m){clockRole(m[1]);return;}}
+{const m=/^#role=stats&c=([A-Za-z0-9_-]+)$/.exec(location.hash);if(m){statsRole(m[1]);return;}}
 
 /* ---------- Rendering ---------- */
 function roster(t){return sortNums(parseNums(CFG[t].roster)).slice(0,20);}
@@ -1288,7 +1353,7 @@ function renderAll(){
   $('nextBtn').textContent=S.over?'Start new game':(S.period>=CFG.periods?'End game':'Next period ('+periodName(S.period+1)+')');
   const u=H[H.length-1];$('undoBtn').querySelector('.bl').textContent=u?'Undo: '+u.label:'Undo';$('undoBtn').disabled=!u;
   {const sh=shotOn()&&!remoteClock()?'':'none';$('shotRow').style.display=sh;$('shotSub').style.display=sh;$('shotSetRow').style.display=sh;}
-  document.body.classList.toggle('remoteclk',remoteClock());$('clkBox').hidden=!remoteClock();$('clkBtn').hidden=!liveOn()||hallClock();$('tkRestBtn').hidden=!liveOn();clkBadge();
+  document.body.classList.toggle('remoteclk',remoteClock());$('clkBox').hidden=!remoteClock();$('clkBtn').hidden=!liveOn()||hallClock();$('stBtn').hidden=!liveOn();$('stBtn').textContent=LIVE.st?'Statistician ✓ (QR)':'Statistician (QR)';$('tkRestBtn').hidden=!liveOn();clkBadge();
   document.body.classList.toggle('hallclock',hallClock());$('fixSum').textContent=hallClock()?'Period corrections':'Clock and period corrections';
   {const b=$('last2Btn');b.hidden=!hallClock()||isPre()||S.over||S.period<CFG.periods;b.textContent='Last 2 min'+(S.last2?' ✓':'');b.classList.toggle('on',!!S.last2);b.setAttribute('aria-pressed',!!S.last2);}
   $('statsBtn').hidden=!CFG.stats;
@@ -1394,6 +1459,7 @@ $('controls').addEventListener('click',e=>{
     case 'roster':openRoster(d.team);break;
     case 'clkqr':clkOpen();break;
     case 'clktake':clkTake();break;
+    case 'stqr':stOpen();break;
     case 'tkrestore':tkRestoreAsk();break;
   }
 });
@@ -2102,7 +2168,7 @@ function preRefresh(){
 function openPre(force){
   if($('preDlg').open)return;
   const p=preState(),inp=(id,v)=>'<input id="'+id+'" maxlength="60" autocomplete="off" value="'+esc(v||'')+'">';
-  $('preClock').innerHTML=preClockHtml();$('preClk').hidden=!liveOn()||hallClock();
+  $('preClock').innerHTML=preClockHtml();$('preClk').hidden=!liveOn()||hallClock();$('preSt').hidden=!liveOn();
   $('preRosters').innerHTML=TEAMS.map(preRosterHtml).join('');
   $('preRefs').innerHTML=[0,1,2].map(i=>'<label class="field">Referee '+(i+1)+inp('preRef'+i,p.refs[i]&&p.refs[i].name)+'</label>').join('');
   $('preTable').innerHTML=PRE_ROLES.map(([k,l])=>'<label class="field">'+esc(l)+inp('preT_'+k,p.table[k])+'</label>').join('');
@@ -2175,6 +2241,7 @@ $('preDlg').addEventListener('click',e=>{
   if(add){const tb=document.querySelector('#preRosters tbody[data-team="'+add.dataset.preAdd+'"]');tb.insertAdjacentHTML('beforeend',preRow(add.dataset.preAdd,'','','',false));tb.lastElementChild.querySelector('.pr-no').focus();preRefresh();}
   else if(del){del.closest('tr').remove();preRefresh();}
   else if(e.target.closest('[data-act="clkqr"]'))clkOpen();
+  else if(e.target.closest('[data-act="stqr"]'))stOpen();
   else if(e.target.id==='preClockGo'){
     const m=Number(String($('preMinIn').value).replace(',','.'));
     if(!(m>0&&m<=180)){toast('Enter the minutes (1–180)');return;}
@@ -2340,7 +2407,7 @@ function liveCfg(x){
 }
 const liveOn=()=>!SCREEN&&!!(CFG.tk&&CFG.tk.live);
 function liveSave(){try{localStorage.setItem(LIVEKEY,JSON.stringify(Object.assign({},LIVE,{busy:false})));}catch(e){}}
-function liveReset(){LIVE={game:liveOn()?CFG.tk.live.game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false,revoke:!!(LIVE.clk||LIVE.revoke)};liveSave();liveBadge();}
+function liveReset(){LIVE={game:liveOn()?CFG.tk.live.game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false,revoke:!!(LIVE.clk||LIVE.revoke),strev:!!(LIVE.st||LIVE.strev)};liveSave();liveBadge();}
 const EVT={pts:'points',foul:'foul',cfoul:'foul',to:'timeout',per:'period_start',end:'period_end',final:'game_end'};
 function liveOp(e){
   const type=e.k==='pts'&&e.n<0?'correction':EVT[e.k];if(!type)return null;
@@ -2587,8 +2654,225 @@ function clockRole(m){
 }
 $('clkTake').addEventListener('click',clkTake);
 $('clkClose').addEventListener('click',()=>$('clkDlg').close());
-$('clkCopy').addEventListener('click',()=>{const i=$('clkLink');i.select();
-  (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>toast('Link copied')).catch(()=>{try{document.execCommand('copy');toast('Link copied');}catch(e){toast('Copy the link manually');}});});
+function copyLink(i){i.select();
+  (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>toast('Link copied')).catch(()=>{try{document.execCommand('copy');toast('Link copied');}catch(e){toast('Copy the link manually');}});}
+$('clkCopy').addEventListener('click',()=>copyLink($('clkLink')));
+
+/* ---------- Tilastoija (toimitsijaroolit, vaihe 3) ---------- */
+/* Kirjanpitäjä antaa tilastoijalle avaimen (role_token 'stats') linkkinä #role=stats&c=<base64url JSON> (QR-koodi). Linkissä ovat
+   kokoonpanot (numero ja nimi, kuten tällä laitteella), koska tilastoija valitsee pelaajan. Tilastoija ei muuta tämän laitteen
+   tapahtumia, joten tämä laite ei kysy siltä mitään. Poista tilastoija kutsuu revoke_role_token-funktiota (uudelleen, kunnes
+   onnistuu). LIVE.st = {token, link}; LIVE.strev = poisto lähettämättä. */
+let stBusy=false;
+function stOpen(){
+  if(!liveOn())return;
+  if(LIVE.st){stShow();return;}
+  const c=CFG.tk.live,team=t=>({n:nm(t),c:CFG[t].color,p:roster(t).map(p=>pname(t,p)?[p,pname(t,p).slice(0,40)]:[p])});
+  rpc(c,'role_token',{p_game:c.game,p_token:c.token,p_role:'stats'}).then(r=>{
+    if(!r||!/^[0-9a-f]{64}$/.test(r.token))throw new Error('bad');
+    const d={url:c.url,key:c.key,game:c.game,token:r.token,periods:CFG.periods,h:team('home'),a:team('away')};
+    LIVE.st={token:r.token,link:location.href.split('#')[0]+'#role=stats&c='+tkEncode(d)};LIVE.strev=false;
+    liveSave();logE('Statistician code created',true);commit();stShow();
+  }).catch(e=>toast(e.message==='denied'?'The score sheet key is not valid. Open the game again from Turnauskori.':'Could not get the statistician code. Check the network connection.'));
+}
+// QR-koodi: virheenkorjaus M, pitkälle linkille (isot kokoonpanot) L
+function stShow(){
+  const link=LIVE.st.link;let svg='';
+  $('stLink').value=link;
+  for(const lv of ['M','L']){try{const q=qrcode(0,lv);q.addData(link);q.make();svg=q.createSvgTag({cellSize:4,margin:16,scalable:true});break;}catch(e){}}
+  if(svg)$('stQr').innerHTML=svg;else $('stQr').textContent='The QR code could not be shown. Use the link.';
+  if(!$('stDlg').open)$('stDlg').showModal();
+}
+function stDrop(){
+  if(!LIVE.st)return;
+  LIVE.st=null;LIVE.strev=true;liveSave();logE('Statistician removed',true);commit();stRevoke();toast('Statistician removed');
+}
+function stRevoke(){
+  if(!LIVE.strev||stBusy||!liveOn())return;
+  const c=CFG.tk.live;stBusy=true;
+  rpc(c,'revoke_role_token',{p_game:c.game,p_token:c.token,p_role:'stats'}).then(()=>{LIVE.strev=false;})
+    .catch(e=>{if(e.message==='denied')LIVE.strev=false;}).finally(()=>{stBusy=false;liveSave();});
+}
+setInterval(stRevoke,3000);
+$('stDrop').addEventListener('click',()=>{$('stDlg').close();ask('Remove the statistician?','The statistician device can no longer record statistics. Statistics already recorded are kept. A new QR code creates a new key.',[{label:'Remove statistician',primary:true,fn:stDrop}]);});
+$('stClose').addEventListener('click',()=>$('stDlg').close());
+$('stCopy').addEventListener('click',()=>copyLink($('stLink')));
+/* Tilastoijan näkymä (#role=stats). Linkin c = {url, key, game, token (tilastoijan avain), periods, h, a}; h/a = {n nimi, c väri,
+   p [[numero, nimi?]]}. Tilastoija kirjaa vain omia tilastotapahtumiaan (type 'stat', detail {kind, ref?, x?, y?}, ks. README);
+   pisteet ovat kirjanpitäjän. Syöttö (ast) ja heiton paikka (shot) viittaavat kirjanpitäjän koriin (ref = korin tunniste), ja niiden
+   jakso ja kello ovat korin. Muiden jakso ja kello tulevat viimeisimmästä tilasta (live: kirjanpitäjän left_ms tai kellolaitteen
+   clock, käynnissä olevasta vähennetään kulunut aika palvelimen ajassa; hallin kellolla null), kuten kirjanpitäjän tapahtumissa.
+   game_restore 3 s välein, kun sivu näkyy: tila, kirjanpitäjän korit ja omat tapahtumat. Laitteella (bb-stats-<avaimen alku>):
+   ev = omat tapahtumat (add-toiminnot), q = lähettämättömät toiminnot järjestyksessä (uudelleen 3 s välein; client_id tekee
+   lisäyksistä toistettavia), gone = kumotut, joiden poistoa palvelimen tila ei vielä näytä. Kun jono oli tyhjä koko kyselyn ajan,
+   ev täsmätään palvelimeen (muualla poistetut pois) ja poistettuun koriin viittaavat omat lisätiedot poistetaan; palvelimen
+   tuntemattomat tilastot (toinen laite, uudelleenlataus) otetaan aina mukaan. err_permission = tilastoija poistettu käytöstä.
+   Kutsutaan ennen muun sovelluksen alustusta, joten käyttää vain sitä ennen määriteltyjä apufunktioita. */
+function statsRole(m){
+  document.body.classList.add('cdevmode');$('sdev').hidden=false;document.title='Statistician';
+  let d=null;try{d=tkDecode(m);}catch(e){}
+  const c=liveCfg(d),msg=t=>{$('sdMsg').textContent=t;$('sdMsg').hidden=false;$('sdev').classList.add('denied');};
+  if(!c){msg('The statistician link is not valid. Ask the scorer for a new QR code.');$('sdNet').hidden=true;return;}
+  CFG=Object.assign(defCfg(),{periods:d.periods===2?2:4});
+  const h=v=>String(v).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+  const J=v=>v!=null&&/^(00|\d{1,2})$/.test(String(v))?String(v):null;
+  const team=(o,df)=>{
+    o=o&&typeof o==='object'?o:{};const p={};
+    (Array.isArray(o.p)?o.p:[]).slice(0,30).forEach(x=>{const j=Array.isArray(x)&&J(x[0]);if(j)p[j]=typeof x[1]==='string'?x[1].slice(0,40):'';});
+    return {n:String(o.n||'').slice(0,40)||df,c:/^#[0-9a-f]{6}$/i.test(o.c||'')?o.c:'#5c6b80',p};
+  };
+  const T={home:team(d.h,'Home'),away:team(d.a,'Away')};
+  const KIND={miss2:'Missed 2pt',miss3:'Missed 3pt',ft_miss:'Missed free throw',oreb:'Offensive rebound',dreb:'Defensive rebound',ast:'Assist',stl:'Steal',blk:'Block',tov:'Turnover',shot:'Shot location'};
+  $('sdTitle').textContent=T.home.n+' – '+T.away.n;
+  const KS='bb-stats-'+c.token.slice(0,16);
+  let ST=null;try{ST=JSON.parse(localStorage.getItem(KS)||'null');}catch(e){}
+  if(!ST||!Array.isArray(ST.ev)||!Array.isArray(ST.q)||!Array.isArray(ST.gone))ST={ev:[],q:[],gone:[]};
+  let side='home',pl=null,live=null,off=0,okAt=0,err=false,denied=false,busy=false,pbusy=false,retryAt=0,sentN=0,
+    bk=[],score={home:0,away:0},seen={home:{},away:{}},dlg=null;
+  const html={};
+  const put=(id,s)=>{if(html[id]!==s){html[id]=s;$(id).innerHTML=s;}};
+  const store=()=>{try{localStorage.setItem(KS,JSON.stringify(ST));}catch(e){}};
+  const pn=(s,j)=>j?'#'+j+(T[s].p[j]?' '+T[s].p[j]:''):'Team';
+  const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const when=e=>periodName(e.period)+(e.clock==null?'':' '+mmss(e.clock));
+  const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+  const find=(kind,ref)=>ST.ev.find(e=>e.detail.kind===kind&&e.detail.ref===ref);
+  function cur(){
+    const L=live&&typeof live==='object'?live:{},p=Math.round(+L.period),period=p>=1&&p<=99?p:1;
+    const k=L.left_ms!=null?L:L.clock&&typeof L.clock==='object'&&L.clock.left_ms!=null?L.clock:null;
+    if(!k||!isFinite(+k.left_ms))return {period,clock:null};
+    const left=+k.left_ms-(k.running&&isFinite(+k.at)?Math.max(0,now()-off-k.at):0);
+    return {period,clock:Math.max(0,Math.round(left/1000))};
+  }
+  function mk(s,j,kind,ex,at){
+    const o={op:'add',id:'st-'+rid(),type:'stat',side:s,period:at.period,clock:at.clock,detail:Object.assign({kind},ex||{})};
+    if(j)o.jersey=j;return o;
+  }
+  function add(o){ST.ev.push(o);ST.q.push(o);}
+  function drop(e){ST.ev=ST.ev.filter(x=>x!==e);ST.gone.push(e.id);ST.q.push({op:'del',id:e.id});}
+  function changed(){store();send();draw();if(dlg)drawDlg();}
+  function record(s,j,kind,at,xy){add(mk(s,j,kind,xy,at));pl=null;changed();toast(KIND[kind]+': '+pn(s,j));}
+  // Korin syöttäjä (ast, j = syöttäjä) tai heiton paikka (shot, xy); aiempi oma tieto korvataan, tyhjä poistaa
+  function setDetail(b,kind,j,xy){
+    ST.ev.filter(e=>e.detail.kind===kind&&e.detail.ref===b.id).forEach(drop);
+    if(kind==='ast'?j:xy)add(mk(b.side,kind==='ast'?j:b.jersey,kind,Object.assign({ref:b.id},xy),{period:b.period,clock:b.clock}));
+    changed();
+  }
+  function undo(){const e=ST.ev[ST.ev.length-1];if(!e)return;drop(e);changed();toast('Undone: '+KIND[e.detail.kind]+', '+pn(e.side,e.jersey));}
+  function stop(){denied=true;ST.q=[];try{localStorage.removeItem(KS);}catch(e){}if(dlg)$('sdDlg').close();msg('The scorer has removed the statistician. This device no longer records statistics.');draw();}
+  function send(){
+    if(denied||busy||!ST.q.length||now()<retryAt)return;
+    const ops=ST.q.slice(0,100);busy=true;
+    rpc(c,'record_game_events',{p_game:c.game,p_token:c.token,p_ops:ops})
+      .then(()=>{ST.q.splice(0,ops.length);sentN++;okAt=now();err=false;store();})
+      .catch(e=>{if(e.message==='denied')stop();else{err=true;retryAt=now()+3000;}})
+      .finally(()=>{busy=false;draw();if(ST.q.length&&!err)send();});
+  }
+  function poll(){
+    if(denied||pbusy||document.visibilityState==='hidden')return;
+    const t0=now(),n0=sentN,idle=!busy&&!ST.q.length;pbusy=true;
+    rpc(c,'game_restore',{p_game:c.game,p_token:c.token}).then(r=>{
+      if(!r||!Array.isArray(r.events))throw new Error('bad');
+      const t1=now();okAt=t1;err=false;live=r.live;
+      if(isFinite(+r.now_ms))off=(t0+t1)/2-r.now_ms;
+      const pts=[],stats=[];score={home:0,away:0};seen={home:{},away:{}};
+      r.events.forEach(x=>{
+        if(!x||(x.side!=='home'&&x.side!=='away'))return;
+        const j=J(x.jersey);if(j)seen[x.side][j]=1;
+        if(x.type==='points'||x.type==='correction')score[x.side]=Math.max(0,score[x.side]+(Math.round(+x.points)||0));
+        if(typeof x.id!=='string'||!x.id)return;
+        if(x.type==='points')pts.push(x);
+        else if(x.type==='stat'&&x.detail&&typeof x.detail==='object'&&KIND[x.detail.kind])stats.push(x);
+      });
+      bk=pts.filter(x=>+x.points>=2).slice(-8).reverse().map(x=>({id:x.id,side:x.side,points:Math.round(+x.points),jersey:J(x.jersey),
+        period:Math.max(1,Math.round(+x.period)||1),clock:x.clock==null||!isFinite(+x.clock)?null:Math.max(0,Math.round(+x.clock))}));
+      const have=new Set(ST.ev.map(e=>e.id).concat(ST.gone));
+      const adopt=stats.filter(x=>!have.has(x.id)).map(x=>{
+        const o={op:'add',id:x.id,type:'stat',side:x.side,period:x.period,clock:x.clock,detail:x.detail},j=J(x.jersey);if(j)o.jersey=j;return o;});
+      ST.ev=adopt.concat(ST.ev);
+      if(idle&&!busy&&!ST.q.length&&sentN===n0){
+        const on=new Set(stats.map(x=>x.id)),ids=new Set(pts.map(x=>x.id));
+        ST.ev=ST.ev.filter(e=>on.has(e.id));ST.gone=[];
+        ST.ev.filter(e=>(e.detail.kind==='ast'||e.detail.kind==='shot')&&!ids.has(e.detail.ref)).forEach(drop);
+      }
+      store();send();
+    }).catch(e=>{if(e.message==='denied')stop();else err=true;}).finally(()=>{pbusy=false;draw();});
+  }
+  function net(){
+    const b=$('sdNet'),n=ST.q.length,ok=!err&&now()-okAt<10000;
+    b.className='clk-st'+(denied||err?' err':ok&&!n?' ok':'');
+    b.textContent=denied?'Not in use':err?'No connection'+(n?' – '+n+' queued':''):n?n+' queued':ok?'Connected':'Connecting…';
+  }
+  function drawNow(){
+    net();
+    const at=cur();
+    put('sdNow','<b>'+h(T.home.n)+' '+score.home+' – '+score.away+' '+h(T.away.n)+'</b><span>'+h(periodName(at.period)+(at.clock==null?'':' · '+mmss(at.clock)))+'</span>');
+  }
+  const nums=s=>Object.keys(Object.assign({},T[s].p,seen[s])).sort((a,b)=>a-b||b.length-a.length);
+  const chips=(s,sel,act,skip)=>nums(s).filter(j=>j!==skip).map(j=>'<button class="btn'+(j===sel?' on':'')+'" data-sd="'+act+'" data-j="'+j+'"><b>#'+j+'</b><span>'+h(T[s].p[j]||'')+'</span></button>').join('');
+  const dot=s=>'<span class="sd-dot" style="background:'+T[s].c+'"></span>';
+  function draw(){
+    drawNow();
+    put('sdTeams',['home','away'].map(s=>'<button class="btn'+(s===side?' on':'')+'" data-sd="side" data-s="'+s+'" style="--c:'+T[s].c+'">'+h(T[s].n)+'</button>').join(''));
+    put('sdPlayers',chips(side,pl,'pl')+'<button class="btn wide'+(pl===''?' on':'')+'" data-sd="pl" data-j=""><b>Team</b><span></span></button>');
+    document.querySelectorAll('#sdActs .btn').forEach(b=>{b.disabled=pl===null;});
+    $('sdUndo').disabled=!ST.ev.length||denied;
+    put('sdBaskets',bk.length?bk.map((b,i)=>{
+      const a=find('ast',b.id),s=find('shot',b.id);
+      return '<button class="sd-row" data-sd="bk" data-i="'+i+'">'+dot(b.side)+'<span class="sd-main">'+h(pn(b.side,b.jersey))+' · '+b.points+' p<small>'+h(T[b.side].n+' · '+when(b))+'</small></span><span class="sd-tags">'+
+        (a?'<i>Assist #'+h(a.jersey)+'</i>':'')+(s?'<i>Location</i>':'')+'</span></button>';
+    }).join(''):'<p class="hint">No baskets yet.</p>');
+    const wait=new Set(ST.q.map(o=>o.id));
+    put('sdLog',ST.ev.length?ST.ev.slice(-8).reverse().map(e=>'<div class="sd-row">'+dot(e.side)+'<span class="sd-main">'+h(KIND[e.detail.kind]+' · '+pn(e.side,e.jersey))+
+      '<small>'+h(T[e.side].n+' · '+when(e))+'</small></span>'+(wait.has(e.id)?'<i class="wait">…</i>':'')+'</div>').join(''):'<p class="hint">No entries yet.</p>');
+  }
+  const court=xy=>'<svg class="sd-court" viewBox="0 0 150 140" data-sd="court" role="img" aria-label="Court diagram: tap the shot location"><g fill="none" stroke="#7a5a2a" stroke-width=".8">'+
+    '<rect x=".5" y=".5" width="149" height="139"/><rect x="50.5" y=".5" width="49" height="57.5"/><circle cx="75" cy="58" r="18"/><path d="M9 0V29.9A67.5 67.5 0 0 0 141 29.9V0"/>'+
+    '<path d="M62.5 15.75A12.5 12.5 0 0 0 87.5 15.75"/><path d="M66 12H84"/><circle cx="75" cy="15.75" r="2.25"/><path d="M57 140A18 18 0 0 1 93 140"/></g>'+
+    (xy?'<circle cx="'+(xy.x*150).toFixed(1)+'" cy="'+(xy.y*140).toFixed(1)+'" r="4" fill="#C8322A" stroke="#fff" stroke-width="1"/>':'')+'</svg><p class="hint" style="margin:0">Tap where the shot was taken. The basket is at the top; left and right as seen from the centre line facing the basket.</p>';
+  function drawDlg(){
+    const miss=dlg.mode==='miss';
+    $('sdCancel').hidden=$('sdSkip').hidden=!miss;$('sdDone').hidden=miss;
+    if(miss){$('sdDlgBody').innerHTML='<h2>Shot location</h2><p class="hint" style="margin:0 0 6px">'+h(KIND[dlg.kind]+' · '+pn(dlg.side,dlg.j)+' · '+T[dlg.side].n)+'</p>'+court(null);return;}
+    const b=dlg.b,a=find('ast',b.id),s=find('shot',b.id);
+    $('sdDlgBody').innerHTML='<h2>Basket: '+h(pn(b.side,b.jersey))+' · '+b.points+' p</h2><p class="hint" style="margin:0">'+h(T[b.side].n+' · '+when(b))+'</p>'+
+      '<h3>Assist by</h3><div class="sd-grid">'+chips(b.side,a&&a.jersey,'ast',b.jersey)+'<button class="btn wide'+(a?'':' on')+'" data-sd="ast" data-j=""><b>No assist</b><span></span></button></div>'+
+      '<h3>Shot location</h3>'+court(s&&s.detail.x!=null?s.detail:null)+(s?'<button class="btn" data-sd="noloc" style="width:100%;margin-top:8px">Remove location</button>':'');
+  }
+  function openDlg(o){dlg=o;drawDlg();if(!$('sdDlg').open)$('sdDlg').showModal();}
+  function act(el,ev){
+    if(denied)return;
+    const a=el.dataset.sd;
+    if(a==='side'){side=el.dataset.s;pl=null;}
+    else if(a==='pl')pl=pl===el.dataset.j?null:el.dataset.j;
+    else if(a==='act'&&pl!==null){
+      const k=el.dataset.k;
+      if(k==='miss2'||k==='miss3'){openDlg({mode:'miss',kind:k,side,j:pl,at:cur()});return;}
+      record(side,pl,k,cur());return;
+    }
+    else if(a==='undo'){undo();return;}
+    else if(a==='bk'){const b=bk[+el.dataset.i];if(b)openDlg({mode:'bk',b});return;}
+    else if(a==='close'){$('sdDlg').close();return;}
+    else if(!dlg)return;
+    else if(a==='ast'){setDetail(dlg.b,'ast',el.dataset.j||null);return;}
+    else if(a==='noloc'){setDetail(dlg.b,'shot',null,null);return;}
+    else if(a==='skip'||a==='court'){
+      let xy=null;
+      if(a==='court'){const r=el.getBoundingClientRect(),q=v=>Math.round(Math.max(0,Math.min(1,v))*1000)/1000;xy={x:q((ev.clientX-r.left)/r.width),y:q((ev.clientY-r.top)/r.height)};}
+      if(dlg.mode==='miss'){const o=dlg;$('sdDlg').close();record(o.side,o.j,o.kind,o.at,xy);}
+      else if(xy)setDetail(dlg.b,'shot',null,xy);
+      return;
+    }
+    draw();
+  }
+  $('sdev').addEventListener('click',e=>{const b=e.target.closest('[data-sd]');if(b){if(e.detail>0&&b.blur)b.blur();act(b,e);}});
+  $('sdDlg').addEventListener('close',()=>{if(!$('sdDlg').open)dlg=null;});
+  const wake=()=>{try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}};
+  wake();document.addEventListener('visibilitychange',()=>{wake();poll();});
+  window.addEventListener('online',()=>{retryAt=0;send();poll();});
+  setInterval(drawNow,1000);setInterval(send,1000);setInterval(poll,3000);
+  draw();poll();send();
+}
 
 /* ---------- Stream overlay (Firebase) ---------- */
 var strLogoSig='';
