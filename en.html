@@ -846,8 +846,9 @@ body.cdevmode .wrap{display:none}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.25.0';
+const APP_VERSION='1.25.1';
 const CHANGELOG=[
+  {v:'1.25.1',d:'2026-12-05',i:['Continuing a saved Turnauskori game: the new score sheet key from the link is used (previously the stored key stayed in use and the header said "key not valid")']},
   {v:'1.25.0',d:'2026-12-05',i:['Game restore from Turnauskori: when a Turnauskori game is opened on a device that has no saved copy of it (e.g. device changed, battery died or New game was pressed), the scoreboard offers to restore the game from the events recorded in Turnauskori: score, fouls, timeouts, period, score sheet and game clock (stopped); recorded events are not sent again','Start over deletes the events already recorded in Turnauskori, so points are not doubled','Restore game from Turnauskori button under clock and period correction','New game explains that the Turnauskori game stays in progress and can be restored']},
  {v:'1.24.0',d:'2026-12-05',i:['Player names from a file: Import names from file reads a text or CSV file (e.g. saved from Excel); number and name columns are detected, header rows skipped']},
  {v:'1.23.0',d:'2026-12-04',i:['Clock device (table official roles): in a Turnauskori game the game and shot clocks can be handed to a separate device (phone or tablet) with a QR code or link; Clock device (QR) button in game preparation and under Clock and period corrections','Clock view: large Start/Stop (also Space), shot clock 24 / 14 / hold, game clock adjustment and reset to period start; buzzer when time runs out; connection status is shown and changes are resent after an outage','The scorer device shows the clock device time (also in the display window), and event game times come from it; a period change resets the clock device to the start of the new period','Take the clock back to this device returns the clock to the scorer at the last known time; the clock device shows that the clock has been taken back']},
@@ -2227,6 +2228,9 @@ function useSlot(id){
   try{const o=JSON.parse(localStorage.getItem(LIVEKEY)||'null');if(o&&typeof o==='object')LIVE=Object.assign(LIVE,o,{busy:false});}catch(e){}
 }
 function savedGame(id){try{const d=JSON.parse(localStorage.getItem(BASEKEY+'-'+id)||'null');return d&&d.S&&(d.S.started||d.S.phase==='game')&&!d.S.over?d:null;}catch(e){return null;}}
+// Jatkettaessa tallennettua: linkin uusi pöytäkirja-avain korvaa tallennetun (Turnauskori luo uuden avaimen joka avauksella,
+// joten tallennettu avain ei enää kelpaa). Jo lähetetyt tapahtumat pysyvät kuitattuina, ja jono lähtee uudella avaimella.
+function tkRelink(d){const c=liveCfg(d.live);if(!c||!CFG.tk)return;CFG.tk.live=c;LIVE.denied=false;LIVE.err=false;save();liveSave();liveBadge();}
 function tkStart(){
   const m=/^#tk=([A-Za-z0-9_-]+)$/.exec(location.hash);
   if(!m||SCREEN)return;
@@ -2237,7 +2241,7 @@ function tkStart(){
   const gid=String(d.game&&d.game.id||''),prev=savedGame(gid);
   if(prev){
     ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+'This device has an unfinished saved game for this match. Continue it?',
-      [{label:'Start over',fn:()=>tkFresh(d,n=>{tkApply(d);if(n)setTimeout(()=>toast(n),2300);})},{label:'Continue saved game',primary:true,fn:()=>{useSlot(gid);renderAll();liveSync();toast('Saved game continues');}}]);
+      [{label:'Start over',fn:()=>tkFresh(d,n=>{tkApply(d);if(n)setTimeout(()=>toast(n),2300);})},{label:'Continue saved game',primary:true,fn:()=>{useSlot(gid);tkRelink(d);renderAll();liveSync();toast('Saved game continues');}}]);
     return;
   }
   tkFresh(d,n=>ask("Turnauskori game",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+n+(S.started&&!S.over&&SLOT===gid?"The game in progress will be reset. ":'')+"Teams, players, game times, rules (timeouts, foul limits, shot clock, game clock: scoreboard or hall clock), referees and table officials are set from the game details.",[{label:"Start new game",primary:true,fn:()=>tkApply(d)}]));
