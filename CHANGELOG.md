@@ -2,6 +2,12 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.27.0 – 2026-12-06
+- Tilastoija nopeammaksi: molempien joukkueiden pelaajat näkyvät yhtä aikaa (koti | vieras), ja kirjaus on pelaaja → tapahtuma tai tapahtuma → pelaaja; joukkueen valinta poistui
+- Uusi kori: kirjanpitäjän uusi 2 tai 3 pisteen kori näkyy tilastoijalle ylimpänä korttina; napautus kenttäkuvaan merkitsee heiton paikan, sen jälkeen valitaan syöttäjä (tai Ei syöttäjää), ja kortti siirtyy seuraavaan koriin; Ohita ja käsittelemättömien määrä
+- Kortti ei estä muuta kirjausta; käsitellyt ja ohitetut korit ovat muokattavissa Korit-listassa
+- Palvelinrajapinta ennallaan (ei uusia migraatioita)
+
 ## 1.26.0 – 2026-12-05
 - Tilastoija (toimitsijaroolit, vaihe 3): Turnauskorin ottelussa tilastoinnin voi antaa erilliselle laitteelle QR-koodilla tai linkillä; painike Tilastoija (QR) kohdassa Kellon ja jakson korjaus ja ottelun valmistelussa, Poista tilastoija lopettaa sen
 - Tilastoijan näkymä (`#role=stats`): joukkue, pelaaja ja tapahtuma (ohi 2p ja 3p valinnaisesti paikan kanssa, vapaaheitto ohi, hyökkäys- ja puolustuslevypallo, riisto, blokki, menetys); kumoa viimeisin; yhteyden tila ja jono, kirjaukset lähtevät uudelleen katkon jälkeen ja palautuvat uudelleenlatauksessa

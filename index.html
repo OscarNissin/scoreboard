@@ -450,11 +450,9 @@ body.cdevmode .wrap{display:none}
 .sd-now{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--board);color:var(--led-white);font:600 1.15rem/1.2 "Saira Condensed","Arial Narrow",sans-serif}
 .sd-now span{color:var(--led)}
 .sd-ctl .sub{margin:12px 0 6px}
-#sdTeams .btn{border-left:6px solid var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
 .cdev .sd-grid .btn{min-height:50px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:1.1rem;min-width:0}
 .sd-grid .btn span{font-size:.68rem;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdev #sdActs .btn{min-height:48px;font-size:1rem}
 .cdev .sd-grid .btn.wide{grid-column:span 2;font-size:1rem}
 #sdDlg .dlg-foot .right{margin-left:auto}
 .sd-list{display:flex;flex-direction:column;gap:6px}
@@ -469,6 +467,23 @@ button.sd-row{cursor:pointer}
 .sd-court{display:block;width:100%;max-width:340px;margin:6px auto;background:#EBD5AA;border-radius:6px;cursor:crosshair;touch-action:manipulation}
 .cdev.denied .sd-ctl{opacity:.4;pointer-events:none}
 #sdDlg h3{margin:14px 0 6px}
+.sd-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sd-col{min-width:0}
+.sd-colh{border-left:5px solid var(--c);padding:1px 6px;margin-bottom:4px;font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cdev .sd-g4 .btn{min-height:42px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.1rem;line-height:1.05;min-width:0}
+.sd-g4 .btn span{font-size:.6rem;font-weight:400;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdev .sd-g4 .btn.wide{grid-column:span 4;min-height:30px;font-size:.85rem}
+.sd-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.cdev .sd-acts .btn{min-height:50px;padding:4px 3px;font-size:.85rem;line-height:1.1;hyphens:manual}
+.sd-card{border:2px solid var(--c);border-radius:12px;padding:8px;margin-bottom:8px;background:color-mix(in srgb,var(--c) 10%,var(--surface));display:flex;flex-direction:column;gap:6px}
+.sd-card-h{display:flex;align-items:center;gap:8px;font-weight:700}
+.sd-card-h small{margin-left:auto;font-weight:500;color:var(--muted);font-size:.75rem;white-space:nowrap}
+.sd-card-b{display:flex;gap:8px;align-items:flex-start}
+.sd-card-b .sd-court{flex:none;width:58%;max-width:230px;margin:0}
+.sd-card-s{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cdev .sd-card .btn{min-height:42px;font-size:.95rem}
+.cdev .sd-card .sd-grid .btn{font-size:1.05rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -606,23 +621,19 @@ button.sd-row{cursor:pointer}
   <p class="cd-msg" id="sdMsg" role="alert" hidden></p>
   <div class="sd-now" id="sdNow" aria-live="off"></div>
   <div class="sd-ctl">
-    <div class="row r2" id="sdTeams"></div>
-    <p class="sub">Pelaaja</p>
-    <div class="sd-grid" id="sdPlayers"></div>
-    <p class="sub">Tapahtuma</p>
-    <div class="row r2" id="sdActs">
-      <button class="btn" data-sd="act" data-k="miss2">Ohi 2p</button><button class="btn" data-sd="act" data-k="miss3">Ohi 3p</button>
-      <button class="btn" data-sd="act" data-k="ft_miss">Vapaaheitto ohi</button><button class="btn" data-sd="act" data-k="tov">Menetys</button>
-      <button class="btn" data-sd="act" data-k="oreb">Hyökkäyslevypallo</button><button class="btn" data-sd="act" data-k="dreb">Puolustuslevypallo</button>
-      <button class="btn" data-sd="act" data-k="stl">Riisto</button><button class="btn" data-sd="act" data-k="blk">Blokki</button>
+    <div id="sdCard"></div>
+    <div class="sd-cols" id="sdPlayers" aria-label="Pelaaja ja tapahtuma"></div>
+    <div class="sd-acts" id="sdActs">
+      <button class="btn" data-sd="act" data-k="miss2">Ohi 2p</button><button class="btn" data-sd="act" data-k="miss3">Ohi 3p</button><button class="btn" data-sd="act" data-k="ft_miss">Vapaa&shy;heitto ohi</button><button class="btn" data-sd="act" data-k="tov">Menetys</button>
+      <button class="btn" data-sd="act" data-k="oreb">Hyökkäys&shy;levypallo</button><button class="btn" data-sd="act" data-k="dreb">Puolustus&shy;levypallo</button><button class="btn" data-sd="act" data-k="stl">Riisto</button><button class="btn" data-sd="act" data-k="blk">Blokki</button>
     </div>
     <button class="btn ghost" data-sd="undo" id="sdUndo" style="width:100%;margin-top:8px">Kumoa viimeisin</button>
-    <p class="sub">Korit (kirjanpitäjä) – lisää syöttäjä ja heiton paikka</p>
+    <p class="sub">Korit (kirjanpitäjä) – muokkaa syöttäjää ja heiton paikkaa</p>
     <div class="sd-list" id="sdBaskets"></div>
     <p class="sub">Omat kirjaukset</p>
     <div class="sd-list" id="sdLog"></div>
   </div>
-  <p class="hint">Pisteet kirjaa kirjanpitäjä. Valitse joukkue, pelaaja ja tapahtuma; ohiheitolle voi merkitä paikan kenttäkuvaan. Kirjaukset tallentuvat laitteelle ja lähtevät Turnauskoriin, kun yhteys toimii.</p>
+  <p class="hint">Pisteet kirjaa kirjanpitäjä. Napauta pelaaja ja sitten tapahtuma (tai tapahtuma ja sitten pelaaja); ohiheitolle voi merkitä paikan kenttäkuvaan. Uusi kori näkyy ylhäällä: napauta heiton paikka ja valitse syöttäjä. Kirjaukset tallentuvat laitteelle ja lähtevät Turnauskoriin, kun yhteys toimii.</p>
   <dialog id="sdDlg"><div class="dlg-body" id="sdDlgBody"></div><div class="dlg-foot"><button class="btn" data-sd="close" id="sdCancel">Peruuta</button><div class="right"><button class="btn" data-sd="skip" id="sdSkip">Ohita paikka</button><button class="btn primary" data-sd="close" id="sdDone">Valmis</button></div></div></dialog>
 </main>
 
@@ -909,9 +920,10 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.26.0';
+const APP_VERSION='1.27.0';
 const CHANGELOG=[
-  {v:'1.26.0',d:'2026-12-05',i:['Tilastoija (toimitsijaroolit): Turnauskorin ottelussa tilastoinnin voi antaa erilliselle laitteelle QR-koodilla tai linkillä; painike Tilastoija (QR) kohdassa Kellon ja jakson korjaus ja ottelun valmistelussa, Poista tilastoija lopettaa sen','Tilastoijan näkymä (#role=stats): joukkue, pelaaja ja tapahtuma (ohi 2p ja 3p valinnaisesti paikan kanssa, vapaaheitto ohi, hyökkäys- ja puolustuslevypallo, riisto, blokki, menetys); kumoa viimeisin; yhteyden tila ja jono, kirjaukset lähtevät uudelleen katkon jälkeen ja palautuvat uudelleenlatauksessa','Korien lisätiedot: tilastoija lisää kirjanpitäjän koreihin syöttäjän ja heiton paikan; pisteet tulevat vain kirjanpitäjältä']},
+  {v:'1.27.0',d:'2026-12-06',i:['Tilastoija nopeammaksi: molempien joukkueiden pelaajat näkyvät yhtä aikaa (koti | vieras), ja kirjaus on pelaaja → tapahtuma tai tapahtuma → pelaaja; joukkueen valinta poistui','Uusi kori: kirjanpitäjän uusi 2 tai 3 pisteen kori näkyy tilastoijalle ylimpänä korttina; napautus kenttäkuvaan merkitsee heiton paikan, sen jälkeen valitaan syöttäjä (tai Ei syöttäjää), ja kortti siirtyy seuraavaan koriin; Ohita ja käsittelemättömien määrä','Kortti ei estä muuta kirjausta; käsitellyt ja ohitetut korit ovat muokattavissa Korit-listassa']},
+ {v:'1.26.0',d:'2026-12-05',i:['Tilastoija (toimitsijaroolit): Turnauskorin ottelussa tilastoinnin voi antaa erilliselle laitteelle QR-koodilla tai linkillä; painike Tilastoija (QR) kohdassa Kellon ja jakson korjaus ja ottelun valmistelussa, Poista tilastoija lopettaa sen','Tilastoijan näkymä (#role=stats): joukkue, pelaaja ja tapahtuma (ohi 2p ja 3p valinnaisesti paikan kanssa, vapaaheitto ohi, hyökkäys- ja puolustuslevypallo, riisto, blokki, menetys); kumoa viimeisin; yhteyden tila ja jono, kirjaukset lähtevät uudelleen katkon jälkeen ja palautuvat uudelleenlatauksessa','Korien lisätiedot: tilastoija lisää kirjanpitäjän koreihin syöttäjän ja heiton paikan; pisteet tulevat vain kirjanpitäjältä']},
   {v:'1.25.1',d:'2026-12-05',i:['Turnauskorin ottelun jatkaminen tallennetusta: linkin uusi pöytäkirja-avain otetaan käyttöön (aiemmin tallennettu avain jäi käyttöön, ja ylälaidassa luki "avain ei kelpaa")']},
   {v:'1.25.0',d:'2026-12-05',i:['Ottelun palautus Turnauskorista: kun Turnauskorin ottelu avataan laitteella, jolla sitä ei ole tallennettuna (esim. laite vaihtui, akku loppui tai Uusi peli painettiin), tulostaulu tarjoaa ottelun palauttamista Turnauskoriin kirjatuista tapahtumista: pisteet, virheet, aikalisät, jakso, pöytäkirja ja pelikello (pysäytettynä); kirjattuja tapahtumia ei lähetetä uudelleen','Aloita alusta poistaa Turnauskoriin jo kirjatut tapahtumat, joten pisteet eivät tuplaannu','Palauta ottelu Turnauskorista -painike kohdassa Kellon ja jakson korjaus','Uusi peli kertoo, että Turnauskorin ottelu jää kesken ja sen voi palauttaa']},
  {v:'1.24.0',d:'2026-12-05',i:['Pelaajien nimet tiedostosta: Tuo nimet tiedostosta -painike lukee teksti- tai CSV-tiedoston (esim. Excelistä tallennettu); numero- ja nimisarakkeet tunnistetaan, otsikkorivit ohitetaan']},
@@ -2707,6 +2719,9 @@ $('stCopy').addEventListener('click',()=>copyLink($('stLink')));
    lisäyksistä toistettavia), gone = kumotut, joiden poistoa palvelimen tila ei vielä näytä. Kun jono oli tyhjä koko kyselyn ajan,
    ev täsmätään palvelimeen (muualla poistetut pois) ja poistettuun koriin viittaavat omat lisätiedot poistetaan; palvelimen
    tuntemattomat tilastot (toinen laite, uudelleenlataus) otetaan aina mukaan. err_permission = tilastoija poistettu käytöstä.
+   Pelaajat valitaan molemmista joukkueista samasta näkymästä: pelaaja → tapahtuma tai tapahtuma → pelaaja (pact). Uusi kori -kortti
+   (card = {id, step: 'loc' | 'ast'}) näyttää vanhimman käsittelemättömän 2 tai 3 pisteen korin: paikka kenttäkuvaan, sitten syöttäjä;
+   ST.done = käsitellyt tai ohitetut korit (ensimmäisellä kyselyllä kaikki jo olemassa olevat, joten uusi laite ei saa vanhoja jonoon).
    Kutsutaan ennen muun sovelluksen alustusta, joten käyttää vain sitä ennen määriteltyjä apufunktioita. */
 function statsRole(m){
   document.body.classList.add('cdevmode');$('sdev').hidden=false;document.title='Tilastoija';
@@ -2727,8 +2742,8 @@ function statsRole(m){
   const KS='bb-stats-'+c.token.slice(0,16);
   let ST=null;try{ST=JSON.parse(localStorage.getItem(KS)||'null');}catch(e){}
   if(!ST||!Array.isArray(ST.ev)||!Array.isArray(ST.q)||!Array.isArray(ST.gone))ST={ev:[],q:[],gone:[]};
-  let side='home',pl=null,live=null,off=0,okAt=0,err=false,denied=false,busy=false,pbusy=false,retryAt=0,sentN=0,
-    bk=[],score={home:0,away:0},seen={home:{},away:{}},dlg=null;
+  let sel=null,pact=null,card=null,live=null,off=0,okAt=0,err=false,denied=false,busy=false,pbusy=false,retryAt=0,sentN=0,
+    bq=[],score={home:0,away:0},seen={home:{},away:{}},dlg=null;
   const html={};
   const put=(id,s)=>{if(html[id]!==s){html[id]=s;$(id).innerHTML=s;}};
   const store=()=>{try{localStorage.setItem(KS,JSON.stringify(ST));}catch(e){}};
@@ -2737,6 +2752,8 @@ function statsRole(m){
   const when=e=>periodName(e.period)+(e.clock==null?'':' '+mmss(e.clock));
   const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
   const find=(kind,ref)=>ST.ev.find(e=>e.detail.kind===kind&&e.detail.ref===ref);
+  const isDone=b=>ST.done.includes(b.id)||!!find('ast',b.id)||!!find('shot',b.id);
+  const bkList=()=>bq.slice(-8).reverse();
   function cur(){
     const L=live&&typeof live==='object'?live:{},p=Math.round(+L.period),period=p>=1&&p<=99?p:1;
     const k=L.left_ms!=null?L:L.clock&&typeof L.clock==='object'&&L.clock.left_ms!=null?L.clock:null;
@@ -2751,7 +2768,13 @@ function statsRole(m){
   function add(o){ST.ev.push(o);ST.q.push(o);}
   function drop(e){ST.ev=ST.ev.filter(x=>x!==e);ST.gone.push(e.id);ST.q.push({op:'del',id:e.id});}
   function changed(){store();send();draw();if(dlg)drawDlg();}
-  function record(s,j,kind,at,xy){add(mk(s,j,kind,xy,at));pl=null;changed();toast(KIND[kind]+': '+pn(s,j));}
+  function record(s,j,kind,at,xy){add(mk(s,j,kind,xy,at));changed();toast(KIND[kind]+': '+pn(s,j));}
+  // Pelaaja ja tapahtuma valittu (kumpi tahansa ensin); ohiheitolle paikka kenttäkuvaan
+  function choose(s,j,k){
+    sel=null;pact=null;
+    if(k==='miss2'||k==='miss3'){openDlg({mode:'miss',kind:k,side:s,j,at:cur()});draw();return;}
+    record(s,j,k,cur());
+  }
   // Korin syöttäjä (ast, j = syöttäjä) tai heiton paikka (shot, xy); aiempi oma tieto korvataan, tyhjä poistaa
   function setDetail(b,kind,j,xy){
     ST.ev.filter(e=>e.detail.kind===kind&&e.detail.ref===b.id).forEach(drop);
@@ -2784,8 +2807,10 @@ function statsRole(m){
         if(x.type==='points')pts.push(x);
         else if(x.type==='stat'&&x.detail&&typeof x.detail==='object'&&KIND[x.detail.kind])stats.push(x);
       });
-      bk=pts.filter(x=>+x.points>=2).slice(-8).reverse().map(x=>({id:x.id,side:x.side,points:Math.round(+x.points),jersey:J(x.jersey),
+      bq=pts.filter(x=>+x.points>=2).map(x=>({id:x.id,side:x.side,points:Math.round(+x.points),jersey:J(x.jersey),
         period:Math.max(1,Math.round(+x.period)||1),clock:x.clock==null||!isFinite(+x.clock)?null:Math.max(0,Math.round(+x.clock))}));
+      const bids=new Set(bq.map(b=>b.id));
+      ST.done=Array.isArray(ST.done)?ST.done.filter(id=>bids.has(id)):[...bids];
       const have=new Set(ST.ev.map(e=>e.id).concat(ST.gone));
       const adopt=stats.filter(x=>!have.has(x.id)).map(x=>{
         const o={op:'add',id:x.id,type:'stat',side:x.side,period:x.period,clock:x.clock,detail:x.detail},j=J(x.jersey);if(j)o.jersey=j;return o;});
@@ -2811,12 +2836,31 @@ function statsRole(m){
   const nums=s=>Object.keys(Object.assign({},T[s].p,seen[s])).sort((a,b)=>a-b||b.length-a.length);
   const chips=(s,sel,act,skip)=>nums(s).filter(j=>j!==skip).map(j=>'<button class="btn'+(j===sel?' on':'')+'" data-sd="'+act+'" data-j="'+j+'"><b>#'+j+'</b><span>'+h(T[s].p[j]||'')+'</span></button>').join('');
   const dot=s=>'<span class="sd-dot" style="background:'+T[s].c+'"></span>';
+  // Pelaajapainike: numero isona ja etunimi, jos tiedossa; tyhjä numero = joukkue
+  const pbtn=(s,j)=>'<button class="btn'+(j?'':' wide')+(sel&&sel.s===s&&sel.j===j?' on':'')+'" data-sd="pl" data-s="'+s+'" data-j="'+j+'">'+
+    (j?'<b>'+j+'</b><span>'+h((T[s].p[j]||'').split(' ')[0])+'</span>':'Joukkue')+'</button>';
+  // Uusi kori -kortti: nykyinen tai vanhin käsittelemätön kori; vaihe loc (paikka) → ast (syöttäjä)
+  function cardHtml(){
+    if(!Array.isArray(ST.done))return '';
+    let b=card&&bq.find(x=>x.id===card.id);
+    if(!b){b=bq.find(x=>!isDone(x));card=b?{id:b.id,step:'loc'}:null;}
+    if(!b)return '';
+    const n=bq.filter(x=>x.id!==b.id&&!isDone(x)).length+1;
+    const top='<div class="sd-card" style="--c:'+T[b.side].c+'"><div class="sd-card-h">'+dot(b.side)+'<span>Uusi kori: '+h(pn(b.side,b.jersey))+' · '+b.points+' p</span><small>'+n+' käsittelemätöntä</small></div>'+
+      '<p class="hint" style="margin:0">'+h(T[b.side].n+' · '+when(b))+'</p>';
+    if(card.step==='loc')return top+'<div class="sd-card-b">'+svg(null,'ccourt')+'<div class="sd-card-s"><p class="hint" style="margin:0">Napauta heiton paikka (kori ylhäällä).</p>'+
+      '<button class="btn" data-sd="cnoloc">Ei paikkaa</button><button class="btn" data-sd="cskip">Ohita</button></div></div></div>';
+    return top+'<p class="sub" style="margin:0">Syöttäjä</p><div class="sd-grid">'+chips(b.side,null,'cast',b.jersey)+
+      '<button class="btn wide" data-sd="cast" data-j=""><b>Ei syöttäjää</b><span></span></button></div><button class="btn" data-sd="cskip">Ohita</button></div>';
+  }
   function draw(){
     drawNow();
-    put('sdTeams',['home','away'].map(s=>'<button class="btn'+(s===side?' on':'')+'" data-sd="side" data-s="'+s+'" style="--c:'+T[s].c+'">'+h(T[s].n)+'</button>').join(''));
-    put('sdPlayers',chips(side,pl,'pl')+'<button class="btn wide'+(pl===''?' on':'')+'" data-sd="pl" data-j=""><b>Joukkue</b><span></span></button>');
-    document.querySelectorAll('#sdActs .btn').forEach(b=>{b.disabled=pl===null;});
+    put('sdCard',cardHtml());
+    put('sdPlayers',['home','away'].map(s=>'<div class="sd-col"><div class="sd-colh" style="--c:'+T[s].c+'">'+h(T[s].n)+'</div><div class="sd-g4">'+
+      nums(s).map(j=>pbtn(s,j)).join('')+pbtn(s,'')+'</div></div>').join(''));
+    document.querySelectorAll('#sdActs .btn').forEach(b=>{b.classList.toggle('on',b.dataset.k===pact);});
     $('sdUndo').disabled=!ST.ev.length||denied;
+    const bk=bkList();
     put('sdBaskets',bk.length?bk.map((b,i)=>{
       const a=find('ast',b.id),s=find('shot',b.id);
       return '<button class="sd-row" data-sd="bk" data-i="'+i+'">'+dot(b.side)+'<span class="sd-main">'+h(pn(b.side,b.jersey))+' · '+b.points+' p<small>'+h(T[b.side].n+' · '+when(b))+'</small></span><span class="sd-tags">'+
@@ -2826,10 +2870,12 @@ function statsRole(m){
     put('sdLog',ST.ev.length?ST.ev.slice(-8).reverse().map(e=>'<div class="sd-row">'+dot(e.side)+'<span class="sd-main">'+h(KIND[e.detail.kind]+' · '+pn(e.side,e.jersey))+
       '<small>'+h(T[e.side].n+' · '+when(e))+'</small></span>'+(wait.has(e.id)?'<i class="wait">…</i>':'')+'</div>').join(''):'<p class="hint">Ei vielä kirjauksia.</p>');
   }
-  const court=xy=>'<svg class="sd-court" viewBox="0 0 150 140" data-sd="court" role="img" aria-label="Kenttäkuva: napauta heiton paikka"><g fill="none" stroke="#7a5a2a" stroke-width=".8">'+
+  const svg=(xy,act)=>'<svg class="sd-court" viewBox="0 0 150 140" data-sd="'+act+'" role="img" aria-label="Kenttäkuva: napauta heiton paikka"><g fill="none" stroke="#7a5a2a" stroke-width=".8">'+
     '<rect x=".5" y=".5" width="149" height="139"/><rect x="50.5" y=".5" width="49" height="57.5"/><circle cx="75" cy="58" r="18"/><path d="M9 0V29.9A67.5 67.5 0 0 0 141 29.9V0"/>'+
     '<path d="M62.5 15.75A12.5 12.5 0 0 0 87.5 15.75"/><path d="M66 12H84"/><circle cx="75" cy="15.75" r="2.25"/><path d="M57 140A18 18 0 0 1 93 140"/></g>'+
-    (xy?'<circle cx="'+(xy.x*150).toFixed(1)+'" cy="'+(xy.y*140).toFixed(1)+'" r="4" fill="#C8322A" stroke="#fff" stroke-width="1"/>':'')+'</svg><p class="hint" style="margin:0">Napauta heiton paikka. Kori on ylhäällä; vasen ja oikea kuten keskiviivalta koria kohti katsottuna.</p>';
+    (xy?'<circle cx="'+(xy.x*150).toFixed(1)+'" cy="'+(xy.y*140).toFixed(1)+'" r="4" fill="#C8322A" stroke="#fff" stroke-width="1"/>':'')+'</svg>';
+  const court=xy=>svg(xy,'court')+'<p class="hint" style="margin:0">Napauta heiton paikka. Kori on ylhäällä; vasen ja oikea kuten keskiviivalta koria kohti katsottuna.</p>';
+  const xyOf=(el,ev)=>{const r=el.getBoundingClientRect(),q=v=>Math.round(Math.max(0,Math.min(1,v))*1000)/1000;return {x:q((ev.clientX-r.left)/r.width),y:q((ev.clientY-r.top)/r.height)};};
   function drawDlg(){
     const miss=dlg.mode==='miss';
     $('sdCancel').hidden=$('sdSkip').hidden=!miss;$('sdDone').hidden=miss;
@@ -2840,25 +2886,28 @@ function statsRole(m){
       '<h3>Heiton paikka</h3>'+court(s&&s.detail.x!=null?s.detail:null)+(s?'<button class="btn" data-sd="noloc" style="width:100%;margin-top:8px">Poista paikka</button>':'');
   }
   function openDlg(o){dlg=o;drawDlg();if(!$('sdDlg').open)$('sdDlg').showModal();}
+  // Kortin vaiheet: paikka (tai Ei paikkaa) → syöttäjä (tai Ei syöttäjää) → seuraava kori; Ohita merkitsee korin käsitellyksi
+  function cardAct(a,el,ev){
+    const b=bq.find(x=>x.id===card.id);
+    if(a==='ccourt'){card.step='ast';if(b)setDetail(b,'shot',null,xyOf(el,ev));else draw();return;}
+    if(a==='cnoloc'){card.step='ast';draw();return;}
+    ST.done.push(card.id);card=null;
+    if(a==='cast'&&b&&el.dataset.j)setDetail(b,'ast',el.dataset.j);else changed();
+  }
   function act(el,ev){
     if(denied)return;
     const a=el.dataset.sd;
-    if(a==='side'){side=el.dataset.s;pl=null;}
-    else if(a==='pl')pl=pl===el.dataset.j?null:el.dataset.j;
-    else if(a==='act'&&pl!==null){
-      const k=el.dataset.k;
-      if(k==='miss2'||k==='miss3'){openDlg({mode:'miss',kind:k,side,j:pl,at:cur()});return;}
-      record(side,pl,k,cur());return;
-    }
+    if(a==='pl'){const s=el.dataset.s,j=el.dataset.j;if(pact){choose(s,j,pact);return;}sel=sel&&sel.s===s&&sel.j===j?null:{s,j};}
+    else if(a==='act'){const k=el.dataset.k;if(sel){choose(sel.s,sel.j,k);return;}pact=pact===k?null:k;}
     else if(a==='undo'){undo();return;}
-    else if(a==='bk'){const b=bk[+el.dataset.i];if(b)openDlg({mode:'bk',b});return;}
+    else if(a==='bk'){const b=bkList()[+el.dataset.i];if(b)openDlg({mode:'bk',b});return;}
+    else if(/^c(court|noloc|ast|skip)$/.test(a)){if(card&&Array.isArray(ST.done))cardAct(a,el,ev);return;}
     else if(a==='close'){$('sdDlg').close();return;}
     else if(!dlg)return;
     else if(a==='ast'){setDetail(dlg.b,'ast',el.dataset.j||null);return;}
     else if(a==='noloc'){setDetail(dlg.b,'shot',null,null);return;}
     else if(a==='skip'||a==='court'){
-      let xy=null;
-      if(a==='court'){const r=el.getBoundingClientRect(),q=v=>Math.round(Math.max(0,Math.min(1,v))*1000)/1000;xy={x:q((ev.clientX-r.left)/r.width),y:q((ev.clientY-r.top)/r.height)};}
+      const xy=a==='court'?xyOf(el,ev):null;
       if(dlg.mode==='miss'){const o=dlg;$('sdDlg').close();record(o.side,o.j,o.kind,o.at,xy);}
       else if(xy)setDetail(dlg.b,'shot',null,xy);
       return;
