@@ -2,6 +2,9 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.24.0 – 2026-12-05
+- Pelaajien nimet tiedostosta: Tuo nimet tiedostosta -painike lukee teksti- tai CSV-tiedoston (esim. Excelistä tallennettu); pelinumero on ensimmäinen 0–99-sarake, nimi muut sarakkeet (pelkät luvut ja päivämäärät ohitetaan), otsikkorivit ohitetaan; UTF-8 tai Windows-1252
+
 ## 1.23.0 – 2026-12-04
 - Kellolaite (toimitsijaroolit): Turnauskorin ottelussa pelikellon ja heittokellon voi antaa erilliselle laitteelle (puhelin tai tabletti) QR-koodilla tai linkillä; painike Kellolaite (QR) ottelun valmistelussa ja kohdassa Kellon ja jakson korjaus
 - Kellonäkymä (`#role=clock`): suuri Käynnistä/Pysäytä (myös välilyönti), heittokello 24 / 14 / seis, pelikellon korjaus ja jakson alkuun; summeri ajan loppuessa; yhteyden tila näkyy, ja muutokset lähetetään uudelleen katkon jälkeen

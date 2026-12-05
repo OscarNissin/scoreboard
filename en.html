@@ -586,11 +586,13 @@ body.cdevmode .wrap{display:none}
       <div class="field full"><span>Home logo</span><div class="logo-row"><img class="logo-prev" id="s-home-logo-prev" alt="" hidden><button class="btn small" type="button" id="s-home-logo-lib">Logo library</button><label class="btn small filebtn">Choose image<input type="file" accept="image/*" id="s-home-logo" hidden></label><button class="btn small" type="button" id="s-home-logo-del">Remove logo</button></div><div class="logo-sugg" id="s-home-logo-sugg" hidden></div></div>
       <label class="field full">Home player numbers<input id="s-home-roster" placeholder="4, 5, 6, 7"></label>
       <label class="field full">Home player names<textarea id="s-home-names" rows="4" placeholder="4 Smith Anna&#10;12 Jones Kate" spellcheck="false"></textarea><span class="hint">One player per line: number and name. The numbers are added to the player numbers automatically. Names show in the scorer picker, stats, score sheet and stream, not on the scoreboard.</span></label>
+      <div class="field full"><label class="btn small filebtn">Import names from file (CSV, text)<input type="file" accept=".csv,.txt,text/csv,text/plain" id="s-home-namesfile" hidden></label></div>
       <label class="field">Away name<input id="s-away-name" maxlength="24"></label>
       <label class="field">Away color<input type="color" id="s-away-color"></label>
       <div class="field full"><span>Away logo</span><div class="logo-row"><img class="logo-prev" id="s-away-logo-prev" alt="" hidden><button class="btn small" type="button" id="s-away-logo-lib">Logo library</button><label class="btn small filebtn">Choose image<input type="file" accept="image/*" id="s-away-logo" hidden></label><button class="btn small" type="button" id="s-away-logo-del">Remove logo</button></div><div class="logo-sugg" id="s-away-logo-sugg" hidden></div></div>
       <label class="field full">Away player numbers<input id="s-away-roster" placeholder="4, 5, 6, 7"></label>
       <label class="field full">Away player names<textarea id="s-away-names" rows="4" placeholder="4 Smith Anna&#10;12 Jones Kate" spellcheck="false"></textarea><span class="hint">One player per line: number and name. The numbers are added to the player numbers automatically. Names show in the scorer picker, stats, score sheet and stream, not on the scoreboard.</span></label>
+      <div class="field full"><label class="btn small filebtn">Import names from file (CSV, text)<input type="file" accept=".csv,.txt,text/csv,text/plain" id="s-away-namesfile" hidden></label></div>
     </div>
     <h3>Game</h3>
     <div class="fields">
@@ -843,8 +845,9 @@ body.cdevmode .wrap{display:none}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.23.0';
+const APP_VERSION='1.24.0';
 const CHANGELOG=[
+  {v:'1.24.0',d:'2026-12-05',i:['Player names from a file: Import names from file reads a text or CSV file (e.g. saved from Excel); number and name columns are detected, header rows skipped']},
  {v:'1.23.0',d:'2026-12-04',i:['Clock device (table official roles): in a Turnauskori game the game and shot clocks can be handed to a separate device (phone or tablet) with a QR code or link; Clock device (QR) button in game preparation and under Clock and period corrections','Clock view: large Start/Stop (also Space), shot clock 24 / 14 / hold, game clock adjustment and reset to period start; buzzer when time runs out; connection status is shown and changes are resent after an outage','The scorer device shows the clock device time (also in the display window), and event game times come from it; a period change resets the clock device to the start of the new period','Take the clock back to this device returns the clock to the scorer at the last known time; the clock device shows that the clock has been taken back']},
  {v:'1.22.1',d:'2026-12-04',i:['Hall clock: pausing the break clock with Space no longer tells to start the game clock, setting the period manually doesn’t mention the clock, the log summary has no game time and the corrections section is titled Period corrections','The Turnauskori game confirmation also mentions the game clock (scoreboard or hall clock)','Help: new section Hall clock (stats without a game clock)']},
  {v:'1.22.0',d:'2026-12-04',i:['Hall clock mode: setting and game preparation "Game clock: Scoreboard / Hall clock"; with the hall clock the scoreboard neither shows nor runs the game and shot clocks, and the period is advanced with the Next period button','With the hall clock the last-2-minutes timeout rule is switched on manually (Last 2 min) in the last period and overtime','Turnauskori: game clock from the link rules (rules.gameClock); with the hall clock events and the live state carry the period without game time']},
@@ -1688,7 +1691,29 @@ function processLogo(file){
     fr.readAsDataURL(file);
   });
 }
+/* Pelaajalista tiedostosta: rivi per pelaaja, sarakkeet ; , tai sarkaimella (Excelin CSV). Pelinumero = ensimmäinen 0–99-solu,
+   nimi = muut solut paitsi pelkät luvut ja päivämäärät (ei syntymäaikoja nimeen). Rivit ilman numeroa (otsikot) ohitetaan. */
+function rosterFromFile(txt){
+  return String(txt).replace(/^﻿/,'').split(/\r?\n/).map(line=>{
+    const cells=line.split(/[;\t,]/).map(c=>c.trim().replace(/^"(.*)"$/,'$1').trim());
+    const i=cells.findIndex(c=>/^#?\d{1,2}$/.test(c));if(i<0)return null;
+    const name=cells.filter((c,j)=>j!==i&&c&&!/^[\d\s.\/:-]+$/.test(c)).join(' ');
+    return name?cells[i].replace('#','')+' '+name:null;
+  }).filter(Boolean).slice(0,40).join('\n');
+}
+// Tiedoston teksti: UTF-8 tai, jos ei kelpaa, Windows-1252 (Excelin tavallinen CSV); enintään 200 kt
+async function readText(file){
+  if(file.size>200000)throw new Error('size');
+  const buf=await file.arrayBuffer();
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){return new TextDecoder('windows-1252').decode(buf);}
+}
 TEAMS.forEach(t=>{
+  $('s-'+t+'-namesfile').addEventListener('change',async e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    let txt='';try{txt=rosterFromFile(await readText(f));}catch(err){txt='';}
+    if(!txt){toast('No players found in the file (a shirt number 0–99 and a name per line).');return;}
+    $('s-'+t+'-names').value=txt;toast('Imported '+txt.split('\n').length+' players. Press Save to apply.');
+  });
   $('s-'+t+'-logo').addEventListener('change',async e=>{
     const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
     try{formLogos[t]=await processLogo(f);setLogoPrev(t);toast('Logo chosen. Press Save to apply it.');}
