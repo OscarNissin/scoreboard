@@ -846,8 +846,9 @@ body.cdevmode .wrap{display:none}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.25.0';
+const APP_VERSION='1.25.1';
 const CHANGELOG=[
+  {v:'1.25.1',d:'2026-12-05',i:['Turnauskorin ottelun jatkaminen tallennetusta: linkin uusi pöytäkirja-avain otetaan käyttöön (aiemmin tallennettu avain jäi käyttöön, ja ylälaidassa luki "avain ei kelpaa")']},
   {v:'1.25.0',d:'2026-12-05',i:['Ottelun palautus Turnauskorista: kun Turnauskorin ottelu avataan laitteella, jolla sitä ei ole tallennettuna (esim. laite vaihtui, akku loppui tai Uusi peli painettiin), tulostaulu tarjoaa ottelun palauttamista Turnauskoriin kirjatuista tapahtumista: pisteet, virheet, aikalisät, jakso, pöytäkirja ja pelikello (pysäytettynä); kirjattuja tapahtumia ei lähetetä uudelleen','Aloita alusta poistaa Turnauskoriin jo kirjatut tapahtumat, joten pisteet eivät tuplaannu','Palauta ottelu Turnauskorista -painike kohdassa Kellon ja jakson korjaus','Uusi peli kertoo, että Turnauskorin ottelu jää kesken ja sen voi palauttaa']},
  {v:'1.24.0',d:'2026-12-05',i:['Pelaajien nimet tiedostosta: Tuo nimet tiedostosta -painike lukee teksti- tai CSV-tiedoston (esim. Excelistä tallennettu); numero- ja nimisarakkeet tunnistetaan, otsikkorivit ohitetaan']},
  {v:'1.23.0',d:'2026-12-04',i:['Kellolaite (toimitsijaroolit): Turnauskorin ottelussa pelikellon ja heittokellon voi antaa erilliselle laitteelle (puhelin tai tabletti) QR-koodilla tai linkillä; painike Kellolaite (QR) ottelun valmistelussa ja kohdassa Kellon ja jakson korjaus','Kellonäkymä: suuri Käynnistä/Pysäytä (myös välilyönti), heittokello 24 / 14 / seis, pelikellon korjaus ja jakson alkuun; summeri ajan loppuessa; yhteyden tila näkyy, ja muutokset lähetetään uudelleen katkon jälkeen','Kirjanpitäjän laite näyttää kellolaitteen ajan (myös näyttöikkunassa), ja tapahtumien peliaika tulee siitä; jakson vaihto asettaa kellolaitteen uuden jakson alkuun','Ota kello tähän laitteeseen palauttaa kellon kirjanpitäjälle viimeisellä tunnetulla ajalla; kellolaite kertoo, että kello on otettu takaisin']},
@@ -2227,6 +2228,9 @@ function useSlot(id){
   try{const o=JSON.parse(localStorage.getItem(LIVEKEY)||'null');if(o&&typeof o==='object')LIVE=Object.assign(LIVE,o,{busy:false});}catch(e){}
 }
 function savedGame(id){try{const d=JSON.parse(localStorage.getItem(BASEKEY+'-'+id)||'null');return d&&d.S&&(d.S.started||d.S.phase==='game')&&!d.S.over?d:null;}catch(e){return null;}}
+// Jatkettaessa tallennettua: linkin uusi pöytäkirja-avain korvaa tallennetun (Turnauskori luo uuden avaimen joka avauksella,
+// joten tallennettu avain ei enää kelpaa). Jo lähetetyt tapahtumat pysyvät kuitattuina, ja jono lähtee uudella avaimella.
+function tkRelink(d){const c=liveCfg(d.live);if(!c||!CFG.tk)return;CFG.tk.live=c;LIVE.denied=false;LIVE.err=false;save();liveSave();liveBadge();}
 function tkStart(){
   const m=/^#tk=([A-Za-z0-9_-]+)$/.exec(location.hash);
   if(!m||SCREEN)return;
@@ -2237,7 +2241,7 @@ function tkStart(){
   const gid=String(d.game&&d.game.id||''),prev=savedGame(gid);
   if(prev){
     ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+'Tästä ottelusta on tallennettu keskeneräinen peli tällä laitteella. Jatketaanko sitä?',
-      [{label:'Aloita alusta',fn:()=>tkFresh(d,n=>{tkApply(d);if(n)setTimeout(()=>toast(n),2300);})},{label:'Jatka tallennettua',primary:true,fn:()=>{useSlot(gid);renderAll();liveSync();toast('Tallennettu peli jatkuu');}}]);
+      [{label:'Aloita alusta',fn:()=>tkFresh(d,n=>{tkApply(d);if(n)setTimeout(()=>toast(n),2300);})},{label:'Jatka tallennettua',primary:true,fn:()=>{useSlot(gid);tkRelink(d);renderAll();liveSync();toast('Tallennettu peli jatkuu');}}]);
     return;
   }
   tkFresh(d,n=>ask("Turnauskorin ottelu",[d.game&&d.game.label,teams].filter(Boolean).join(' · ')+'. '+n+(S.started&&!S.over&&SLOT===gid?"Käynnissä oleva peli nollataan. ":'')+"Joukkueet, pelaajat, peliajat, säännöt (aikalisät, virherajat, heittokello, pelikello: Tulostaulu tai hallin kello) sekä tuomarit ja toimitsijat asetetaan ottelun tiedoista.",[{label:"Aloita uusi peli",primary:true,fn:()=>tkApply(d)}]));
