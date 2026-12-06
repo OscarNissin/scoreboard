@@ -282,6 +282,14 @@ details.help>summary::-webkit-details-marker{display:none}
 details.help[open]>summary{background:var(--btn)}
 details.help .hint{margin-top:6px}
 .picker{margin-top:8px;padding:8px;border:1px dashed var(--c);border-radius:8px;background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.ftp{margin-top:8px;padding:8px;border:2px solid var(--c);border-radius:8px;background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.ftp[hidden]{display:none}
+.ftp .row{margin-top:2px}
+.ftp .btn.on{background:var(--focus);border-color:var(--focus);color:#fff}
+.ftp .sub{margin:8px 0 4px}
+.ftp-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.ftp-att{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin-top:8px}
+.ftp-att .btn{min-height:46px;font-weight:700}
 .picker-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;margin-bottom:6px}
 .pnums{display:flex;flex-wrap:wrap;gap:4px}
 .pnums .btn{min-width:42px;font-weight:600}
@@ -444,6 +452,10 @@ body.cdevmode .wrap{display:none}
 .cd-msg[hidden]{display:none}
 .cdev.denied .cd-ctl{opacity:.4;pointer-events:none}
 .cdev .sub{margin:0}
+.hd-shot{color:var(--led-red)}
+.cdev .hd-big{min-height:84px;font:700 2.4rem/1 "Saira Condensed","Arial Narrow",sans-serif}
+#shdDlg{width:min(480px,96vw)}
+#shdLink{width:100%;font-size:.8rem}
 /* ---------- v16: tilastoija ---------- */
 #stDlg{width:min(480px,96vw)}
 #stLink{width:100%;font-size:.8rem}
@@ -467,6 +479,8 @@ button.sd-row{cursor:pointer}
 .sd-court{display:block;width:100%;max-width:340px;margin:6px auto;background:#EBD5AA;border-radius:6px;cursor:crosshair;touch-action:manipulation}
 .cdev.denied .sd-ctl{opacity:.4;pointer-events:none}
 #sdDlg h3{margin:14px 0 6px}
+#sdActs [data-k=miss]{grid-row:span 2;font-size:1.1rem}
+.sd-np{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .sd-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sd-col{min-width:0}
 .sd-colh{border-left:5px solid var(--c);padding:1px 6px;margin-bottom:4px;font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -565,6 +579,7 @@ button.sd-row{cursor:pointer}
         <button class="btn" data-act="shot" data-s="14">Palauta 14<kbd class="kh">D</kbd></button>
       </div>
       <div class="clkbox" id="clkBox" hidden><b>Kello kellolaitteella</b><span class="clk-st" id="clkSt"></span><button class="btn small" data-act="clkqr">QR</button><button class="btn small" data-act="clktake">Ota kello tähän laitteeseen</button></div>
+      <div class="clkbox" id="shdBox" hidden><b>Heittokello heittokellolaitteella</b><span class="clk-st" id="shdSt"></span><button class="btn small" data-act="shdqr">QR</button><button class="btn small" data-act="shdtake">Ota heittokello tähän laitteeseen</button></div>
       <button class="btn ghost" data-act="undo" id="undoBtn"><span class="bl">Kumoa</span><kbd class="kh">Z</kbd></button>
       <details class="more" id="fixBox">
         <summary id="fixSum">Kellon ja jakson korjaus</summary>
@@ -616,6 +631,18 @@ button.sd-row{cursor:pointer}
   <p class="hint">Jakson vaihtaa kirjanpitäjä; kello asettuu uuden jakson alkuun pysäytettynä. Välilyönti käynnistää ja pysäyttää kellon.</p>
 </main>
 
+<main class="cdev" id="hdev" hidden>
+  <div class="cd-top"><span class="cd-title" id="hdTitle">Heittokello</span><span class="clk-st" id="hdNet">Yhdistetään…</span></div>
+  <p class="cd-msg" id="hdMsg" role="alert" hidden></p>
+  <div class="cd-face" aria-live="off"><div class="cd-per" id="hdGame"></div><div class="cd-clock hd-shot" id="hdShot"></div></div>
+  <div class="cd-ctl"><button class="startbtn" id="hdStart" data-hd="toggle" style="width:100%">Käynnistä</button></div>
+  <div class="cd-ctl">
+    <div class="row r2"><button class="btn hd-big" data-hd="shot" data-s="24">24</button><button class="btn hd-big" data-hd="shot" data-s="14">14</button></div>
+    <div class="row r2" style="margin-top:8px"><button class="btn" data-hd="adj" data-ms="-1000">−1 s</button><button class="btn" data-hd="adj" data-ms="1000">+1 s</button></div>
+  </div>
+  <p class="hint">Pelikello on kirjanpitäjällä; se näkyy ylhäällä. Heittokello pysähtyy, kun pelikello pysähtyy, ja käynnistetään käsin. Välilyönti käynnistää ja pysäyttää, S = 24 ja D = 14.</p>
+</main>
+
 <main class="cdev" id="sdev" hidden>
   <div class="cd-top"><span class="cd-title" id="sdTitle">Tilastoija</span><span class="clk-st" id="sdNet">Yhdistetään…</span></div>
   <p class="cd-msg" id="sdMsg" role="alert" hidden></p>
@@ -624,8 +651,8 @@ button.sd-row{cursor:pointer}
     <div id="sdCard"></div>
     <div class="sd-cols" id="sdPlayers" aria-label="Pelaaja ja tapahtuma"></div>
     <div class="sd-acts" id="sdActs">
-      <button class="btn" data-sd="act" data-k="miss2">Ohi 2p</button><button class="btn" data-sd="act" data-k="miss3">Ohi 3p</button><button class="btn" data-sd="act" data-k="ft_miss">Vapaa&shy;heitto ohi</button><button class="btn" data-sd="act" data-k="tov">Menetys</button>
-      <button class="btn" data-sd="act" data-k="oreb">Hyökkäys&shy;levypallo</button><button class="btn" data-sd="act" data-k="dreb">Puolustus&shy;levypallo</button><button class="btn" data-sd="act" data-k="stl">Riisto</button><button class="btn" data-sd="act" data-k="blk">Blokki</button>
+      <button class="btn" data-sd="act" data-k="miss">Ohi</button><button class="btn" data-sd="act" data-k="ft_miss">Vapaa&shy;heitto ohi</button><button class="btn" data-sd="act" data-k="oreb">Hyökkäys&shy;levypallo</button><button class="btn" data-sd="act" data-k="dreb">Puolustus&shy;levypallo</button>
+      <button class="btn" data-sd="act" data-k="stl">Riisto</button><button class="btn" data-sd="act" data-k="blk">Blokki</button><button class="btn" data-sd="act" data-k="tov">Menetys</button>
     </div>
     <button class="btn ghost" data-sd="undo" id="sdUndo" style="width:100%;margin-top:8px">Kumoa viimeisin</button>
     <p class="sub">Korit (kirjanpitäjä) – muokkaa syöttäjää ja heiton paikkaa</p>
@@ -634,7 +661,7 @@ button.sd-row{cursor:pointer}
     <div class="sd-list" id="sdLog"></div>
   </div>
   <p class="hint">Pisteet kirjaa kirjanpitäjä. Napauta pelaaja ja sitten tapahtuma (tai tapahtuma ja sitten pelaaja); ohiheitolle voi merkitä paikan kenttäkuvaan. Uusi kori näkyy ylhäällä: napauta heiton paikka ja valitse syöttäjä. Kirjaukset tallentuvat laitteelle ja lähtevät Turnauskoriin, kun yhteys toimii.</p>
-  <dialog id="sdDlg"><div class="dlg-body" id="sdDlgBody"></div><div class="dlg-foot"><button class="btn" data-sd="close" id="sdCancel">Peruuta</button><div class="right"><button class="btn" data-sd="skip" id="sdSkip">Ohita paikka</button><button class="btn primary" data-sd="close" id="sdDone">Valmis</button></div></div></dialog>
+  <dialog id="sdDlg"><div class="dlg-body" id="sdDlgBody"></div><div class="dlg-foot"><button class="btn" data-sd="close" id="sdCancel">Peruuta</button><div class="right"><button class="btn primary" data-sd="close" id="sdDone">Valmis</button></div></div></dialog>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -776,6 +803,15 @@ button.sd-row{cursor:pointer}
   <div class="dlg-foot"><button class="btn danger" id="clkTake">Ota kello tähän laitteeseen</button><div class="right"><button class="btn" id="clkCopy">Kopioi linkki</button><button class="btn primary" id="clkClose">Sulje</button></div></div>
 </dialog>
 
+<dialog id="shdDlg" aria-labelledby="shdTitle">
+  <div class="dlg-body"><h2 id="shdTitle">Heittokellolaite</h2>
+    <p class="hint" style="margin:0">Avaa koodi heittokellon hoitajan puhelimella tai tabletilla. Pelikello pysyy tässä laitteessa; heittokello käy heittokellolaitteessa, ja tämä laite näyttää sen myös näyttöikkunassa. Koodi on kuin salasana: näytä se vain heittokellon hoitajalle.</p>
+    <div class="clk-qr" id="shdQr"></div>
+    <input class="tin" id="shdLink" readonly aria-label="Heittokellolaitteen linkki">
+  </div>
+  <div class="dlg-foot"><button class="btn danger" id="shdTake">Ota heittokello tähän laitteeseen</button><div class="right"><button class="btn" id="shdCopy">Kopioi linkki</button><button class="btn primary" id="shdClose">Sulje</button></div></div>
+</dialog>
+
 <dialog id="stDlg" aria-labelledby="stTitle">
   <div class="dlg-body"><h2 id="stTitle">Tilastoija</h2>
     <p class="hint" style="margin:0">Avaa koodi tilastoijan puhelimella tai tabletilla. Tilastoija kirjaa ohiheitot, levypallot, riistot, blokit ja menetykset sekä korien syöttäjät ja heittopaikat. Pisteet kirjaat edelleen sinä. Koodi on kuin salasana: näytä se vain tilastoijalle.</p>
@@ -866,9 +902,11 @@ button.sd-row{cursor:pointer}
     <h3>Hallin kello (tilastointi ilman pelikelloa)</h3>
     <p>Kun asetuksissa on Pelikello: Hallin kello, peliaikaa ottaa hallin oma kello. Tulostaulu ei silloin näytä eikä käytä peli- ja heittokelloa: pisteet, virheet, aikalisät ja pisteentekijät kirjataan tavalliseen tapaan, jakso vaihdetaan Seuraava jakso -painikkeella ja viimeisessä jaksossa viimeisten 2 minuutin aikalisäsääntö kytketään painikkeella Viimeiset 2 min. Tauko- ja aikalisäkellot toimivat edelleen. Pöytäkirjaan ja lokiin ei tule peliaikaa.</p>
     <h3>Kellolaite (Turnauskorin ottelu)</h3>
-    <p>Turnauskorin ottelussa pelikellon ja heittokellon voi antaa erilliselle laitteelle, esimerkiksi ajanottajan puhelimelle. Paina ottelun valmistelussa tai kohdassa Kellon ja jakson korjaus <b>Kellolaite (QR)</b> (kellon pitää olla pysähdyksissä) ja avaa QR-koodi tai linkki toisella laitteella. Kellolaitteessa on suuri Käynnistä/Pysäytä-painike (myös välilyönti), heittokello 24 / 14 / seis ja kellon korjaus; summeri soi kellolaitteessa. Tämä laite näyttää kellolaitteen ajan, myös näyttöikkunassa, ja kirjaa tapahtumien peliajan siitä. Jakson vaihdat tästä laitteesta, ja kellolaite asettuu uuden jakson alkuun. Jos kellolaite tai verkko katkeaa, paina <b>Ota kello tähän laitteeseen</b>: kello jatkuu tässä laitteessa viimeisellä tunnetulla ajalla, ja kellolaite lakkaa ohjaamasta kelloa. Kellolaite tarvitsee verkkoyhteyden.</p>
+    <p>Turnauskorin ottelussa pelikellon ja heittokellon voi antaa erilliselle laitteelle, esimerkiksi ajanottajan puhelimelle. Paina ottelun valmistelussa tai kohdassa Kellon ja jakson korjaus <b>Kellolaite (QR)</b> (kellon pitää olla pysähdyksissä) ja avaa QR-koodi tai linkki toisella laitteella. Kellolaitteessa on suuri Käynnistä/Pysäytä-painike (myös välilyönti), heittokello 24 / 14 / seis ja kellon korjaus; summeri soi kellolaitteessa. Tämä laite näyttää kellolaitteen ajan, myös näyttöikkunassa, ja kirjaa tapahtumien peliajan siitä. Jakson vaihdat tästä laitteesta, ja kellolaite asettuu uuden jakson alkuun. Jos kellolaite tai verkko katkeaa, paina <b>Ota kello tähän laitteeseen</b>: kello jatkuu tässä laitteessa viimeisellä tunnetulla ajalla, ja kellolaite lakkaa ohjaamasta kelloa. Kellolaite tarvitsee verkkoyhteyden. Kellolaite (QR) kysyy, siirretäänkö pelikello ja heittokello vai <b>vain heittokello</b>: silloin pelikello jää tähän laitteeseen, heittokello käy erillisessä heittokellolaitteessa (24 / 14, Käynnistä/Pysäytä, summeri), ja tämä laite näyttää sen. <b>Ota heittokello tähän laitteeseen</b> palauttaa sen.</p>
     <h3>Tilastoija (Turnauskorin ottelu)</h3>
     <p>Tilastoinnin voi antaa erilliselle laitteelle: paina kohdassa Kellon ja jakson korjaus tai ottelun valmistelussa <b>Tilastoija (QR)</b> ja avaa QR-koodi tai linkki tilastoijan laitteella. Tilastoija kirjaa ohiheitot (valinnaisesti paikan kenttäkuvaan), vapaaheittojen ohiheitot, levypallot, riistot, blokit ja menetykset sekä lisää kirjaamiisi koreihin syöttäjän ja heiton paikan. Pisteet ja pöytäkirja ovat edelleen sinun, eikä tilastoija voi muuttaa niitä. <b>Poista tilastoija</b> lopettaa tilastoijan laitteen kirjaukset; jo kirjatut tilastot säilyvät.</p>
+    <h3>Vapaaheitot ja rangaistus</h3>
+    <p>Virheen jälkeen vastapuolen paneeliin aukeaa Vapaaheitot-ruutu: rangaistus valitaan napilla Ei vapaaheittoja / 1 VH / 2 VH / 3 VH (oletus: henkilökohtainen virhe 2, kun joukkuevirheet ovat täynnä, muuten ei vapaaheittoja; tekninen, päävalmentajan ja joukkuepenkin virhe 1; muut erikoisvirheet 2). Pöytäkirjassa rangaistus näkyy FIBA-merkintänä (esim. P2). Kun vapaaheittoja on, valitse heittäjä ja kirjaa jokainen heitto Sisään tai Ohi: sisään menevä on tavallinen +1, ohi mennyt kirjataan heittäjälle vapaaheittoyritykseksi. Valmis sulkee ruudun, ja Kumoa peruu heiton kerrallaan. Tilastoissa VH-sarake on muodossa onnistuneet/yritykset.</p>
     <h3>Hallintanuoli</h3>
     <p>Jos pelikello käynnistetään ensimmäisen kerran eikä nuolta ole asetettu, nuoli vilkkuu kunnes se asetetaan.</p>
     <h3>Offline-käyttö</h3>
@@ -920,9 +958,10 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.27.0';
+const APP_VERSION='1.28.0';
 const CHANGELOG=[
-  {v:'1.27.0',d:'2026-12-06',i:['Tilastoija nopeammaksi: molempien joukkueiden pelaajat näkyvät yhtä aikaa (koti | vieras), ja kirjaus on pelaaja → tapahtuma tai tapahtuma → pelaaja; joukkueen valinta poistui','Uusi kori: kirjanpitäjän uusi 2 tai 3 pisteen kori näkyy tilastoijalle ylimpänä korttina; napautus kenttäkuvaan merkitsee heiton paikan, sen jälkeen valitaan syöttäjä (tai Ei syöttäjää), ja kortti siirtyy seuraavaan koriin; Ohita ja käsittelemättömien määrä','Kortti ei estä muuta kirjausta; käsitellyt ja ohitetut korit ovat muokattavissa Korit-listassa']},
+  {v:'1.28.0',d:'2026-12-06',i:['Virheen rangaistus: virheen jälkeen valitaan vapaaheittojen määrä (Ei vapaaheittoja, 1, 2 tai 3 VH); oletus 2, kun joukkuevirheet ovat täynnä, teknisissä sekä päävalmentajan ja joukkuepenkin virheissä 1 ja muissa erikoisvirheissä 2; pöytäkirjassa FIBA-merkintä (esim. P2), ja tieto lähtee Turnauskoriin','Vapaaheitot: virheen jälkeen vastapuolen paneelissa valitaan heittäjä ja kirjataan heitot Sisään tai Ohi; ohi menneet näkyvät tilastoissa (VH onnistuneet/yritykset) ja Turnauskorissa, ja palautuvat ottelun palautuksessa','Tilastoija: yksi Ohi-painike; heiton paikka ratkaisee, onko se 2p vai 3p (kaaren takaa 3p), ja ilman paikkaa valitaan 2p tai 3p','Vain heittokello toiselle laitteelle: Kellolaite (QR) kysyy, siirretäänkö pelikello ja heittokello vai vain heittokello; heittokellolaitteessa (#role=shot) on suuri heittokello, 24 / 14, Käynnistä/Pysäytä, korjaus ja summeri, ja se pysäyttää heittokellon pelikellon pysähtyessä; kirjanpitäjän laite pitää pelikellon ja näyttää heittokellolaitteen ajan; Ota heittokello tähän laitteeseen palauttaa sen']},
+ {v:'1.27.0',d:'2026-12-06',i:['Tilastoija nopeammaksi: molempien joukkueiden pelaajat näkyvät yhtä aikaa (koti | vieras), ja kirjaus on pelaaja → tapahtuma tai tapahtuma → pelaaja; joukkueen valinta poistui','Uusi kori: kirjanpitäjän uusi 2 tai 3 pisteen kori näkyy tilastoijalle ylimpänä korttina; napautus kenttäkuvaan merkitsee heiton paikan, sen jälkeen valitaan syöttäjä (tai Ei syöttäjää), ja kortti siirtyy seuraavaan koriin; Ohita ja käsittelemättömien määrä','Kortti ei estä muuta kirjausta; käsitellyt ja ohitetut korit ovat muokattavissa Korit-listassa']},
  {v:'1.26.0',d:'2026-12-05',i:['Tilastoija (toimitsijaroolit): Turnauskorin ottelussa tilastoinnin voi antaa erilliselle laitteelle QR-koodilla tai linkillä; painike Tilastoija (QR) kohdassa Kellon ja jakson korjaus ja ottelun valmistelussa, Poista tilastoija lopettaa sen','Tilastoijan näkymä (#role=stats): joukkue, pelaaja ja tapahtuma (ohi 2p ja 3p valinnaisesti paikan kanssa, vapaaheitto ohi, hyökkäys- ja puolustuslevypallo, riisto, blokki, menetys); kumoa viimeisin; yhteyden tila ja jono, kirjaukset lähtevät uudelleen katkon jälkeen ja palautuvat uudelleenlatauksessa','Korien lisätiedot: tilastoija lisää kirjanpitäjän koreihin syöttäjän ja heiton paikan; pisteet tulevat vain kirjanpitäjältä']},
   {v:'1.25.1',d:'2026-12-05',i:['Turnauskorin ottelun jatkaminen tallennetusta: linkin uusi pöytäkirja-avain otetaan käyttöön (aiemmin tallennettu avain jäi käyttöön, ja ylälaidassa luki "avain ei kelpaa")']},
   {v:'1.25.0',d:'2026-12-05',i:['Ottelun palautus Turnauskorista: kun Turnauskorin ottelu avataan laitteella, jolla sitä ei ole tallennettuna (esim. laite vaihtui, akku loppui tai Uusi peli painettiin), tulostaulu tarjoaa ottelun palauttamista Turnauskoriin kirjatuista tapahtumista: pisteet, virheet, aikalisät, jakso, pöytäkirja ja pelikello (pysäytettynä); kirjattuja tapahtumia ei lähetetä uudelleen','Aloita alusta poistaa Turnauskoriin jo kirjatut tapahtumat, joten pisteet eivät tuplaannu','Palauta ottelu Turnauskorista -painike kohdassa Kellon ja jakson korjaus','Uusi peli kertoo, että Turnauskorin ottelu jää kesken ja sen voi palauttaa']},
@@ -1025,11 +1064,11 @@ function logE(msg,sys){
 /* ---------- Clock ---------- */
 const now=()=>Date.now();
 function gameLeft(){const c=S.clock;return c.running?Math.max(0,c.base-(now()-c.startedAt)):c.base;}
-function shotLeft(){const s=S.shot;return S.clock.running&&!s.held?Math.max(0,s.base-(now()-s.startedAt)):s.base;}
+function shotLeft(){const s=S.shot;return (s.ind?!s.held:S.clock.running&&!s.held)?Math.max(0,s.base-(now()-s.startedAt)):s.base;}
 /* Hallin kello (CFG.gameClock false): tulostaulu ei näytä eikä käytä peli- ja heittokelloa; jakso vaihdetaan painikkeella. */
 const hallClock=()=>CFG.gameClock===false,shotOn=()=>CFG.shotClock&&!hallClock();
 function shotShown(){return shotOn()&&gameLeft()>=shotLeft();}
-function stopClock(){if(!S.clock.running)return;const g=gameLeft(),s=shotLeft();S.clock.base=g;S.shot.base=s;S.clock.running=false;}
+function stopClock(){if(!S.clock.running)return;const g=gameLeft(),s=shotLeft();S.clock.base=g;if(!S.shot.ind)S.shot.base=s;S.clock.running=false;}
 function rebase(){const g=gameLeft(),s=shotLeft(),t=now();S.clock.base=g;S.shot.base=s;S.clock.startedAt=t;S.shot.startedAt=t;}
 const isPre=()=>S.phase==='pre';
 function toggleClock(force){
@@ -1048,7 +1087,7 @@ function toggleClock(force){
   if(S.aux){logE(auxLabel()+' päättyi, peli käynnistyi',true);S.aux=null;}
   const firstStart=!S.started;S.started=true;
   if(firstStart&&!S.arrow)setTimeout(()=>toast('Muista asettaa hallintanuoli'),1200);
-  const t=now();S.clock.running=true;S.clock.startedAt=t;S.shot.startedAt=t;logE('Kello käyntiin');commit();
+  const t=now();S.clock.running=true;S.clock.startedAt=t;if(!S.shot.ind)S.shot.startedAt=t;logE('Kello käyntiin');commit();
 }
 const MAXT=99*60000;
 function setGameTime(ms){
@@ -1064,7 +1103,7 @@ function parseTime(str){
   if(/^\d+(\.\d+)?$/.test(str))return Math.round(parseFloat(str)*1000);
   return null;
 }
-function resetShot(sec){if(remoteClock()){toast('Kello on kellolaitteella');return;}rebase();S.shot.base=Math.max(0,Math.min(99000,Math.round(sec*1000)));commit();}
+function resetShot(sec){if(remoteClock()){toast('Kello on kellolaitteella');return;}if(remoteShot()){toast('Heittokello on heittokellolaitteella');return;}rebase();S.shot.base=Math.max(0,Math.min(99000,Math.round(sec*1000)));commit();}
 
 function fmtGame(ms){
   if(ms>=60000){const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
@@ -1149,6 +1188,7 @@ const nm=t=>CFG[t].name;
 function addPts(t,n){
   if(n<0&&S.score[t]===0)return;
   pushHist(nm(t)+' '+(n>0?'+':'−')+Math.abs(n));
+  ftIdle();
   S.score[t]=Math.max(0,S.score[t]+n);
   const ix=evPush('pts',t,{n,p:null});
   if(n>0&&CFG.trackScorers&&roster(t).length)S.pend[t]=ix;
@@ -1160,13 +1200,42 @@ function foul(t,p){
   S.teamFouls[t]++;
   if(p){const n=(S.players[t][p]||0)+1;S.players[t][p]=n;if(n===CFG.foulOut)toast('#'+p+' '+nm(t)+': '+n+' virhettä, ulos pelistä');}
   if(S.teamFouls[t]===CFG.bonus-1)toast(nm(t)+': seuraavasta virheestä vapaaheitot');
-  evPush('foul',t,{p:p||null,c:p?S.players[t][p]:null,tf:S.teamFouls[t]});
+  ftAfter(evPush('foul',t,{p:p||null,c:p?S.players[t][p]:null,tf:S.teamFouls[t]}),t,null);
   logE((p?'Virhe #'+p+' '+nm(t)+' (pelaajalla '+S.players[t][p]+')':'Joukkuevirhe '+nm(t))+', joukkuevirheet '+S.teamFouls[t]);
   commit();
+}
+/* Virheen rangaistus ja vapaaheitot. Virhetapahtuman fts = vapaaheittojen määrä 1–3 (FIBA P1–P3; puuttuu = ei vapaaheittoja).
+   S.ftp = vapaaheittoruutu vastapuolen paneelissa: {fe: virheen tunniste, tm: heittävä joukkue, n: heittoja, done: heitetty, p: heittäjä}.
+   Sisään = tavallinen +1 (pts), ohi = ftmiss (Turnauskoriin type 'stat', detail.kind 'ft_miss', tunniste 'ft-…'). Kumoa palauttaa ruudun. */
+const other=t=>t==='home'?'away':'home';
+function foulMark(e){return (e.k==='cfoul'?e.cf||'C':e.ft||'P')+(e.fts||'');}
+function ftAfter(ix,t,kind){
+  const e=S.ev[ix],n=kind==='C'||kind==='B'||kind==='T1'||kind==='T2'||kind==='T'?1:kind?2:(S.teamFouls[t]>=CFG.bonus?2:0);
+  if(n)e.fts=n;
+  S.ftp={fe:e.id,tm:other(t),n,done:0,p:null};
+}
+function ftIdle(){if(S.ftp&&!S.ftp.n)S.ftp=null;}
+function ftN(n){
+  const F=S.ftp;if(!F||n<F.done||n===F.n)return;
+  const e=S.ev.find(x=>x.id===F.fe);
+  pushHist('Rangaistus '+n);
+  F.n=n;if(e){if(n)e.fts=n;else delete e.fts;}
+  logE('Rangaistus: '+(e?foulMark(e)+(e.p?' #'+e.p:'')+' '+nm(e.tm):n));
+  if(n&&F.done>=n)S.ftp=null;
+  commit();
+}
+function ftShot(made){
+  const F=S.ftp;if(!F||F.done>=F.n)return;
+  const t=F.tm,p=F.p,lb=(made?'Vapaaheitto sisään':'Vapaaheitto ohi')+(p?' #'+p:'')+' '+nm(t);
+  pushHist(lb);
+  if(made){S.score[t]++;evPush('pts',t,{n:1,p});}else evPush('ftmiss',t,{p,id:'ft-'+rid()});
+  F.done++;const i=F.done,n=F.n;if(i>=n)S.ftp=null;
+  logE(lb+' ('+i+'/'+n+')');toast(lb+' ('+i+'/'+n+')');commit();
 }
 function timeout(t){
   if(toLeft(t)<=0){toast(nm(t)+': ei aikalisiä jäljellä');return;}
   pushHist('Aikalisä '+nm(t));
+  ftIdle();
   stopClock();const l2=inLast2();S.to[t].used++;if(l2)S.to[t].last2++;
   const plen=periodLen(S.period),min=Math.max(1,Math.min(Math.ceil(plen/60000),Math.floor((plen-gameLeft())/60000)+1));
   evPush('to',t,{min:hallClock()?null:min});
@@ -1176,10 +1245,11 @@ function timeout(t){
 function nextPeriod(flip){
   pushHist('Seuraava jakso',true);
   if(hallClock())evPush('end',null);
+  ftIdle();
   stopClock();const old=segOf(S.period);S.period++;S.last2=false;
   if(S.period<=CFG.periods)S.teamFouls={home:0,away:0};
   if(segOf(S.period)!==old)S.to={home:{used:0,last2:0},away:{used:0,last2:0}};
-  S.clock.base=periodLen(S.period);S.shot.base=24000;
+  S.clock.base=periodLen(S.period);if(!S.shot.ind)S.shot.base=24000;
   if(flip===true&&S.arrow){S.arrow=S.arrow==='home'?'away':'home';logE('Puoliaika: hallintanuoli käännetty, '+nm(S.arrow));}
   if(CFG.autoBreak){
     const half=S.period===CFG.periods/2+1,mins=half?CFG.halfMin:CFG.breakMin;
@@ -1191,9 +1261,10 @@ function nextPeriod(flip){
 function setPeriod(p){
   if(!(p>=1)||p===S.period)return;
   pushHist('Jakso vaihdettu',true);
+  ftIdle();
   stopClock();const old=segOf(S.period);S.period=p;S.over=false;S.last2=false;
   if(segOf(p)!==old)S.to={home:{used:0,last2:0},away:{used:0,last2:0}};
-  S.clock.base=periodLen(p);S.shot.base=24000;
+  S.clock.base=periodLen(p);if(!S.shot.ind)S.shot.base=24000;
   evPush('per',null);
   toast(periodName()+(hallClock()?'. Tarkista virheet.':', kello täynnä. Tarkista virheet ja aika.'));logE('Jakso vaihdettu käsin: '+periodName(),true);commit();
 }
@@ -1242,6 +1313,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 /* Kellolaitteen linkki avaa pelkän kellonäkymän (clockRole); muu sovellus ei käynnisty. */
 {const m=/^#role=clock&c=([A-Za-z0-9_-]+)$/.exec(location.hash);if(m){clockRole(m[1]);return;}}
 {const m=/^#role=stats&c=([A-Za-z0-9_-]+)$/.exec(location.hash);if(m){statsRole(m[1]);return;}}
+{const m=/^#role=shot&c=([A-Za-z0-9_-]+)$/.exec(location.hash);if(m){shotRole(m[1]);return;}}
 
 /* ---------- Rendering ---------- */
 function roster(t){return sortNums(parseNums(CFG[t].roster)).slice(0,20);}
@@ -1313,6 +1385,9 @@ function buildTeamPanels(){
         '<button class="btn" data-act="pts" data-team="'+t+'" data-n="3">+3<kbd class="kh">'+(t==='home'?'3':'0')+'</kbd></button>'+
       '</div>'+
       '<div class="picker" hidden><div class="picker-h"><span class="picker-t"></span><button class="btn small ghost" data-act="skipscorer" data-team="'+t+'">Ohita</button></div><div class="pnums"></div></div>'+
+      '<div class="ftp" hidden><div class="picker-h"><b class="ftp-t"></b><button class="btn small ghost" data-act="ftdone">Valmis</button></div>'+
+        '<div class="row r4">'+[0,1,2,3].map(n=>'<button class="btn small" data-act="ftn" data-n="'+n+'">'+(n?n+' VH':'Ei vapaaheittoja')+'</button>').join('')+'</div>'+
+        '<div class="ftp-body"><p class="sub">Heittäjä</p><div class="pnums ftp-p"></div><div class="ftp-att"><b class="ftp-i"></b><button class="btn" data-act="ftin">Sisään</button><button class="btn" data-act="ftout">Ohi</button></div></div></div>'+
       '<div class="row r2">'+
         '<button class="btn" data-act="to" data-team="'+t+'">Aikalisä<span class="to-left"></span></button>'+
         '<button class="btn" data-act="foul" data-team="'+t+'"><span class="foul-lbl">Virhe, ei pelaajaa</span><span class="to-left fouls-left"></span></button>'+
@@ -1348,6 +1423,14 @@ function renderAll(){
       panel.querySelector('.picker-t').textContent='Kuka teki +'+pe.n+'?';
       panel.querySelector('.pnums').innerHTML=roster(t).map(p=>'<button class="btn small" data-act="scorer" data-team="'+t+'" data-p="'+p+'">'+esc(pnum(t,p))+'</button>').join('');
     }else pk.hidden=true;
+    const fp=panel.querySelector('.ftp'),F=S.ftp&&S.ftp.tm===t?S.ftp:null;fp.hidden=!F;
+    if(F){
+      const fe=S.ev.find(e=>e.id===F.fe);
+      panel.querySelector('.ftp-t').textContent='Vapaaheitot: '+nm(t)+(fe?' ('+foulMark(fe)+(fe.p?' #'+fe.p:'')+' '+nm(fe.tm)+')':'');
+      panel.querySelectorAll('[data-act="ftn"]').forEach(b=>{const n=+b.dataset.n;b.classList.toggle('on',n===F.n);b.disabled=n<F.done;});
+      panel.querySelector('.ftp-body').hidden=!F.n;
+      if(F.n){panel.querySelector('.ftp-p').innerHTML=roster(t).map(p=>'<button class="btn small'+(p===F.p?' on':'')+'" data-act="ftp" data-p="'+p+'" title="'+esc(pname(t,p))+'">#'+p+'</button>').join('');panel.querySelector('.ftp-i').textContent='Heitto '+(F.done+1)+'/'+F.n;}
+    }
     panel.querySelector('.foul-lbl').textContent=CFG.playerFouls?'Virhe, ei pelaajaa':'Joukkuevirhe';
     if(!rmMode[t])panel.querySelector('.rm-btn').textContent=CFG.playerFouls?'Poista virhe':'Poista joukkuevirhe';
     panel.querySelector('[data-act="to"] .to-left').textContent=toLeft(t)+' jäljellä';
@@ -1364,8 +1447,8 @@ function renderAll(){
   $('arrowL').classList.toggle('on',S.arrow==='home');$('arrowR').classList.toggle('on',S.arrow==='away');
   $('nextBtn').textContent=S.over?'Aloita uusi peli':(S.period>=CFG.periods?'Päätä peli':'Seuraava jakso ('+periodName(S.period+1)+')');
   const u=H[H.length-1];$('undoBtn').querySelector('.bl').textContent=u?'Kumoa: '+u.label:'Kumoa';$('undoBtn').disabled=!u;
-  {const sh=shotOn()&&!remoteClock()?'':'none';$('shotRow').style.display=sh;$('shotSub').style.display=sh;$('shotSetRow').style.display=sh;}
-  document.body.classList.toggle('remoteclk',remoteClock());$('clkBox').hidden=!remoteClock();$('clkBtn').hidden=!liveOn()||hallClock();$('stBtn').hidden=!liveOn();$('stBtn').textContent=LIVE.st?'Tilastoija ✓ (QR)':'Tilastoija (QR)';$('tkRestBtn').hidden=!liveOn();clkBadge();
+  {const sh=shotOn()&&!remoteClock()&&!remoteShot()?'':'none';$('shotRow').style.display=sh;$('shotSub').style.display=sh;$('shotSetRow').style.display=sh;}
+  document.body.classList.toggle('remoteclk',remoteClock());$('clkBox').hidden=!remoteClock();$('shdBox').hidden=!remoteShot();shdBadge();$('clkBtn').hidden=!liveOn()||hallClock();$('stBtn').hidden=!liveOn();$('stBtn').textContent=LIVE.st?'Tilastoija ✓ (QR)':'Tilastoija (QR)';$('tkRestBtn').hidden=!liveOn();clkBadge();
   document.body.classList.toggle('hallclock',hallClock());$('fixSum').textContent=hallClock()?'Jakson korjaus':'Kellon ja jakson korjaus';
   {const b=$('last2Btn');b.hidden=!hallClock()||isPre()||S.over||S.period<CFG.periods;b.textContent='Viimeiset 2 min'+(S.last2?' ✓':'');b.classList.toggle('on',!!S.last2);b.setAttribute('aria-pressed',!!S.last2);}
   $('statsBtn').hidden=!CFG.stats;
@@ -1391,12 +1474,12 @@ function tick(){
   if(S.clock.running&&hallClock()){stopClock();save();}
   if(S.clock.running){
     if(gameLeft()<=0){
-      const s=shotLeft();S.clock.running=false;S.clock.base=0;S.shot.base=s;if(!remoteClock())buzz();
+      const s=shotLeft();S.clock.running=false;S.clock.base=0;if(!S.shot.ind)S.shot.base=s;if(!remoteClock())buzz();
       const msg=periodName()+' päättyi';
       if(S.period>=CFG.periods)setTimeout(()=>{if(!S.over&&gameLeft()<=0&&S.period>=CFG.periods)askEnd();},1400);
       evPush('end',null);
       toast(msg);logE(msg,true);commit();
-    }else if(shotOn()&&!remoteClock()&&S.shot.base>0&&shotLeft()<=0){
+    }else if(shotOn()&&!remoteClock()&&!S.shot.ind&&S.shot.base>0&&shotLeft()<=0){
       stopClock();S.shot.base=0;buzz();toast('Heittokellorikkomus');logE('Heittokellorikkomus');commit();
     }
   }
@@ -1466,10 +1549,17 @@ $('controls').addEventListener('click',e=>{
     case 'special':openSpecial(d.team);break;
     case 'scorer':assignScorer(d.team,d.p);break;
     case 'skipscorer':skipScorer(d.team);break;
+    case 'ftn':ftN(+d.n);break;
+    case 'ftp':if(S.ftp){S.ftp.p=S.ftp.p===d.p?null:d.p;commit();}break;
+    case 'ftin':ftShot(true);break;
+    case 'ftout':ftShot(false);break;
+    case 'ftdone':if(S.ftp){S.ftp=null;commit();}break;
     case 'settime':applyTimeIn();break;
     case 'setshot':applyShotIn();break;
     case 'roster':openRoster(d.team);break;
-    case 'clkqr':clkOpen();break;
+    case 'clkqr':roleOpen();break;
+    case 'shdqr':if(LIVE.shd)shdShow();break;
+    case 'shdtake':shdTake();break;
     case 'clktake':clkTake();break;
     case 'stqr':stOpen();break;
     case 'tkrestore':tkRestoreAsk();break;
@@ -1645,7 +1735,7 @@ function applySpecial(){
     const wasOut=coachOut(t);
     pushHist(FT_NAME[ft]+' '+nm(t));
     if(ft==='C')S.coachT[t]++;else S.benchT[t]++;
-    evPush('cfoul',t,{cf:ft,c:(S.coachT[t]||0)+(S.benchT[t]||0)});
+    ftAfter(evPush('cfoul',t,{cf:ft,c:(S.coachT[t]||0)+(S.benchT[t]||0)}),t,ft);
     logE(FT_NAME[ft]+' '+nm(t)+' (päävalmentajalle, ei joukkuevirhe)');
     if(!wasOut&&coachOut(t)){toast(nm(t)+': päävalmentaja erotettu pelistä');logE(nm(t)+': päävalmentaja erotettu pelistä',true);}
     else toast(FT_NAME[ft]+', '+nm(t));
@@ -1656,7 +1746,7 @@ function applySpecial(){
   S.players[t][p]=(S.players[t][p]||0)+1;S.teamFouls[t]++;
   const sp=S.special[t][p]||(S.special[t][p]={list:[],out:''});
   sp[ft]=(sp[ft]||0)+1;sp.list.push(ft);sp.out=spOut(sp);
-  evPush('foul',t,{p,c:S.players[t][p],tf:S.teamFouls[t],ft});
+  ftAfter(evPush('foul',t,{p,c:S.players[t][p],tf:S.teamFouls[t],ft}),t,ft);
   logE(FT_NAME[ft]+' #'+p+' '+nm(t)+' (pelaajalla '+S.players[t][p]+'), joukkuevirheet '+S.teamFouls[t]);
   const why=sp.out||((S.players[t][p]>=CFG.foulOut)?CFG.foulOut+' virhettä':'');
   if(why){toast('#'+p+' '+nm(t)+' erotettu pelistä: '+why);logE('#'+p+' '+nm(t)+' erotettu pelistä: '+why);}
@@ -1686,6 +1776,7 @@ function unfoul(t,p){
   if(p)S.players[t][p]--;
   S.teamFouls[t]=Math.max(0,S.teamFouls[t]-1);
   const re=evRemoveLast(e=>e.k==='foul'&&e.tm===t&&(p?e.p===p:!e.p));
+  if(re&&S.ftp&&S.ftp.fe===re.id)S.ftp=null;
   if(re&&re.ft&&p&&S.special[t][p]){const sp=S.special[t][p];sp[re.ft]=Math.max(0,(sp[re.ft]||0)-1);const ix=sp.list.lastIndexOf(re.ft);if(ix>=0)sp.list.splice(ix,1);sp.out=spOut(sp);}
   logE('Virhe poistettu'+(p?': #'+p:'')+' '+nm(t)+', joukkuevirheet '+S.teamFouls[t]);
   setRm(t,false);toast('Virhe poistettu'+(p?': #'+p:'')+', '+nm(t));commit();
@@ -2006,9 +2097,10 @@ function statsData(){
   let maxPer=S.period;
   S.ev.forEach(e=>{
     if(e.per>maxPer)maxPer=e.per;
+    if(e.k==='ftmiss'&&e.p){const o=pl[e.tm][e.p]||(pl[e.tm][e.p]={pts:0,1:0,2:0,3:0,mi:0});o.mi++;}
     if(e.k!=='pts')return;
     byPer[e.tm][e.per]=(byPer[e.tm][e.per]||0)+e.n;
-    if(e.n>0&&e.p){const o=pl[e.tm][e.p]||(pl[e.tm][e.p]={pts:0,1:0,2:0,3:0});o.pts+=e.n;o[e.n]++;}
+    if(e.n>0&&e.p){const o=pl[e.tm][e.p]||(pl[e.tm][e.p]={pts:0,1:0,2:0,3:0,mi:0});o.pts+=e.n;o[e.n]++;}
     else other[e.tm]+=e.n;
   });
   return {pl,byPer,other,maxPer};
@@ -2016,8 +2108,10 @@ function statsData(){
 const perShort=p=>p>CFG.periods?'JA'+(p-CFG.periods):String(p);
 function evText(e){
   if(e.k==='pts')return e.n>0?'+'+e.n:'Korjaus −'+Math.abs(e.n);
-  if(e.k==='foul')return e.ft?FT_NAME[e.ft]+(e.p?' (pelaajan '+e.c+'.)':''):(e.p?'Virhe (pelaajan '+e.c+'.)':'Joukkuevirhe');
-  if(e.k==='cfoul')return FT_NAME[e.cf||'C']+' (päävalmentajan '+e.c+'.)';
+  const pen=e.fts?(e.k==='foul'&&!e.ft?' P'+e.fts:', '+e.fts+' VH'):'';
+  if(e.k==='foul')return e.ft?FT_NAME[e.ft]+pen+(e.p?' (pelaajan '+e.c+'.)':''):(e.p?'Virhe'+pen+' (pelaajan '+e.c+'.)':'Joukkuevirhe'+pen);
+  if(e.k==='cfoul')return FT_NAME[e.cf||'C']+pen+' (päävalmentajan '+e.c+'.)';
+  if(e.k==='ftmiss')return 'Vapaaheitto ohi';
   if(e.k==='to')return e.min?'Aikalisä ('+e.min+'. min)':'Aikalisä';
   if(e.k==='per')return periodName(e.per)+' alkoi';
   if(e.k==='end')return periodName(e.per)+' päättyi';
@@ -2032,12 +2126,12 @@ function renderStats(){
   TEAMS.forEach(t=>{
     let rows='',tf=0;
     teamPlayers(t).forEach(p=>{
-      const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0},f=S.players[t][p]||0;tf+=f;
-      rows+='<tr><td>'+esc(pnum(t,p))+'</td><td>'+o.pts+'</td><td>'+o[1]+'</td><td>'+o[2]+'</td><td>'+o[3]+'</td><td>'+f+'</td><td>'+esc(spList(t,p).join(' '))+(isOut(t,p)?' ✕':'')+'</td></tr>';
+      const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0,mi:0},f=S.players[t][p]||0;tf+=f;
+      rows+='<tr><td>'+esc(pnum(t,p))+'</td><td>'+o.pts+'</td><td>'+o[1]+'/'+(o[1]+o.mi)+'</td><td>'+o[2]+'</td><td>'+o[3]+'</td><td>'+f+'</td><td>'+esc(spList(t,p).join(' '))+(isOut(t,p)?' ✕':'')+'</td></tr>';
     });
     if(d.other[t])rows+='<tr><td>Ei merkitty</td><td>'+d.other[t]+'</td><td></td><td></td><td></td><td></td><td></td></tr>';
     if(S.coachT[t]||S.benchT[t])rows+='<tr><td>Päävalmentaja</td><td></td><td></td><td></td><td></td><td></td><td>'+('C '.repeat(S.coachT[t]||0)+'B '.repeat(S.benchT[t]||0)).trim()+(coachOut(t)?' ✕':'')+'</td></tr>';
-    h+='<div><div class="st-h"><span class="swatch" style="background:'+esc(CFG[t].color)+'"></span>'+esc(nm(t))+'</div><div class="st-wrap"><table class="st-table"><thead><tr><th>Nro</th><th>Pisteet</th><th>1p</th><th>2p</th><th>3p</th><th>Virheet</th><th>Erik.</th></tr></thead><tbody>'+rows+
+    h+='<div><div class="st-h"><span class="swatch" style="background:'+esc(CFG[t].color)+'"></span>'+esc(nm(t))+'</div><div class="st-wrap"><table class="st-table"><thead><tr><th>Nro</th><th>Pisteet</th><th>VH</th><th>2p</th><th>3p</th><th>Virheet</th><th>Erik.</th></tr></thead><tbody>'+rows+
       '</tbody><tfoot><tr><td>Yhteensä</td><td>'+S.score[t]+'</td><td></td><td></td><td></td><td>'+(CFG.playerFouls?tf:'')+'</td><td></td></tr></tfoot></table></div></div>';
   });
   h+='</div>';
@@ -2049,8 +2143,8 @@ function sheetRows(){return S.ev.map(e=>[periodName(e.per),e.g==null?'':fmtGame(
 function statsText(){
   const d=statsData();let out=nm('home')+' '+S.score.home+' – '+S.score.away+' '+nm('away')+'\n'+offText().map(x=>x+'\n').join('');
   TEAMS.forEach(t=>{
-    out+='\n'+nm(t)+'\nNro\tPisteet\t1p\t2p\t3p\tVirheet\n';
-    teamPlayers(t).forEach(p=>{const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0};out+=pnum(t,p)+'\t'+o.pts+'\t'+o[1]+'\t'+o[2]+'\t'+o[3]+'\t'+(S.players[t][p]||0)+(spList(t,p).length?'\t'+spList(t,p).join(' '):'')+(isOut(t,p)?' (erotettu)':'')+'\n';});
+    out+='\n'+nm(t)+'\nNro\tPisteet\tVH\t2p\t3p\tVirheet\n';
+    teamPlayers(t).forEach(p=>{const o=d.pl[t][p]||{pts:0,1:0,2:0,3:0,mi:0};out+=pnum(t,p)+'\t'+o.pts+'\t'+o[1]+'/'+(o[1]+o.mi)+'\t'+o[2]+'\t'+o[3]+'\t'+(S.players[t][p]||0)+(spList(t,p).length?'\t'+spList(t,p).join(' '):'')+(isOut(t,p)?' (erotettu)':'')+'\n';});
     if(S.coachT[t]||S.benchT[t])out+='Päävalmentaja\tC '+(S.coachT[t]||0)+', B '+(S.benchT[t]||0)+(coachOut(t)?' (erotettu)':'')+'\n';
     if(d.other[t])out+='Ei merkitty\t'+d.other[t]+'\n';
   });
@@ -2252,7 +2346,7 @@ $('preDlg').addEventListener('click',e=>{
   const add=e.target.closest('[data-pre-add]'),del=e.target.closest('[data-pre-del]');
   if(add){const tb=document.querySelector('#preRosters tbody[data-team="'+add.dataset.preAdd+'"]');tb.insertAdjacentHTML('beforeend',preRow(add.dataset.preAdd,'','','',false));tb.lastElementChild.querySelector('.pr-no').focus();preRefresh();}
   else if(del){del.closest('tr').remove();preRefresh();}
-  else if(e.target.closest('[data-act="clkqr"]'))clkOpen();
+  else if(e.target.closest('[data-act="clkqr"]'))roleOpen();
   else if(e.target.closest('[data-act="stqr"]'))stOpen();
   else if(e.target.id==='preClockGo'){
     const m=Number(String($('preMinIn').value).replace(',','.'));
@@ -2328,7 +2422,7 @@ function tkStart(){
 // Ottelun palautus (game_restore, vain pöytäkirja-avaimella): tapahtumat pelitilaksi samoin säännöin kuin kirjattaessa. Tapahtumat
 // saavat samat tunnisteet ja merkitään lähetetyiksi, joten mitään ei lähetetä uudelleen; tunnisteettomat (muualla kirjatut) lasketaan
 // mukaan mutta eivät lähde. Kello jää pysäytetyksi. Loki, kumoamishistoria, kirjausajat, hallintanuoli ja heittokello eivät palaudu.
-const RS_K={points:'pts',correction:'pts',foul:'foul',timeout:'to',period_start:'per',period_end:'end',game_end:'final'};
+const RS_K={points:'pts',correction:'pts',foul:'foul',timeout:'to',period_start:'per',period_end:'end',game_end:'final',stat:'ftmiss'};
 function tkFetch(c){return rpc(c,'game_restore',{p_game:c.game,p_token:c.token}).then(r=>{if(!r||!Array.isArray(r.events))throw new Error('bad');return r;});}
 // Ennen uutta peliä: onko ottelu jo kirjattu Turnauskoriin (laite vaihtui, akku loppui tai peli nollattiin)? start(huomautus) = tavallinen aloitus.
 function tkFresh(d,start){
@@ -2353,11 +2447,15 @@ function tkRebuild(r){
   const go=p=>{while(S.period<p)step(S.period+1,true);if(S.period>p)step(p,false);};
   r.events.forEach(x=>{
     const k=x&&RS_K[x.type],t=x&&TEAMS.includes(x.side)?x.side:null;if(!k||(!t&&(k==='pts'||k==='foul'||k==='to')))return;
+    // Tilastotapahtumista vain tämän laitteen ohi menneet vapaaheitot (tunniste ft-…); tilastoijan tapahtumat (st-…) jäävät sille
+    if(k==='ftmiss'&&!(t&&x.detail&&x.detail.kind==='ft_miss'&&/^ft-/.test(String(x.id))))return;
     const per=Math.max(1,Math.min(99,Math.round(+x.period)||S.period));go(per);
     const g=x.clock==null||!isFinite(+x.clock)?null:Math.max(0,Math.round(+x.clock))*1000,kind=x.detail&&typeof x.detail==='object'?String(x.detail.kind||''):'';
     const j=x.jersey!=null&&/^(00|\d{1,2})$/.test(String(x.jersey))?String(x.jersey):null;
     const e={id:typeof x.id==='string'&&x.id?x.id:null,k,tm:t,per,g,t:null};
     if(k==='pts'){e.n=Math.round(+x.points)||0;e.p=j;S.score[t]=Math.max(0,S.score[t]+e.n);}
+    const fts=x.detail&&[1,2,3].includes(x.detail.fts)?x.detail.fts:0;if(fts&&k==='foul')e.fts=fts;
+    if(k==='ftmiss')e.p=j;
     else if(k==='foul'&&(kind==='C'||kind==='B')){e.k='cfoul';e.cf=kind;if(kind==='C')S.coachT[t]++;else S.benchT[t]++;e.c=S.coachT[t]+S.benchT[t];}
     else if(k==='foul'){
       S.teamFouls[t]++;e.p=j;e.c=j?(S.players[t][j]=(S.players[t][j]||0)+1):null;e.tf=S.teamFouls[t];
@@ -2375,6 +2473,7 @@ function tkRebuild(r){
   S.clock={running:false,base:Math.round(Math.max(0,Math.min(MAXT,left))),startedAt:0};
   if(S.ev.length||r.status==='live'||r.status==='finished'){S.phase='game';S.started=true;if(r.status==='finished')S.over=true;}else ensurePre();
   if(LIVE.clk)LIVE.clk.at=null;
+  if(LIVE.shd)LIVE.shd.at=null;
   LIVE.state='';LIVE.err=false;liveSave();
   logE('Ottelu palautettu Turnauskorista: '+r.events.length+' tapahtumaa, tilanne '+S.score.home+'–'+S.score.away+'. Loki, kumoamishistoria, kirjausajat, hallintanuoli ja heittokello eivät palaudu; kello on pysäytetty.',true);commit();toast('Ottelu palautettu Turnauskorista. Kello on pysäytetty; loki, kumoamishistoria ja hallintanuoli eivät palaudu.');
 }
@@ -2419,8 +2518,8 @@ function liveCfg(x){
 }
 const liveOn=()=>!SCREEN&&!!(CFG.tk&&CFG.tk.live);
 function liveSave(){try{localStorage.setItem(LIVEKEY,JSON.stringify(Object.assign({},LIVE,{busy:false})));}catch(e){}}
-function liveReset(){LIVE={game:liveOn()?CFG.tk.live.game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false,revoke:!!(LIVE.clk||LIVE.revoke),strev:!!(LIVE.st||LIVE.strev)};liveSave();liveBadge();}
-const EVT={pts:'points',foul:'foul',cfoul:'foul',to:'timeout',per:'period_start',end:'period_end',final:'game_end'};
+function liveReset(){LIVE={game:liveOn()?CFG.tk.live.game:'',sent:{},state:'',refs:null,denied:false,err:false,busy:false,revoke:!!(LIVE.clk||LIVE.revoke),shrev:!!(LIVE.shd||LIVE.shrev),strev:!!(LIVE.st||LIVE.strev)};liveSave();liveBadge();}
+const EVT={pts:'points',foul:'foul',cfoul:'foul',to:'timeout',per:'period_start',end:'period_end',final:'game_end',ftmiss:'stat'};
 function liveOp(e){
   const type=e.k==='pts'&&e.n<0?'correction':EVT[e.k];if(!type)return null;
   const o={op:'add',id:e.id,type,period:e.per||null,clock:e.g==null?null:Math.max(0,Math.round(e.g/1000))};
@@ -2429,6 +2528,8 @@ function liveOp(e){
   if(e.p&&/^(00|\d{1,2})$/.test(String(e.p)))o.jersey=String(e.p);
   if(e.k==='foul')o.detail={kind:e.ft||'P'};
   if(e.k==='cfoul')o.detail={kind:e.cf==='C'?'C':'B'};
+  if(e.fts&&o.detail)o.detail.fts=e.fts;
+  if(e.k==='ftmiss')o.detail={kind:'ft_miss'};
   return o;
 }
 function liveStateSig(){return (remoteClock()?[S.phase,S.over,S.period,'kellolaite']:[S.phase,S.over,S.period,S.clock.running,S.clock.base,S.clock.startedAt]).join('|');}
@@ -2509,6 +2610,7 @@ function clkOpen(){
   const c=CFG.tk.live;
   rpc(c,'role_token',{p_game:c.game,p_token:c.token,p_role:'clock'}).then(r=>{
     if(!r||!/^[0-9a-f]{64}$/.test(r.token))throw new Error('bad');
+    if(LIVE.shd)shdTake();
     const d={url:c.url,key:c.key,game:c.game,token:r.token,periods:CFG.periods,periodMin:CFG.periodMin,otMin:CFG.otMin,shotClock:!!CFG.shotClock,
       per:S.period,left:Math.round(gameLeft()),shot:Math.round(shotLeft()),title:nm('home')+' – '+nm('away')};
     LIVE.clk={token:r.token,link:location.href.split('#')[0]+'#role=clock&c='+tkEncode(d),at:null};LIVE.revoke=false;
@@ -2560,6 +2662,170 @@ function clkRevoke(){
     .catch(e=>{if(e.message==='denied')LIVE.revoke=false;}).finally(()=>{CLK.busy=false;liveSave();});
 }
 setInterval(()=>{clkPoll();clkRevoke();},1000);
+/* ---------- Heittokellolaite (vain heittokello) ---------- */
+/* Pelikello jää tähän laitteeseen; heittokello annetaan erilliselle laitteelle: role_token 'shot', linkki #role=shot&c=<base64url JSON>
+   {url, key, game, token, shot, title} (shot = heittokello antohetkellä ms). Heittokellolaite lähettää {op:'shot', shot_ms, running};
+   palvelin tallentaa live.shot = {shot_ms, running, at}. Tämä laite kysyy game_live-funktiolta noin sekunnin välein ja näyttää
+   heittokellon (S.shot.ind = käy pelikellosta riippumatta, held = seis) myös näyttöikkunassa, mutta ei aja eikä soita sitä.
+   Kellolaite ja heittokellolaite eivät ole yhtä aikaa käytössä. LIVE.shd = {token, link, at}; LIVE.shrev = takaisinotto lähettämättä. */
+const remoteShot=()=>liveOn()&&!!LIVE.shd&&!LIVE.clk&&shotOn();
+const SHD={busy:false,ok:0,err:false,has:false};
+function roleOpen(){
+  if(!liveOn()||hallClock())return;
+  if(LIVE.clk){clkShow();return;}
+  if(LIVE.shd){shdShow();return;}
+  if(!shotOn()){clkOpen();return;}
+  ask('Kellolaite','Mitä siirretään toiselle laitteelle? Vain heittokello: pelikello jää tähän laitteeseen ja heittokello erilliselle laitteelle.',[{label:'Siirrä vain heittokello',fn:shdOpen},{label:'Siirrä pelikello ja heittokello',primary:true,fn:clkOpen}]);
+}
+function shdBadge(){
+  const b=$('shdSt');if(!b)return;
+  const ok=!SHD.err&&SHD.has&&now()-SHD.ok<5000;
+  b.className='clk-st'+(ok?' ok':SHD.err?' err':'');
+  b.textContent=ok?'Yhteys ok':SHD.err?'Ei yhteyttä':'Odotetaan heittokellolaitetta…';
+}
+function shdOpen(){
+  if(!liveOn()||!shotOn())return;
+  if(LIVE.shd){shdShow();return;}
+  const c=CFG.tk.live;
+  rpc(c,'role_token',{p_game:c.game,p_token:c.token,p_role:'shot'}).then(r=>{
+    if(!r||!/^[0-9a-f]{64}$/.test(r.token))throw new Error('bad');
+    if(LIVE.clk)clkTake();
+    const v=Math.round(shotLeft()),d={url:c.url,key:c.key,game:c.game,token:r.token,shot:v,title:nm('home')+' – '+nm('away')};
+    LIVE.shd={token:r.token,link:location.href.split('#')[0]+'#role=shot&c='+tkEncode(d),at:null};LIVE.shrev=false;
+    S.shot={base:v,startedAt:now(),held:true,ind:true};
+    SHD.has=false;SHD.err=false;liveSave();logE('Heittokello annettu heittokellolaitteelle',true);commit();shdShow();
+  }).catch(e=>toast(e.message==='denied'?'Pöytäkirja-avain ei kelpaa. Avaa ottelu uudelleen Turnauskorista.':'Heittokellolaitteen koodia ei saatu. Tarkista verkkoyhteys.'));
+}
+function shdShow(){
+  const link=LIVE.shd.link;
+  $('shdLink').value=link;
+  try{const q=qrcode(0,'M');q.addData(link);q.make();$('shdQr').innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true});}
+  catch(e){$('shdQr').textContent='QR-koodia ei voitu näyttää. Käytä linkkiä.';}
+  if(!$('shdDlg').open)$('shdDlg').showModal();
+}
+// Heittokellolaitteen tila: alkuhetki = palvelimen aikaleima - kellojen ero (kuten kellolaitteella)
+function shdPoll(){
+  if(!remoteShot()||SHD.busy)return;
+  const c=CFG.tk.live,t0=now();SHD.busy=true;
+  rpc(c,'game_live',{p_game:c.game,p_token:c.token}).then(r=>{
+    const t1=now(),k=r&&r.live&&r.live.shot;
+    SHD.err=false;SHD.ok=t1;SHD.has=!!k;
+    if(k&&remoteShot()&&k.at!==LIVE.shd.at&&isFinite(r.now_ms)){
+      const off=r.now_ms-(t0+t1)/2;
+      S.shot={base:k.shot_ms==null?S.shot.base:Math.max(0,Math.min(99000,+k.shot_ms)),startedAt:Math.round(k.at-off),held:!k.running,ind:true};
+      LIVE.shd.at=k.at;liveSave();save();renderAll();
+    }
+  }).catch(()=>{SHD.err=true;}).finally(()=>{SHD.busy=false;shdBadge();});
+}
+function shdTake(){
+  if(!LIVE.shd)return;
+  if($('shdDlg').open)$('shdDlg').close();
+  const v=Math.round(shotLeft());
+  LIVE.shd=null;LIVE.shrev=true;SHD.has=false;S.shot={base:v,startedAt:now()};liveSave();
+  logE('Heittokello otettu tähän laitteeseen ('+fmtShot(v)+')',true);commit();shdRevoke();toast('Heittokello on taas tässä laitteessa. Tarkista aika.');
+}
+function shdRevoke(){
+  if(!LIVE.shrev||SHD.busy||!liveOn())return;
+  const c=CFG.tk.live;SHD.busy=true;
+  rpc(c,'revoke_role_token',{p_game:c.game,p_token:c.token,p_role:'shot'}).then(()=>{LIVE.shrev=false;})
+    .catch(e=>{if(e.message==='denied')LIVE.shrev=false;}).finally(()=>{SHD.busy=false;liveSave();});
+}
+setInterval(()=>{shdPoll();shdRevoke();},1000);
+$('shdTake').addEventListener('click',shdTake);
+$('shdClose').addEventListener('click',()=>$('shdDlg').close());
+$('shdCopy').addEventListener('click',()=>copyLink($('shdLink')));
+/* Heittokellonäkymä (#role=shot). Laite pitää heittokellon itse (tila K laitteella) ja lähettää {op:'shot', shot_ms, running}
+   jokaisesta muutoksesta ja käynnissä 5 s välein (vain uusin tila, uudelleenyritys 3 s välein). game_live 2 s välein: ensimmäisellä
+   kerralla palvelimen live.shot, jos laitteella ei ole omaa tilaa; pelikello kirjanpitäjän tilasta (live.left_ms, running, at), ja kun
+   se pysähtyy, käynnissä oleva heittokello pysäytetään pysähtymishetken arvoon (FIBA); käynnistys on käsin. err_permission =
+   heittokello otettu takaisin. Kutsutaan ennen muun sovelluksen alustusta. */
+function shotRole(m){
+  document.body.classList.add('cdevmode');$('hdev').hidden=false;document.title='Heittokello';
+  let d=null;try{d=tkDecode(m);}catch(e){}
+  const c=liveCfg(d),msg=t=>{$('hdMsg').textContent=t;$('hdMsg').hidden=false;$('hdev').classList.add('denied');};
+  if(!c){msg('Heittokellolaitteen linkki ei kelpaa. Pyydä kirjanpitäjältä uusi QR-koodi.');$('hdNet').hidden=true;return;}
+  CFG=defCfg();
+  const n=(v,lo,hi,df)=>{v=Number(v);return v!==null&&isFinite(v)&&v>=lo&&v<=hi?v:df;},KH='bb-shot-'+c.token.slice(0,16);
+  if(typeof d.title==='string')$('hdTitle').textContent=d.title.slice(0,80);
+  let K=null;try{K=JSON.parse(localStorage.getItem(KH)||'null');}catch(e){}
+  const fresh=!K||typeof K.sb!=='number';
+  if(fresh)K={run:false,sb:n(d.shot,0,60000,24000),at:0};
+  let ver=fresh?1:0,sentVer=0,busy=false,pbusy=false,retryAt=0,lastSent=0,okAt=0,err=false,denied=false,polled=false,live={},off=0,gRun=false;
+  const sl=()=>K.run?Math.max(0,K.sb-(now()-K.at)):K.sb;
+  const rebase=()=>{K.sb=sl();K.at=now();};
+  const store=()=>{try{localStorage.setItem(KH,JSON.stringify(K));}catch(e){}};
+  function change(){ver++;store();draw();send();}
+  function net(){
+    const b=$('hdNet'),ok=!err&&now()-okAt<6000;
+    b.className='clk-st'+(denied||err?' err':ok?' ok':'');
+    b.textContent=denied?'Ei käytössä':err?'Ei yhteyttä'+(ver!==sentVer?' – lähetetään uudelleen':''):ok?'Yhteys ok':'Yhdistetään…';
+  }
+  function stop(){
+    if(K.run){rebase();K.run=false;}
+    denied=true;try{localStorage.removeItem(KH);}catch(e){}
+    msg('Heittokello on otettu takaisin kirjanpitäjälle. Tämä laite ei enää ohjaa heittokelloa.');
+  }
+  function send(){
+    if(denied||busy||!polled||now()<retryAt)return;
+    if(ver===sentVer&&!(K.run&&now()-lastSent>=5000))return;
+    const v=ver,s=Math.round(Math.min(60000,sl()));
+    busy=true;
+    rpc(c,'record_game_events',{p_game:c.game,p_token:c.token,p_ops:[{op:'shot',shot_ms:s,running:K.run&&s>0}]})
+      .then(()=>{sentVer=Math.max(sentVer,v);lastSent=okAt=now();err=false;})
+      .catch(e=>{if(e.message==='denied')stop();else{err=true;retryAt=now()+3000;}})
+      .finally(()=>{busy=false;net();if(ver!==sentVer)send();});
+  }
+  // Pelikello kirjanpitäjän tilasta (aikaleima laitteen ajassa: palvelimen aika + ero); null = ei tietoa (esim. hallin kello)
+  function game(){
+    const L=live,at=+L.at;if(L.left_ms==null||!isFinite(+L.left_ms))return null;
+    return {left:Math.max(0,+L.left_ms-(L.running&&isFinite(at)?Math.max(0,now()-off-at):0)),run:!!L.running,at:isFinite(at)?at+off:null};
+  }
+  function poll(){
+    if(denied||pbusy)return;
+    const t0=now();pbusy=true;
+    rpc(c,'game_live',{p_game:c.game,p_token:c.token}).then(r=>{
+      const t1=now();okAt=t1;err=false;live=r&&r.live&&typeof r.live==='object'?r.live:{};
+      if(r&&isFinite(+r.now_ms))off=(t0+t1)/2-r.now_ms;
+      if(!polled){
+        polled=true;const k=live.shot;
+        if(fresh&&k&&typeof k.shot_ms==='number'&&isFinite(+k.at)){K.sb=k.shot_ms;K.run=!!k.running;K.at=k.at+off;ver=0;store();}
+      }
+      const g=game(),gr=!!(g&&g.run);
+      if(gRun&&!gr&&K.run){const t=g&&g.at!=null?Math.max(K.at,Math.min(now(),g.at)):now();K.sb=Math.max(0,K.sb-(t-K.at));K.run=false;K.at=now();toast('Pelikello pysähtyi: heittokello pysäytetty');change();}
+      gRun=gr;
+    }).catch(e=>{if(e.message==='denied')stop();else err=true;}).finally(()=>{pbusy=false;net();send();});
+  }
+  function tick(){if(K.run&&!denied&&sl()<=0){K.sb=0;K.run=false;K.at=now();buzz();toast('Heittokellorikkomus');change();}}
+  function draw(){
+    const txt=(el,t)=>{if(el.textContent!==t)el.textContent=t;},g=game();
+    txt($('hdShot'),fmtShot(sl()));
+    txt($('hdGame'),g?'Pelikello '+fmtGame(g.left)+(g.run?' ▶':' ■'):'Pelikello: ei tietoa');
+    const b=$('hdStart');txt(b,K.run?'Pysäytä':'Käynnistä');b.classList.toggle('running',K.run);
+  }
+  function act(a,el){
+    if(denied)return;
+    ensureAudio();
+    if(a==='toggle'){if(K.run){rebase();K.run=false;}else{if(sl()<=0){toast('Aseta ensin 24 tai 14');return;}rebase();K.run=true;}}
+    else if(a==='shot'){rebase();K.sb=+el.dataset.s*1000;}
+    else if(a==='adj'){rebase();K.sb=Math.max(0,Math.min(60000,K.sb+(+el.dataset.ms)));}
+    else return;
+    change();
+  }
+  $('hdev').addEventListener('click',e=>{const b=e.target.closest('[data-hd]');if(b){if(e.detail>0)b.blur();act(b.dataset.hd,b);}});
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const k=e.key.toLowerCase();
+    if(k===' '){e.preventDefault();act('toggle');}
+    else if(k==='s'||k==='d')act('shot',{dataset:{s:k==='s'?24:14}});
+  });
+  document.addEventListener('pointerdown',ensureAudio);
+  const wake=()=>{try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}};
+  wake();document.addEventListener('visibilitychange',wake);
+  window.addEventListener('online',()=>{retryAt=0;send();poll();});
+  setInterval(tick,100);setInterval(()=>{send();net();},1000);setInterval(poll,2000);
+  const loop=()=>{draw();requestAnimationFrame(loop);};
+  draw();net();poll();requestAnimationFrame(loop);
+}
 /* Kellonäkymä (#role=clock): vain peli- ja heittokello. Linkin c = {url, key, game, token (kellolaitteen avain), periods, periodMin,
    otMin, shotClock, per, left, shot, title}. Laite pitää ajan itse (tila K tallessa laitteella) ja lähettää koko tilan {op:'clock'}
    jokaisesta muutoksesta ja käynnissä 5 s välein; jonossa on vain uusin tila (lähetyshetken aika), uudelleenyritys 3 s välein.
@@ -2737,7 +3003,7 @@ function statsRole(m){
     return {n:String(o.n||'').slice(0,40)||df,c:/^#[0-9a-f]{6}$/i.test(o.c||'')?o.c:'#5c6b80',p};
   };
   const T={home:team(d.h,'Koti'),away:team(d.a,'Vieras')};
-  const KIND={miss2:'Ohi 2p',miss3:'Ohi 3p',ft_miss:'Vapaaheitto ohi',oreb:'Hyökkäyslevypallo',dreb:'Puolustuslevypallo',ast:'Syöttö',stl:'Riisto',blk:'Blokki',tov:'Menetys',shot:'Heiton paikka'};
+  const KIND={miss2:'2p ohi',miss3:'3p ohi',ft_miss:'Vapaaheitto ohi',oreb:'Hyökkäyslevypallo',dreb:'Puolustuslevypallo',ast:'Syöttö',stl:'Riisto',blk:'Blokki',tov:'Menetys',shot:'Heiton paikka'};
   $('sdTitle').textContent=T.home.n+' – '+T.away.n;
   const KS='bb-stats-'+c.token.slice(0,16);
   let ST=null;try{ST=JSON.parse(localStorage.getItem(KS)||'null');}catch(e){}
@@ -2772,7 +3038,7 @@ function statsRole(m){
   // Pelaaja ja tapahtuma valittu (kumpi tahansa ensin); ohiheitolle paikka kenttäkuvaan
   function choose(s,j,k){
     sel=null;pact=null;
-    if(k==='miss2'||k==='miss3'){openDlg({mode:'miss',kind:k,side:s,j,at:cur()});draw();return;}
+    if(k==='miss'){openDlg({mode:'miss',side:s,j,at:cur()});draw();return;}
     record(s,j,k,cur());
   }
   // Korin syöttäjä (ast, j = syöttäjä) tai heiton paikka (shot, xy); aiempi oma tieto korvataan, tyhjä poistaa
@@ -2805,7 +3071,7 @@ function statsRole(m){
         if(x.type==='points'||x.type==='correction')score[x.side]=Math.max(0,score[x.side]+(Math.round(+x.points)||0));
         if(typeof x.id!=='string'||!x.id)return;
         if(x.type==='points')pts.push(x);
-        else if(x.type==='stat'&&x.detail&&typeof x.detail==='object'&&KIND[x.detail.kind])stats.push(x);
+        else if(x.type==='stat'&&/^st-/.test(x.id)&&x.detail&&typeof x.detail==='object'&&KIND[x.detail.kind])stats.push(x);
       });
       bq=pts.filter(x=>+x.points>=2).map(x=>({id:x.id,side:x.side,points:Math.round(+x.points),jersey:J(x.jersey),
         period:Math.max(1,Math.round(+x.period)||1),clock:x.clock==null||!isFinite(+x.clock)?null:Math.max(0,Math.round(+x.clock))}));
@@ -2874,12 +3140,15 @@ function statsRole(m){
     '<rect x=".5" y=".5" width="149" height="139"/><rect x="50.5" y=".5" width="49" height="57.5"/><circle cx="75" cy="58" r="18"/><path d="M9 0V29.9A67.5 67.5 0 0 0 141 29.9V0"/>'+
     '<path d="M62.5 15.75A12.5 12.5 0 0 0 87.5 15.75"/><path d="M66 12H84"/><circle cx="75" cy="15.75" r="2.25"/><path d="M57 140A18 18 0 0 1 93 140"/></g>'+
     (xy?'<circle cx="'+(xy.x*150).toFixed(1)+'" cy="'+(xy.y*140).toFixed(1)+'" r="4" fill="#C8322A" stroke="#fff" stroke-width="1"/>':'')+'</svg>';
+  // Kolmen pisteen heitto FIBA-kentällä (cm, kori 157,5 cm päätyrajasta, kaari 675 cm, kulmat 90 cm sivurajasta 299 cm asti)
+  const isThree=xy=>{const x=xy.x*1500,y=xy.y*1400;return (y<=299&&(x<90||x>1410))||Math.hypot(x-750,y-157.5)>675;};
   const court=xy=>svg(xy,'court')+'<p class="hint" style="margin:0">Napauta heiton paikka. Kori on ylhäällä; vasen ja oikea kuten keskiviivalta koria kohti katsottuna.</p>';
   const xyOf=(el,ev)=>{const r=el.getBoundingClientRect(),q=v=>Math.round(Math.max(0,Math.min(1,v))*1000)/1000;return {x:q((ev.clientX-r.left)/r.width),y:q((ev.clientY-r.top)/r.height)};};
   function drawDlg(){
     const miss=dlg.mode==='miss';
-    $('sdCancel').hidden=$('sdSkip').hidden=!miss;$('sdDone').hidden=miss;
-    if(miss){$('sdDlgBody').innerHTML='<h2>Heiton paikka</h2><p class="hint" style="margin:0 0 6px">'+h(KIND[dlg.kind]+' · '+pn(dlg.side,dlg.j)+' · '+T[dlg.side].n)+'</p>'+court(null);return;}
+    $('sdCancel').hidden=!miss;$('sdDone').hidden=miss;
+    if(miss){$('sdDlgBody').innerHTML='<h2>Ohiheitto</h2><p class="hint" style="margin:0 0 6px">'+h(pn(dlg.side,dlg.j)+' · '+T[dlg.side].n)+'</p>'+svg(null,'court')+'<p class="hint" style="margin:0">Napauta heiton paikka: kaaren takaa 3p ohi, muuten 2p ohi.</p>'+
+      '<div class="sd-np"><button class="btn" data-sd="skip" data-k="miss2">2p ohi ilman paikkaa</button><button class="btn" data-sd="skip" data-k="miss3">3p ohi ilman paikkaa</button></div>';return;}
     const b=dlg.b,a=find('ast',b.id),s=find('shot',b.id);
     $('sdDlgBody').innerHTML='<h2>Kori: '+h(pn(b.side,b.jersey))+' · '+b.points+' p</h2><p class="hint" style="margin:0">'+h(T[b.side].n+' · '+when(b))+'</p>'+
       '<h3>Syöttäjä</h3><div class="sd-grid">'+chips(b.side,a&&a.jersey,'ast',b.jersey)+'<button class="btn wide'+(a?'':' on')+'" data-sd="ast" data-j=""><b>Ei syöttäjää</b><span></span></button></div>'+
@@ -2908,7 +3177,7 @@ function statsRole(m){
     else if(a==='noloc'){setDetail(dlg.b,'shot',null,null);return;}
     else if(a==='skip'||a==='court'){
       const xy=a==='court'?xyOf(el,ev):null;
-      if(dlg.mode==='miss'){const o=dlg;$('sdDlg').close();record(o.side,o.j,o.kind,o.at,xy);}
+      if(dlg.mode==='miss'){const o=dlg;$('sdDlg').close();record(o.side,o.j,xy?(isThree(xy)?'miss3':'miss2'):el.dataset.k==='miss3'?'miss3':'miss2',o.at,xy);}
       else if(xy)setDetail(dlg.b,'shot',null,xy);
       return;
     }

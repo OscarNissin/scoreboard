@@ -2,6 +2,13 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.28.0 – 2026-12-06
+- Virheen rangaistus: virheen jälkeen valitaan vapaaheittojen määrä (Ei vapaaheittoja, 1, 2 tai 3 VH); oletus 2, kun joukkuevirheet ovat täynnä, teknisissä sekä päävalmentajan ja joukkuepenkin virheissä 1 ja muissa erikoisvirheissä 2; pöytäkirjassa FIBA-merkintä (esim. P2), ja tieto lähtee Turnauskoriin (`detail.fts`)
+- Vapaaheitot: virheen jälkeen vastapuolen paneelissa valitaan heittäjä ja kirjataan heitot Sisään tai Ohi; ohi menneet näkyvät tilastoissa (VH onnistuneet/yritykset) ja Turnauskorissa (`ft_miss`), ja palautuvat ottelun palautuksessa
+- Tilastoija: yksi Ohi-painike; heiton paikka ratkaisee, onko se 2p vai 3p (kaaren takaa 3p), ja ilman paikkaa valitaan 2p tai 3p
+- Vain heittokello toiselle laitteelle: Kellolaite (QR) kysyy, siirretäänkö pelikello ja heittokello vai vain heittokello; heittokellolaitteessa (`#role=shot`) suuri heittokello, 24 / 14, Käynnistä/Pysäytä, korjaus ja summeri, ja heittokello pysähtyy pelikellon pysähtyessä; kirjanpitäjän laite pitää pelikellon ja näyttää heittokellon; Ota heittokello tähän laitteeseen palauttaa sen
+- Vaatii Turnauskorin migraation `20261228000000_shot_role.sql`
+
 ## 1.27.0 – 2026-12-06
 - Tilastoija nopeammaksi: molempien joukkueiden pelaajat näkyvät yhtä aikaa (koti | vieras), ja kirjaus on pelaaja → tapahtuma tai tapahtuma → pelaaja; joukkueen valinta poistui
 - Uusi kori: kirjanpitäjän uusi 2 tai 3 pisteen kori näkyy tilastoijalle ylimpänä korttina; napautus kenttäkuvaan merkitsee heiton paikan, sen jälkeen valitaan syöttäjä (tai Ei syöttäjää), ja kortti siirtyy seuraavaan koriin; Ohita ja käsittelemättömien määrä
