@@ -2,6 +2,9 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.28.1 – 2026-12-06
+- Tilastoija: Vapaaheitto ohi -tapahtuma poistui; ohi menneet vapaaheitot kirjaa kirjanpitäjä vapaaheittoruudusta, joten samaa heittoa ei lasketa kahdesti (aiemmin kirjatut tilastoijan `ft_miss`-tapahtumat näkyvät ja palautuvat ennallaan)
+
 ## 1.28.0 – 2026-12-06
 - Virheen rangaistus: virheen jälkeen valitaan vapaaheittojen määrä (Ei vapaaheittoja, 1, 2 tai 3 VH); oletus 2, kun joukkuevirheet ovat täynnä, teknisissä sekä päävalmentajan ja joukkuepenkin virheissä 1 ja muissa erikoisvirheissä 2; pöytäkirjassa FIBA-merkintä (esim. P2), ja tieto lähtee Turnauskoriin (`detail.fts`)
 - Vapaaheitot: virheen jälkeen vastapuolen paneelissa valitaan heittäjä ja kirjataan heitot Sisään tai Ohi; ohi menneet näkyvät tilastoissa (VH onnistuneet/yritykset) ja Turnauskorissa (`ft_miss`), ja palautuvat ottelun palautuksessa
