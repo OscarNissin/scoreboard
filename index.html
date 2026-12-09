@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Koripallon tulostaulu</title>
+<!-- Vanha GitHub Pages -osoite siirtyy omaan domainiin (09.12.2026); polku, parametrit ja #-osa säilyvät.
+     ?vanha jättää ohjauksen väliin: vanhaan osoitteeseen tallennetut ottelut ja asetukset jäävät sinne. -->
+<script>
+  if (location.hostname === 'oscarnissin.github.io' && !/[?&]vanha(=|&|$)/.test(location.search))
+    location.replace('https://tulostaulu.pilke.dev' + location.pathname.replace(/^\/scoreboard(?=\/|$)/, '') + location.search + location.hash);
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-192.png">
@@ -957,8 +963,9 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.28.1';
+const APP_VERSION='1.28.2';
 const CHANGELOG=[
+  {v:'1.28.2',d:'2026-12-09',i:['Uusi osoite tulostaulu.pilke.dev: vanha osoite oscarnissin.github.io/scoreboard ohjaa sinne (polku, parametrit ja #-osa säilyvät). Selaimeen tallennetut ottelut ja asetukset eivät siirry; vanhan osoitteen saa auki lisäämällä perään ?vanha']},
   {v:'1.28.1',d:'2026-12-06',i:['Tilastoija: Vapaaheitto ohi -tapahtuma poistui; ohi menneet vapaaheitot kirjaa kirjanpitäjä vapaaheittoruudusta, joten samaa heittoa ei lasketa kahdesti (aiemmin kirjatut näkyvät ennallaan)']},
  {v:'1.28.0',d:'2026-12-06',i:['Virheen rangaistus: virheen jälkeen valitaan vapaaheittojen määrä (Ei vapaaheittoja, 1, 2 tai 3 VH); oletus 2, kun joukkuevirheet ovat täynnä, teknisissä sekä päävalmentajan ja joukkuepenkin virheissä 1 ja muissa erikoisvirheissä 2; pöytäkirjassa FIBA-merkintä (esim. P2), ja tieto lähtee Turnauskoriin','Vapaaheitot: virheen jälkeen vastapuolen paneelissa valitaan heittäjä ja kirjataan heitot Sisään tai Ohi; ohi menneet näkyvät tilastoissa (VH onnistuneet/yritykset) ja Turnauskorissa, ja palautuvat ottelun palautuksessa','Tilastoija: yksi Ohi-painike; heiton paikka ratkaisee, onko se 2p vai 3p (kaaren takaa 3p), ja ilman paikkaa valitaan 2p tai 3p','Vain heittokello toiselle laitteelle: Kellolaite (QR) kysyy, siirretäänkö pelikello ja heittokello vai vain heittokello; heittokellolaitteessa (#role=shot) on suuri heittokello, 24 / 14, Käynnistä/Pysäytä, korjaus ja summeri, ja se pysäyttää heittokellon pelikellon pysähtyessä; kirjanpitäjän laite pitää pelikellon ja näyttää heittokellolaitteen ajan; Ota heittokello tähän laitteeseen palauttaa sen']},
  {v:'1.27.0',d:'2026-12-06',i:['Tilastoija nopeammaksi: molempien joukkueiden pelaajat näkyvät yhtä aikaa (koti | vieras), ja kirjaus on pelaaja → tapahtuma tai tapahtuma → pelaaja; joukkueen valinta poistui','Uusi kori: kirjanpitäjän uusi 2 tai 3 pisteen kori näkyy tilastoijalle ylimpänä korttina; napautus kenttäkuvaan merkitsee heiton paikan, sen jälkeen valitaan syöttäjä (tai Ei syöttäjää), ja kortti siirtyy seuraavaan koriin; Ohita ja käsittelemättömien määrä','Kortti ei estä muuta kirjausta; käsitellyt ja ohitetut korit ovat muokattavissa Korit-listassa']},
