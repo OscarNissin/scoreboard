@@ -963,8 +963,9 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.28.2';
+const APP_VERSION='1.29.0';
 const CHANGELOG=[
+  {v:'1.29.0',d:'2026-12-15',i:['Starting five to Turnauskori: the starters marked in game preparation are sent to the Turnauskori score sheet when the game starts, and again if they are changed','If Turnauskori does not support the starting five yet, it is not sent and does not delay other events']},
   {v:'1.28.2',d:'2026-12-09',i:['New address tulostaulu.pilke.dev: the old address oscarnissin.github.io/scoreboard redirects there (path, parameters and #-part are kept). Games and settings saved in the browser do not move; open the old address by adding ?vanha to it']},
   {v:'1.28.1',d:'2026-12-06',i:['Statistician: the Missed free throw event was removed; missed free throws are recorded by the scorer in the free throw box, so the same attempt is not counted twice (earlier entries still show)']},
  {v:'1.28.0',d:'2026-12-06',i:['Foul penalty: after a foul, choose the number of free throws (No free throws, 1, 2 or 3 FT); default 2 when the team fouls are full, 1 for technical, head coach and bench fouls and 2 for other special fouls; the score sheet shows the FIBA notation (e.g. P2), and it is sent to Turnauskori','Free throws: after a foul, choose the shooter in the opponent\'s panel and record each attempt as Made or Missed; missed ones show in the stats (FT made/attempted) and in Turnauskori, and are restored with the game','Statistician: one Missed shot button; the shot location decides 2pt or 3pt (behind the arc is 3pt), and without a location you choose 2pt or 3pt','Shot clock only to another device: Clock device (QR) asks whether to hand over the game and shot clock or the shot clock only; the shot clock device (#role=shot) has a large shot clock, 24 / 14, Start/Stop, adjustment and buzzer, and stops the shot clock when the game clock stops; the scorer\'s device keeps the game clock and shows the shot clock device\'s time; Take the shot clock back to this device returns it']},
@@ -2539,6 +2540,30 @@ function liveOp(e){
   if(e.k==='ftmiss')o.detail={kind:'ft_miss'};
   return o;
 }
+// Aloitusviisikko (type 'lineup', tunniste lu-<puoli>, detail.starters = pelinumerot) lähtee, kun ottelu on alkanut, ja uudelleen
+// aloittajien muuttuessa (del + add: Turnauskorissa voimassa viimeisin). Omana pyyntönään vasta, kun muu jono on tyhjä, jotta
+// Turnauskori ilman lineup-tyyppiä (HTTP 400) ei pysäytä muuta jonoa; hylätty pudotetaan. LIVE.lu[puoli] = viimeksi kuitattu.
+function liveLineup(){
+  const p=preState(),lu=LIVE.lu||{},out=[];
+  if(S.phase!=='game')return out;
+  TEAMS.forEach(t=>{
+    const st=p.starters[t].filter(n=>/^(00|\d{1,2})$/.test(String(n))).map(String),id='lu-'+t;
+    const o=st.length?{op:'add',id,type:'lineup',side:t,period:1,clock:hallClock()?null:Math.round(periodLen(1)/1000),detail:{starters:st}}:null;
+    const sig=o?JSON.stringify(o):'';
+    if(sig!==(lu[t]||''))out.push({t,sig,ops:o?[{op:'del',id},o]:[{op:'del',id}]});
+  });
+  return out;
+}
+function liveLineupSync(){
+  const l=liveLineup(),c=CFG.tk.live,ops=[].concat(...l.map(x=>x.ops)),ack=()=>{LIVE.lu=Object.assign({},LIVE.lu);l.forEach(x=>{LIVE.lu[x.t]=x.sig;});};
+  LIVE.busy=true;
+  rpc(c,'record_game_events',{p_game:c.game,p_token:c.token,p_ops:ops})
+  .then(()=>{ack();LIVE.err=false;})
+  .catch(e=>{
+    if(e.message==='http 400'){ack();console.warn('Turnauskori rejected the starting lineup (lineup); it will not be sent.');}
+    else if(e.message==='denied'){LIVE.denied=true;toast(liveText());logE(liveText(),true);}else LIVE.err=true;})
+  .finally(()=>{LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&livePending())setTimeout(liveSync,200);});
+}
 function liveStateSig(){return (remoteClock()?[S.phase,S.over,S.period,'kellolaite']:[S.phase,S.over,S.period,S.clock.running,S.clock.base,S.clock.startedAt]).join('|');}
 // Lähetettävät toiminnot: {ops, sent (uusi kuitattu tila), state}
 function liveDiff(){
@@ -2551,7 +2576,7 @@ function liveDiff(){
   if(LIVE.refs)ops.push({op:'refs',refs:LIVE.refs});
   return {ops,sent:cur,state:st};
 }
-function livePending(){return liveOn()?liveDiff().ops.length:0;}
+function livePending(){return liveOn()?liveDiff().ops.length+liveLineup().length:0;}
 function liveText(){
   if(LIVE.denied)return 'Turnauskori: the score sheet key is not valid. Open the game again from Turnauskori.';
   const n=livePending();
@@ -2570,7 +2595,7 @@ function liveSync(){
   if(!liveOn()||LIVE.busy||LIVE.denied)return liveBadge();
   if(LIVE.game!==CFG.tk.live.game)liveReset();
   const d=liveDiff();
-  if(!d.ops.length){LIVE.state=d.state;return liveBadge();}
+  if(!d.ops.length){LIVE.state=d.state;if(liveLineup().length)return liveLineupSync();return liveBadge();}
   const ops=d.ops.slice(0,300),c=CFG.tk.live;
   LIVE.busy=true;
   rpc(c,'record_game_events',{p_game:c.game,p_token:c.token,p_ops:ops})
@@ -2582,7 +2607,7 @@ function liveSync(){
     LIVE.err=false;
   })
   .catch(e=>{if(e.message==='denied'){LIVE.denied=true;toast(liveText());logE(liveText(),true);}else LIVE.err=true;})
-  .finally(()=>{LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&liveDiff().ops.length)setTimeout(liveSync,200);});
+  .finally(()=>{LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&livePending())setTimeout(liveSync,200);});
 }
 setInterval(liveSync,5000);
 window.addEventListener('online',liveSync);

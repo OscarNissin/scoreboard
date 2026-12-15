@@ -2,6 +2,11 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.29.0 – 2026-12-15
+- Aloitusviisikko Turnauskoriin: ottelun valmistelussa merkityt aloittajat lähtevät Turnauskorin pöytäkirjaan (tapahtuma `lineup`), kun ottelu alkaa, ja uudelleen, jos niitä muutetaan; ilman merkittyjä aloittajia mitään ei lähetetä. Ei vaikuta tulokseen, kelloon, tilastoihin eikä tulostaulun näkymään
+- Jos Turnauskori ei vielä tunne `lineup`-tapahtumaa (HTTP 400), se jätetään lähettämättä (varoitus selaimen konsolissa) eikä se viivästytä muita tapahtumia
+- Turnauskorin pöytäkirja näyttää aloitusviisikon vasta sen `lineup`-migraation jälkeen; julkaise Turnauskorin migraatio ensin
+
 ## 1.28.2 – 2026-12-09
 - Uusi osoite tulostaulu.pilke.dev: vanha osoite oscarnissin.github.io/scoreboard ohjaa sinne (polku, parametrit ja #-osa säilyvät). Selaimeen tallennetut ottelut ja asetukset eivät siirry; vanhan osoitteen saa auki lisäämällä perään `?vanha`
 

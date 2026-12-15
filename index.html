@@ -963,8 +963,9 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.28.2';
+const APP_VERSION='1.29.0';
 const CHANGELOG=[
+  {v:'1.29.0',d:'2026-12-15',i:['Aloitusviisikko Turnauskoriin: ottelun valmistelussa merkityt aloittajat lähtevät Turnauskorin pöytäkirjaan, kun ottelu alkaa, ja uudelleen, jos niitä muutetaan','Jos Turnauskori ei vielä tunne aloitusviisikkoa, se jätetään lähettämättä eikä se viivästytä muita tapahtumia']},
   {v:'1.28.2',d:'2026-12-09',i:['Uusi osoite tulostaulu.pilke.dev: vanha osoite oscarnissin.github.io/scoreboard ohjaa sinne (polku, parametrit ja #-osa säilyvät). Selaimeen tallennetut ottelut ja asetukset eivät siirry; vanhan osoitteen saa auki lisäämällä perään ?vanha']},
   {v:'1.28.1',d:'2026-12-06',i:['Tilastoija: Vapaaheitto ohi -tapahtuma poistui; ohi menneet vapaaheitot kirjaa kirjanpitäjä vapaaheittoruudusta, joten samaa heittoa ei lasketa kahdesti (aiemmin kirjatut näkyvät ennallaan)']},
  {v:'1.28.0',d:'2026-12-06',i:['Virheen rangaistus: virheen jälkeen valitaan vapaaheittojen määrä (Ei vapaaheittoja, 1, 2 tai 3 VH); oletus 2, kun joukkuevirheet ovat täynnä, teknisissä sekä päävalmentajan ja joukkuepenkin virheissä 1 ja muissa erikoisvirheissä 2; pöytäkirjassa FIBA-merkintä (esim. P2), ja tieto lähtee Turnauskoriin','Vapaaheitot: virheen jälkeen vastapuolen paneelissa valitaan heittäjä ja kirjataan heitot Sisään tai Ohi; ohi menneet näkyvät tilastoissa (VH onnistuneet/yritykset) ja Turnauskorissa, ja palautuvat ottelun palautuksessa','Tilastoija: yksi Ohi-painike; heiton paikka ratkaisee, onko se 2p vai 3p (kaaren takaa 3p), ja ilman paikkaa valitaan 2p tai 3p','Vain heittokello toiselle laitteelle: Kellolaite (QR) kysyy, siirretäänkö pelikello ja heittokello vai vain heittokello; heittokellolaitteessa (#role=shot) on suuri heittokello, 24 / 14, Käynnistä/Pysäytä, korjaus ja summeri, ja se pysäyttää heittokellon pelikellon pysähtyessä; kirjanpitäjän laite pitää pelikellon ja näyttää heittokellolaitteen ajan; Ota heittokello tähän laitteeseen palauttaa sen']},
@@ -2539,6 +2540,30 @@ function liveOp(e){
   if(e.k==='ftmiss')o.detail={kind:'ft_miss'};
   return o;
 }
+// Aloitusviisikko (type 'lineup', tunniste lu-<puoli>, detail.starters = pelinumerot) lähtee, kun ottelu on alkanut, ja uudelleen
+// aloittajien muuttuessa (del + add: Turnauskorissa voimassa viimeisin). Omana pyyntönään vasta, kun muu jono on tyhjä, jotta
+// Turnauskori ilman lineup-tyyppiä (HTTP 400) ei pysäytä muuta jonoa; hylätty pudotetaan. LIVE.lu[puoli] = viimeksi kuitattu.
+function liveLineup(){
+  const p=preState(),lu=LIVE.lu||{},out=[];
+  if(S.phase!=='game')return out;
+  TEAMS.forEach(t=>{
+    const st=p.starters[t].filter(n=>/^(00|\d{1,2})$/.test(String(n))).map(String),id='lu-'+t;
+    const o=st.length?{op:'add',id,type:'lineup',side:t,period:1,clock:hallClock()?null:Math.round(periodLen(1)/1000),detail:{starters:st}}:null;
+    const sig=o?JSON.stringify(o):'';
+    if(sig!==(lu[t]||''))out.push({t,sig,ops:o?[{op:'del',id},o]:[{op:'del',id}]});
+  });
+  return out;
+}
+function liveLineupSync(){
+  const l=liveLineup(),c=CFG.tk.live,ops=[].concat(...l.map(x=>x.ops)),ack=()=>{LIVE.lu=Object.assign({},LIVE.lu);l.forEach(x=>{LIVE.lu[x.t]=x.sig;});};
+  LIVE.busy=true;
+  rpc(c,'record_game_events',{p_game:c.game,p_token:c.token,p_ops:ops})
+  .then(()=>{ack();LIVE.err=false;})
+  .catch(e=>{
+    if(e.message==='http 400'){ack();console.warn('Turnauskori hylkäsi aloitusviisikon (lineup); se jätetään lähettämättä.');}
+    else if(e.message==='denied'){LIVE.denied=true;toast(liveText());logE(liveText(),true);}else LIVE.err=true;})
+  .finally(()=>{LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&livePending())setTimeout(liveSync,200);});
+}
 function liveStateSig(){return (remoteClock()?[S.phase,S.over,S.period,'kellolaite']:[S.phase,S.over,S.period,S.clock.running,S.clock.base,S.clock.startedAt]).join('|');}
 // Lähetettävät toiminnot: {ops, sent (uusi kuitattu tila), state}
 function liveDiff(){
@@ -2551,7 +2576,7 @@ function liveDiff(){
   if(LIVE.refs)ops.push({op:'refs',refs:LIVE.refs});
   return {ops,sent:cur,state:st};
 }
-function livePending(){return liveOn()?liveDiff().ops.length:0;}
+function livePending(){return liveOn()?liveDiff().ops.length+liveLineup().length:0;}
 function liveText(){
   if(LIVE.denied)return 'Turnauskori: pöytäkirja-avain ei kelpaa. Avaa ottelu uudelleen Turnauskorista.';
   const n=livePending();
@@ -2570,7 +2595,7 @@ function liveSync(){
   if(!liveOn()||LIVE.busy||LIVE.denied)return liveBadge();
   if(LIVE.game!==CFG.tk.live.game)liveReset();
   const d=liveDiff();
-  if(!d.ops.length){LIVE.state=d.state;return liveBadge();}
+  if(!d.ops.length){LIVE.state=d.state;if(liveLineup().length)return liveLineupSync();return liveBadge();}
   const ops=d.ops.slice(0,300),c=CFG.tk.live;
   LIVE.busy=true;
   rpc(c,'record_game_events',{p_game:c.game,p_token:c.token,p_ops:ops})
@@ -2582,7 +2607,7 @@ function liveSync(){
     LIVE.err=false;
   })
   .catch(e=>{if(e.message==='denied'){LIVE.denied=true;toast(liveText());logE(liveText(),true);}else LIVE.err=true;})
-  .finally(()=>{LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&liveDiff().ops.length)setTimeout(liveSync,200);});
+  .finally(()=>{LIVE.busy=false;liveSave();liveBadge();if(!LIVE.err&&!LIVE.denied&&livePending())setTimeout(liveSync,200);});
 }
 setInterval(liveSync,5000);
 window.addEventListener('online',liveSync);
