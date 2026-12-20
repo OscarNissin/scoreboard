@@ -14,9 +14,8 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/saira-condensed.css">
+<link rel="stylesheet" href="fonts/ibm-plex-sans.css">
 <style id="mainCss">
 :root{
   --bg:#E9EDF1; --surface:#FFFFFF; --ink:#1A2230; --muted:#5B6676; --line:#CFD6DE;
@@ -963,8 +962,9 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.29.0';
+const APP_VERSION='1.29.1';
 const CHANGELOG=[
+  {v:'1.29.1',d:'2026-12-20',i:['Fonts are loaded from the scoreboard's own server instead of Google's servers, so the browser no longer sends its IP address to Google']},
   {v:'1.29.0',d:'2026-12-15',i:['Starting five to Turnauskori: the starters marked in game preparation are sent to the Turnauskori score sheet when the game starts, and again if they are changed','If Turnauskori does not support the starting five yet, it is not sent and does not delay other events']},
   {v:'1.28.2',d:'2026-12-09',i:['New address tulostaulu.pilke.dev: the old address oscarnissin.github.io/scoreboard redirects there (path, parameters and #-part are kept). Games and settings saved in the browser do not move; open the old address by adding ?vanha to it']},
   {v:'1.28.1',d:'2026-12-06',i:['Statistician: the Missed free throw event was removed; missed free throws are recorded by the scorer in the free throw box, so the same attempt is not counted twice (earlier entries still show)']},

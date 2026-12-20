@@ -14,9 +14,8 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/saira-condensed.css">
+<link rel="stylesheet" href="fonts/ibm-plex-sans.css">
 <style id="mainCss">
 :root{
   --bg:#E9EDF1; --surface:#FFFFFF; --ink:#1A2230; --muted:#5B6676; --line:#CFD6DE;
@@ -963,8 +962,9 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.29.0';
+const APP_VERSION='1.29.1';
 const CHANGELOG=[
+  {v:'1.29.1',d:'2026-12-20',i:['Fontit ladataan tulostaulun omalta palvelimelta eikä Googlen palvelimilta, joten selain ei lähetä IP-osoitetta Googlelle']},
   {v:'1.29.0',d:'2026-12-15',i:['Aloitusviisikko Turnauskoriin: ottelun valmistelussa merkityt aloittajat lähtevät Turnauskorin pöytäkirjaan, kun ottelu alkaa, ja uudelleen, jos niitä muutetaan','Jos Turnauskori ei vielä tunne aloitusviisikkoa, se jätetään lähettämättä eikä se viivästytä muita tapahtumia']},
   {v:'1.28.2',d:'2026-12-09',i:['Uusi osoite tulostaulu.pilke.dev: vanha osoite oscarnissin.github.io/scoreboard ohjaa sinne (polku, parametrit ja #-osa säilyvät). Selaimeen tallennetut ottelut ja asetukset eivät siirry; vanhan osoitteen saa auki lisäämällä perään ?vanha']},
   {v:'1.28.1',d:'2026-12-06',i:['Tilastoija: Vapaaheitto ohi -tapahtuma poistui; ohi menneet vapaaheitot kirjaa kirjanpitäjä vapaaheittoruudusta, joten samaa heittoa ei lasketa kahdesti (aiemmin kirjatut näkyvät ennallaan)']},
