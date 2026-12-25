@@ -2,6 +2,10 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.29.2 – 2026-12-25
+
+- Englanninkielinen sivu (`en.html`) toimii taas: heittomerkki versiohistorian tekstissä katkaisi sivun koodin versiossa 1.29.1.
+
 ## 1.29.1 – 2026-12-20
 - Fontit ladataan tulostaulun omalta palvelimelta eikä Googlen palvelimilta, joten selain ei lähetä IP-osoitetta Googlelle (kansio `fonts/`, SIL Open Font License 1.1)
 

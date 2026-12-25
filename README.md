@@ -5,7 +5,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
 - Osoite: https://tulostaulu.pilke.dev/ (vanha https://oscarnissin.github.io/scoreboard/ ohjaa uuteen; `?vanha` jättää ohjauksen väliin)
-- Nykyinen versio: **1.29.1** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.29.2** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
