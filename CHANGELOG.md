@@ -2,6 +2,12 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.29.3 – 2026-12-25
+
+- Ohjausnäkymä mahtuu puhelimen pystynäyttöön (aiemmin kellopaneeli vaati 524 px)
+- Asetuksissa linkki tietosuojasivulle ja palauteosoite
+- Jaetuissa linkeissä kuva ja kuvaus; tuntematon osoite avaa oman 404-sivun (`404.html`, `wrangler.jsonc`)
+
 ## 1.29.2 – 2026-12-25
 
 - Englanninkielinen sivu (`en.html`) toimii taas: heittomerkki versiohistorian tekstissä katkaisi sivun koodin versiossa 1.29.1.
