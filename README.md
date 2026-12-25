@@ -5,7 +5,7 @@ Selaimessa toimiva koripallon tulostaulu ja pöytäkirja. Ohjaus yhdellä ikkuna
 - Suomenkielinen versio: `index.html`
 - Englanninkielinen versio: `en.html`
 - Osoite: https://tulostaulu.pilke.dev/ (vanha https://oscarnissin.github.io/scoreboard/ ohjaa uuteen; `?vanha` jättää ohjauksen väliin)
-- Nykyinen versio: **1.29.3** (katso [CHANGELOG.md](CHANGELOG.md))
+- Nykyinen versio: **1.29.4** (katso [CHANGELOG.md](CHANGELOG.md))
 
 ## Tiedostot
 
@@ -110,7 +110,11 @@ Jos tallennusmuoto joskus muuttuu niin, ettei vanha data enää kelpaa, nosta p�
 
 ## Logokirjasto
 
-Lisää repositorioon kansio `logos` ja sinne logot (PNG, JPG, WebP tai SVG). Nimeä tiedostot joukkueen mukaan, esim. `espoon-basket.png`, niin sovellus ehdottaa logoa automaattisesti, kun joukkueen nimi täsmää. Kirjasto toimii vain GitHub-sivulla.
+Lisää repositorioon kansio `logos` ja sinne logot (PNG, JPG, WebP tai SVG). Nimeä tiedostot joukkueen mukaan, esim. `espoon-basket.png`, niin sovellus ehdottaa logoa automaattisesti, kun joukkueen nimi täsmää. Kirjaston sisältö luetaan tiedostosta `logos/logos.json`. Päivitä se aina, kun lisäät tai poistat logon:
+
+```
+python3 -c "import json,os;print(json.dumps(sorted(f for f in os.listdir('logos') if not f.endswith('.json') and f[0]!='.'),indent=2))" > /tmp/logos.json && mv /tmp/logos.json logos/logos.json
+```
 
 ## Sääntöpohja
 
