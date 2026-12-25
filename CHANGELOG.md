@@ -2,6 +2,10 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.29.4 – 2026-12-25
+
+- Logokirjasto toimii osoitteessa tulostaulu.pilke.dev: luettelo on tiedostossa `logos/logos.json` (aiemmin se haettiin GitHubista vain vanhassa github.io-osoitteessa, joten kirjasto oli tyhjä)
+
 ## 1.29.3 – 2026-12-25
 
 - Ohjausnäkymä mahtuu puhelimen pystynäyttöön (aiemmin kellopaneeli vaati 524 px)
