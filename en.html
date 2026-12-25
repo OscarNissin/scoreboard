@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Basketball scoreboard</title>
+<meta name="description" content="Basketball score, game clock, fouls and score sheet in the browser, also offline.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Basketball scoreboard">
+<meta property="og:description" content="Basketball score, game clock, fouls and score sheet in the browser, also offline.">
+<meta property="og:url" content="https://tulostaulu.pilke.dev/en">
+<meta property="og:image" content="https://tulostaulu.pilke.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Vanha GitHub Pages -osoite siirtyy omaan domainiin (09.12.2026); polku, parametrit ja #-osa säilyvät.
      ?vanha jättää ohjauksen väliin: vanhaan osoitteeseen tallennetut ottelut ja asetukset jäävät sinne. -->
 <script>
@@ -186,7 +196,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 /* ---------- Responsive ---------- */
 @media (max-width:820px){
-  .controls{grid-template-columns:1fr 1fr;grid-template-areas:"clock clock" "home away"}
+  .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"clock clock" "home away"}
   .wrap{padding:10px 10px 20px}
 }
 @media (max-width:640px){
@@ -195,6 +205,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 }
 @media (max-width:420px){
   .pts{grid-template-columns:1fr 1fr}
+  .team-panel .r2{grid-template-columns:minmax(0,1fr)}
   .team-panel{padding:10px}
 }
 
@@ -745,7 +756,7 @@ button.sd-row{cursor:pointer}
       <label class="field full">Code<textarea id="tplCode" rows="3" placeholder="Paste a code here, or create one from the form settings"></textarea></label>
       <div class="field full"><div class="row r2"><button class="btn small" id="tplMake">Create and copy code</button><button class="btn small" id="tplImport">Use code</button></div></div>
     </div>
-    <p class="appver"><span id="appVer"></span> – <a href="#" id="verLink">Version history</a></p>
+    <p class="appver"><span id="appVer"></span> – <a href="#" id="verLink">Version history</a> – <a href="https://pilke.dev/tietosuoja#scoreboard" target="_blank" rel="noopener">Privacy</a> – Feedback: <a href="mailto:oscar@pilke.dev">oscar@pilke.dev</a></p>
   </div>
   <div class="dlg-foot">
     <button class="btn danger" id="newGameBtn">New game</button>
@@ -962,8 +973,9 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.29.2';
+const APP_VERSION='1.29.3';
 const CHANGELOG=[
+  {v:'1.29.3',d:'2026-12-25',i:['The control view fits a phone held upright, settings show privacy and a feedback address, shared links show a picture']},
   {v:'1.29.2',d:'2026-12-25',i:['The English page works again: in version 1.29.1 its buttons and clock did not respond']},
   {v:'1.29.1',d:'2026-12-20',i:['Fonts are loaded from the scoreboard\'s own server instead of Google\'s servers, so the browser no longer sends its IP address to Google']},
   {v:'1.29.0',d:'2026-12-15',i:['Starting five to Turnauskori: the starters marked in game preparation are sent to the Turnauskori score sheet when the game starts, and again if they are changed','If Turnauskori does not support the starting five yet, it is not sent and does not delay other events']},
