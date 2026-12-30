@@ -2,6 +2,13 @@
 
 Kaikki merkittävät muutokset kirjataan tähän tiedostoon. Versiot noudattavat semanttista versiointia (PÄÄ.SIVU.KORJAUS). Sama historia näkyy sovelluksessa asetussivun alalaidasta.
 
+## 1.29.5 – 2026-12-30
+
+- Tabletin vaakanäytöllä ohjausikkunan taulu pienenee niin, että kello, heittokello, Kumoa ja pelaajavirheet mahtuvat paremmin näkyviin; näyttöikkuna ja koko näyttö eivät muutu
+- Puhelimessa yläpalkki on kahdella rivillä ja +1, +2 ja +3 samalla rivillä
+- Pikanäppäimet eivät näy painikkeissa kosketuslaitteilla, ellei niitä valitse asetuksista
+- Pisteitä, virheitä ja aikalisiä ei voi kirjata ennen ottelun alkua myöskään näppäimistöllä
+
 ## 1.29.4 – 2026-12-25
 
 - Logokirjasto toimii osoitteessa tulostaulu.pilke.dev: luettelo on tiedostossa `logos/logos.json` (aiemmin se haettiin GitHubista vain vanhassa github.io-osoitteessa, joten kirjasto oli tyhjä)
