@@ -74,7 +74,8 @@ button{cursor:pointer;touch-action:manipulation}
 .meta{display:flex;gap:1.6cqi;align-items:flex-start;margin-top:1cqi;font-size:max(11px,1.9cqi);color:#B9B6AC}
 .meta > div{display:flex;flex-direction:column;align-items:center;gap:.4cqi}
 .fnum{font-weight:700;font-size:max(18px,5.4cqi);line-height:1;color:var(--led)}
-.bonus{font-weight:700;font-size:max(9px,1.5cqi);padding:.1em .5em;border-radius:.3em;background:var(--led-off);color:#5c5c5c}
+.bonus{font-weight:700;font-size:max(11px,1.5cqi);padding:.1em .5em;border-radius:.3em;background:var(--led-off);color:#5c5c5c}
+body:not(.display) .bonus:not(.on){color:#a3a3a3}
 .bonus.on{background:var(--led-red);color:#000}
 .dots{display:flex;gap:.9cqi;height:max(18px,5.4cqi);align-items:center}
 .dot{width:max(9px,1.8cqi);height:max(9px,1.8cqi);border-radius:50%;background:var(--led)}
@@ -199,12 +200,21 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"clock clock" "home away"}
   .wrap{padding:10px 10px 20px}
 }
+/* Ohjausikkuna leveällä mutta matalalla näytöllä (tabletti vaakasuunnassa): taulun sisältö (cqi) kapenee ikkunan korkeuden mukaan */
+@media (min-width:821px){
+  body:not(.display) .board-wrap{background:var(--board);border-radius:14px;padding-inline:max(0px,calc((100% - max(560px,(100vh - 500px) / .47)) / 2))}
+}
 @media (max-width:640px){
+  .top{flex-wrap:wrap;gap:6px 4px;margin-bottom:10px}
+  .top h1{flex:1 0 calc(100% - 190px)}
+  .top-actions{display:contents}
+  .top-actions .btn.small{padding-inline:8px}
+  #displayBtn{margin-left:auto}
+  .pts .btn{padding-inline:2px}
   body:not(.display) .plist{display:none}
   body:not(.display) .board{grid-template-columns:1fr 1.25fr 1fr}
 }
 @media (max-width:420px){
-  .pts{grid-template-columns:1fr 1fr}
   .team-panel .r2{grid-template-columns:minmax(0,1fr)}
   .team-panel{padding:10px}
 }
@@ -973,8 +983,9 @@ button.sd-row{cursor:pointer}
 <script>
 (function(){
 /*CHANGELOG_START*/
-const APP_VERSION='1.29.4';
+const APP_VERSION='1.29.5';
 const CHANGELOG=[
+  {v:'1.29.5',d:'2026-12-30',i:['Tabletin vaakanäytöllä ohjausikkunan taulu pienenee niin, että kello, heittokello, Kumoa ja pelaajavirheet mahtuvat paremmin näkyviin; näyttöikkuna ja koko näyttö eivät muutu','Puhelimessa yläpalkki on kahdella rivillä ja +1, +2 ja +3 samalla rivillä','Pikanäppäimet eivät näy painikkeissa kosketuslaitteilla, ellei niitä valitse asetuksista','Pisteitä, virheitä ja aikalisiä ei voi kirjata ennen ottelun alkua myöskään näppäimistöllä']},
   {v:'1.29.4',d:'2026-12-25',i:['Logokirjasto toimii taas osoitteessa tulostaulu.pilke.dev: seurojen logot löytyvät asetuksista ja joukkueen nimellä']},
   {v:'1.29.3',d:'2026-12-25',i:['Ohjausnäkymä mahtuu puhelimen pystynäyttöön, asetuksissa tietosuoja ja palauteosoite, linkeissä jakokuva']},
   {v:'1.29.2',d:'2026-12-25',i:['Englanninkielinen sivu toimii taas: versiossa 1.29.1 sen painikkeet ja kello eivät toimineet']},
@@ -1038,7 +1049,7 @@ const DEF_ROSTER='4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15';
 function defCfg(){return{
   home:{name:'Koti',color:'#2B6DE8',roster:DEF_ROSTER,logo:'',names:{},caps:{}},
   away:{name:'Vieras',color:'#E2462F',roster:DEF_ROSTER,logo:'',names:{},caps:{}},
-  periodMin:10,periods:4,otMin:5,shotClock:true,gameClock:true,toMode:'fiba',toPerGame:5,bonus:5,foulOut:5,sound:true,playerFouls:true,trackScorers:false,stats:false,showKeys:true,preMin:20,toSec:60,breakMin:2,halfMin:15,autoBreak:true
+  periodMin:10,periods:4,otMin:5,shotClock:true,gameClock:true,toMode:'fiba',toPerGame:5,bonus:5,foulOut:5,sound:true,playerFouls:true,trackScorers:false,stats:false,showKeys:true,keysSet:false,preMin:20,toSec:60,breakMin:2,halfMin:15,autoBreak:true
 };}
 function periodLen(p,c){c=c||CFG;return Math.round((p<=c.periods?c.periodMin:c.otMin)*60000);}
 function defState(c){return{
@@ -1093,6 +1104,9 @@ function shotShown(){return shotOn()&&gameLeft()>=shotLeft();}
 function stopClock(){if(!S.clock.running)return;const g=gameLeft(),s=shotLeft();S.clock.base=g;if(!S.shot.ind)S.shot.base=s;S.clock.running=false;}
 function rebase(){const g=gameLeft(),s=shotLeft(),t=now();S.clock.base=g;S.shot.base=s;S.clock.startedAt=t;S.shot.startedAt=t;}
 const isPre=()=>S.phase==='pre';
+/* Pikanäppäimet painikkeissa: oma valinta (keysSet), muuten piilossa kosketuslaitteella */
+const TOUCH=matchMedia('(hover:none) and (pointer:coarse)');
+const keysShown=c=>c.showKeys!==false&&(!!c.keysSet||!TOUCH.matches);
 function toggleClock(force){
   if(hallClock())return;
   if(remoteClock()){toast('Kello on kellolaitteella');return;}
@@ -1474,7 +1488,7 @@ function renderAll(){
   document.body.classList.toggle('hallclock',hallClock());$('fixSum').textContent=hallClock()?'Jakson korjaus':'Kellon ja jakson korjaus';
   {const b=$('last2Btn');b.hidden=!hallClock()||isPre()||S.over||S.period<CFG.periods;b.textContent='Viimeiset 2 min'+(S.last2?' ✓':'');b.classList.toggle('on',!!S.last2);b.setAttribute('aria-pressed',!!S.last2);}
   $('statsBtn').hidden=!CFG.stats;
-  document.body.classList.toggle('nokeys',CFG.showKeys===false);
+  document.body.classList.toggle('nokeys',!keysShown(CFG));
   $('auxBox').hidden=!S.aux;if(S.aux){$('auxLabel').textContent=auxLabel();$('auxTime').textContent=fmtAux(auxLeft());const isP=S.aux.k==='pre';$('auxPause').textContent=S.aux.running===false?(isP?'Käynnistä':'Jatka'):'Pysäytä';$('auxPreRow').hidden=!isP;$('auxSetRow').hidden=isP;$('auxEnd').hidden=isP;$('auxBox').classList.toggle('paused',S.aux.running===false);}
   document.body.classList.toggle('prephase',isPre());
   $('startGameBtn').classList.toggle('due',!!S.preEnded&&isPre());
@@ -1545,6 +1559,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e
 $('controls').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const d=b.dataset;
+  // Ennen ottelun alkua joukkuepaneelista toimii vain pelaajien muokkaus (himmennys: body.prephase)
+  if(isPre()&&d.act!=='roster'&&b.closest('.team-panel')){toast('Aloita ottelu ensin');return;}
   switch(d.act){
     case 'clock':toggleClock();break;
     case 'pre':startPre();break;
@@ -1923,7 +1939,7 @@ function fillForm(c){
   $('s-periods').value=String(c.periods);$('s-ot').value=c.otMin;
   $('s-tomode').value=c.toMode;$('s-topg').value=c.toPerGame;
   $('s-bonus').value=c.bonus;$('s-foulout').value=c.foulOut;
-  $('s-gclock').value=c.gameClock===false?'hall':'board';$('s-shot').checked=c.shotClock;$('s-sound').checked=c.sound;$('s-pf').checked=c.playerFouls!==false;$('s-scorers').checked=!!c.trackScorers;$('s-stats').checked=!!c.stats;$('s-keys').checked=c.showKeys!==false;
+  $('s-gclock').value=c.gameClock===false?'hall':'board';$('s-shot').checked=c.shotClock;$('s-sound').checked=c.sound;$('s-pf').checked=c.playerFouls!==false;$('s-scorers').checked=!!c.trackScorers;$('s-stats').checked=!!c.stats;$('s-keys').checked=keysShown(c);
   $('s-pre').value=c.preMin;$('s-tosec').value=c.toSec;$('s-brk').value=c.breakMin;$('s-half').value=c.halfMin;$('s-autobrk').checked=c.autoBreak!==false;
   syncSettingVisibility();
 }
@@ -1935,7 +1951,7 @@ function readForm(){
   c.periods=+$('s-periods').value===2?2:4;c.otMin=num('s-ot',CFG.otMin,1,20);
   c.toMode=$('s-tomode').value==='game'?'game':'fiba';c.toPerGame=Math.round(num('s-topg',CFG.toPerGame,0,10));
   c.bonus=Math.round(num('s-bonus',CFG.bonus,1,15));c.foulOut=Math.round(num('s-foulout',CFG.foulOut,1,10));
-  c.gameClock=$('s-gclock').value!=='hall';c.shotClock=$('s-shot').checked;c.sound=$('s-sound').checked;c.playerFouls=$('s-pf').checked;c.trackScorers=$('s-scorers').checked;c.stats=$('s-stats').checked;c.showKeys=$('s-keys').checked;
+  c.gameClock=$('s-gclock').value!=='hall';c.shotClock=$('s-shot').checked;c.sound=$('s-sound').checked;c.playerFouls=$('s-pf').checked;c.trackScorers=$('s-scorers').checked;c.stats=$('s-stats').checked;if($('s-keys').checked!==keysShown(c)){c.showKeys=$('s-keys').checked;c.keysSet=true;}
   c.preMin=num('s-pre',CFG.preMin,1,90);c.toSec=Math.round(num('s-tosec',CFG.toSec,10,300));c.breakMin=num('s-brk',CFG.breakMin,0,30);c.halfMin=num('s-half',CFG.halfMin,0,30);c.autoBreak=$('s-autobrk').checked;
   return c;
 }
@@ -1945,7 +1961,7 @@ function cleanCfg(o){
   TEAMS.forEach(t=>{c[t]=Object.assign(defCfg()[t],o[t]||{});c[t].name=String(c[t].name).slice(0,24);c[t].roster=String(c[t].roster);if(!/^#[0-9a-f]{6}$/i.test(c[t].color))c[t].color=defCfg()[t].color;if(!(typeof c[t].logo==='string'&&c[t].logo.startsWith('data:image/')))c[t].logo='';c[t].names=cleanNames(c[t].names);c[t].caps=cleanCaps(c[t].caps);});
   ['periodMin','otMin','toPerGame','bonus','foulOut','periods','preMin','toSec','breakMin','halfMin'].forEach(k=>{c[k]=+c[k];if(!isFinite(c[k]))c[k]=dc[k];});
   c.periods=c.periods===2?2:4;c.toMode=c.toMode==='game'?'game':'fiba';
-  c.shotClock=!!c.shotClock;c.sound=!!c.sound;c.playerFouls=c.playerFouls!==false;c.trackScorers=!!c.trackScorers;c.stats=!!c.stats;c.autoBreak=c.autoBreak!==false;c.showKeys=c.showKeys!==false;c.gameClock=c.gameClock!==false;
+  c.shotClock=!!c.shotClock;c.sound=!!c.sound;c.playerFouls=c.playerFouls!==false;c.trackScorers=!!c.trackScorers;c.stats=!!c.stats;c.autoBreak=c.autoBreak!==false;c.showKeys=c.showKeys!==false;c.keysSet=c.keysSet===true;c.gameClock=c.gameClock!==false;
   return c;
 }
 $('settingsBtn').addEventListener('click',()=>{fillForm(CFG);disarmNew();renderTplSel();$('tplCode').value='';dlg.showModal();TEAMS.forEach(updateSugg);});
